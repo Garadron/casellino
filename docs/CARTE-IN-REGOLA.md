@@ -7,7 +7,7 @@ Controllo del 28 novembre 2026, versione 0.51.0, fatto con l'elenco della skill 
 |---|----------|-------|
 | 1 | Informativa sulla privacy aggiornata, con i dati raccolti, i servizi usati e la data (`/privacy.html`) | ✅ aggiornata il 28 novembre 2026: età 18, condizioni accettate |
 | 2 | Condizioni d'uso brevi (`/condizioni.html`) | ✅ nuove, versione del 28 novembre 2026 |
-| 3 | Le condizioni si accettano una volta: spunta non già messa, al primo passo della registrazione e al primo accesso degli account già fatti | ✅ nella pagina. ⏳ Il server che salva versione e data è pronto, ma va pubblicato (serve il sì di Garadron): fino ad allora l'accettazione resta sul dispositivo e parte da sola dopo |
+| 3 | Le condizioni si accettano una volta: spunta non già messa, al primo passo della registrazione e al primo accesso degli account già fatti | ✅ nella pagina, e il server salva versione e data (online dal 29 novembre 2026) |
 | 4 | Eliminare l'account dall'app, con i dati | ✅ Il tuo account → Elimina l'account (con la password) |
 | 5 | Un modo scritto per chiedere la cancellazione dei dati | ✅ l'email del supporto, nell'informativa e nelle condizioni |
 | 6 | Solo i dati che servono | ✅ nome utente, email (solo impronta e forma nascosta), lavori, condizioni accettate |

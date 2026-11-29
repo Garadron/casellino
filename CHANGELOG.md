@@ -24,8 +24,13 @@ in su». Sì di Garadron, detto nella chat di Archivista.
   - non si chiedono più, finché non cambiano in qualcosa di importante (allora la pagina dice che cosa è cambiato);
   - l'età è 18 anni: Casellino è un'app di lavoro (prima l'informativa diceva 14).
 - **Il server** salva quale versione delle condizioni è stata accettata e quando, cioè la prova (`/api/condizioni`,
-  nuove colonne con `server/migrations/0005_condizioni.sql`). **Non è ancora pubblicato**: serve il sì di Garadron.
-  Fino ad allora la spunta resta sul dispositivo e parte da sola appena il server è aggiornato.
+  nuove colonne con `server/migrations/0005_condizioni.sql`). **Online dal 29 novembre 2026** (database e Worker),
+  con il sì di Garadron detto nella chat di Archivista il 29 novembre 2026: «si, fisso a entrambi» (alla pubblicazione
+  del server di Casellino e al sì fisso per gli aggiornamenti). Controllato online: una registrazione di prova salva
+  la versione delle condizioni, poi l'account di prova è stato eliminato.
+- **Da ora gli aggiornamenti si pubblicano da soli** (Regola Mondiale «Gli aggiornamenti delle app online si
+  pubblicano da soli», stesso sì): con tutte le prove passate, pagina e server vanno online senza chiedere. Resta il
+  sì di Garadron per gli store, le spese e le modifiche che cancellano dati degli utenti.
 - **Le pagine** `condizioni.html` (nuova) e `privacy.html` (aggiornata il 28 novembre 2026: età, condizioni accettate),
   collegate dalla pagina d'accesso e da «Altro».
 - **Le carte in regola**: il controllo voce per voce è in `docs/CARTE-IN-REGOLA.md`.
