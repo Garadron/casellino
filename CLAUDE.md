@@ -55,8 +55,8 @@ tutti i postini, non solo alla zona di Garadron.
   email), password più usate rifiutate, Supporto anche senza account (`/api/supporto`, al Gmail di Casellino con il
   «rispondi a»), informativa sulla privacy in `app/privacy.html` (si aggiorna, con la data, quando cambiano i dati
   raccolti o i servizi usati).
-- **Si entra sempre con l'account** (Garadron, 26 novembre 2026: «Deve sempre loggare»), v0.49.0. È un'eccezione alla
-  Regola Mondiale degli account («l'app funziona anche senza account»): senza accesso Casellino mostra solo il
+- **Si entra sempre con l'account** (Garadron, 26 novembre 2026: «Deve sempre loggare»), v0.49.0. Dal 30 novembre 2026
+  è anche la Regola Mondiale «Il login è la prima pagina»: senza accesso Casellino mostra solo il
   riquadro d'accesso, perché i giri sono dati di lavoro e su un telefono o un computer in comune non li deve vedere
   nessun altro. Il lavoro tenuto sul dispositivo dopo «Esci» lo ritrova solo lo stesso account. L'anteprima per
   l'azienda resta senza accesso.
@@ -66,6 +66,8 @@ tutti i postini, non solo alla zona di Garadron.
   perché Casellino è un'app di lavoro. Le condizioni sono in `app/condizioni.html`; la versione è `TERMS` in
   `app/src/ui.js` e in `server/src/worker.js` (vanno cambiate insieme, e solo per un cambiamento importante, con
   `TERMS_CHANGES` che dice che cosa è cambiato). Le carte in regola: `docs/CARTE-IN-REGOLA.md`.
+- **Il tutorial tiene con sé** (Regola Mondiale del 30 novembre 2026), v0.52.0: ogni pagina che parla di un tasto
+  vero lo dice in `TARGETS` (`tools/tutorial.py`); la prova in Edge è `tests/prova_tutorial_edge.py`.
 - **Le icone** (v0.51.0, skill `unslop`): nell'interfaccia le emoji si scrivono come sempre, ma `app/src/icone.js` le
   disegna come icone a linea (Lucide). Un'emoji nuova senza disegno resta emoji: va aggiunta lì.
 - **La proposta all'azienda** (Garadron, 12 novembre 2026): un'anteprima privata con i colori, il logo, le parole e

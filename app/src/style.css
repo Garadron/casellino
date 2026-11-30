@@ -561,11 +561,21 @@ details.fold[open] > summary { margin-bottom: 8px; }
 /* the guide to taking the photos */
 /* the tutorial: a comic on parchment, the same in light and dark */
 /* always the same height, so «Continua» stays in the same place from page to page */
-dialog.tutorial { width: min(540px, calc(100vw - 16px)); height: min(600px, calc(100vh - 16px)); max-height: none; overflow: hidden;
-  border: 3px solid #2b1d12; border-radius: 16px; background: #f1e2bb; color: #2b1d12; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
-dialog.tutorial::backdrop { background: rgba(20,14,8,.6); }
-.tut { display: flex; flex-direction: column; gap: 10px; height: 100%; box-sizing: border-box; padding: 12px 12px 10px;
+/* the whole screen is the dialog: the app behind is dimmed and cannot be touched (World Rule, 30 November 2026) */
+dialog.tutorial { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0;
+  padding: 0; border: none; overflow: hidden; background: rgba(20,14,8,.62); color: #2b1d12; }
+dialog.tutorial::backdrop { background: transparent; }
+dialog.tutorial.spot { background: transparent; }
+/* the lit button: a hole in the dark, with a bright ring */
+.tut-spot { position: absolute; border-radius: 12px; pointer-events: none; box-shadow: 0 0 0 4px #ffd23f, 0 0 0 200vmax rgba(20,14,8,.62); }
+.tut-spot[hidden] { display: none; }
+.tut { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(540px, calc(100vw - 16px)); height: min(600px, calc(100vh - 16px)); display: flex; flex-direction: column; gap: 10px;
+  box-sizing: border-box; padding: 12px 12px 10px; border: 3px solid #2b1d12; border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,.5);
   background: radial-gradient(ellipse at 50% 30%, #fbf2da 0%, #f3e5c1 60%, #e8d3a2 100%); }
+/* next to the lit button the window is small: no drawing, only the words; placed by ui.js (placeTutorial) */
+dialog.tutorial.spot .tut { transform: none; height: auto; width: min(420px, calc(100vw - 16px)); }
+dialog.tutorial.spot .tut-pic { display: none; }
 .tut-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .tut-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0; font-weight: 800;
   font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', 'Segoe Print', sans-serif; color: #6b4a22; }
@@ -574,7 +584,7 @@ dialog.tutorial::backdrop { background: rgba(20,14,8,.6); }
 .tut-page[hidden] { display: none; }
 .tut-pic { display: block; width: 100%; height: auto; max-height: 46vh; border: 3px solid #2b1d12; border-radius: 12px; background: #fdf6e3; }
 .tut-say { display: flex; gap: 6px; align-items: flex-start; }
-.tut-say svg { flex: none; width: 50px; height: 65px; }
+.tut-say > svg { flex: none; width: 50px; height: 65px; }
 .tut-bubble { position: relative; flex: 1; margin: 4px 0 0 8px; background: #fffaf0; border: 2.5px solid #2b1d12; border-radius: 16px;
   padding: 8px 12px; font-size: 15.5px; line-height: 1.42; box-shadow: 3px 3px 0 rgba(43,29,18,.25); }
 .tut-bubble::before { content: ''; position: absolute; left: -15px; top: 14px; border-style: solid; border-width: 8px 15px 8px 0;
@@ -587,7 +597,7 @@ dialog.tutorial button { font-family: inherit; }
 dialog.tutorial .tut-more button { background: #fffaf0; color: #2b1d12; border: 2.5px solid #2b1d12; border-radius: 999px; padding: 8px 16px; font-weight: 700; }
 .tut-foot { display: flex; align-items: center; gap: 6px; }
 dialog.tutorial .tut-skip { background: none; border: none; color: #6b4a22; text-decoration: underline; font-size: 15px; padding: 10px 6px; }
-dialog.tutorial .tut-back { background: #fffaf0; color: #2b1d12; border: 2px solid #2b1d12; border-radius: 999px; width: 40px; height: 40px; padding: 0; }
+dialog.tutorial .tut-back { background: #fffaf0; color: #2b1d12; border: 2px solid #2b1d12; border-radius: 999px; font-weight: 700; padding: 8px 12px; }
 .tut-back[hidden] { display: none; }
 .tut-gap { flex: 1; }
 dialog.tutorial .tut-next { background: #2e9d4a; color: #fff; border: 2.5px solid #1d6b31; border-radius: 999px; font-weight: 800;

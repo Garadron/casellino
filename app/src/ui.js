@@ -282,7 +282,7 @@
             h('button', { type: 'button', class: 'primary photo-btn', onclick: openPhotos }, '📷 Carica e leggi le foto delle strisce'),
             h('button', { type: 'button', class: 'primary voice-btn', onclick: startVoice }, '🎤 Detta il giro'),
             window.indexedDB ? h('button', { type: 'button', class: 'photos-view-btn', onclick: function () { openViewer(); } }, '🖼 Guarda le foto') : null,
-            h('button', { type: 'button', title: 'I civici scelti (cursore o selezione) li consegna un collega, di un\'altra linea: nelle strisce la casella del numero è sottolineata. Premi di nuovo per togliere. Dal telefono: tocca la casella nella striscia.',
+            h('button', { type: 'button', class: 'colleague-btn', title: 'I civici scelti (cursore o selezione) li consegna un collega, di un\'altra linea: nelle strisce la casella del numero è sottolineata. Premi di nuovo per togliere. Dal telefono: tocca la casella nella striscia.',
               onmousedown: function (e) { e.preventDefault(); }, onclick: toggleOtherLine }, '👥 Lo consegna un collega'),
             h('button', { type: 'button', class: 'anomalies-btn', onclick: checkAnomalies }, '🔎 Controllo anomalie'),
             h('button', { type: 'button', onclick: function () {
@@ -2495,15 +2495,47 @@
     tutPage = Math.max(0, Math.min(pages.length - 1, k));
     pages.forEach(function (p, i) { p.hidden = i !== tutPage; });
     const last = tutPage === pages.length - 1;
-    $('tut-count').textContent = (tutPage + 1) + ' di ' + pages.length;
+    $('tut-count').textContent = 'Passo ' + (tutPage + 1) + ' di ' + pages.length;
     $('tut-back').hidden = tutPage === 0;
-    $('tut-skip').style.visibility = last ? 'hidden' : '';
-    $('tut-next').textContent = last ? 'Ho capito ✓' : 'Continua ▶';
+    $('tut-next').textContent = last ? 'Ho capito ✓' : 'Avanti ▶';
+    placeTutorial();
+  }
+  /*
+   * «Il tutorial tiene la persona con sé» (World Rule, 30 November 2026): the app behind is dimmed and cannot be
+   * touched; the real button the page talks about (data-tasto) is lit, and the window sits whole on the screen,
+   * below or above it, never on it. A page without a button on the screen keeps the comic in the middle.
+   */
+  function tutTarget(page) {
+    const sel = page && page.dataset.tasto;
+    if (!sel) return null;
+    return Array.prototype.find.call(document.querySelectorAll(sel), function (el) {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && !el.closest('dialog');
+    }) || null;
+  }
+  function placeTutorial() {
+    const dlg = $('dlg-tutorial'), card = dlg.querySelector('.tut'), spot = $('tut-spot');
+    const el = dlg.open ? tutTarget(tutPages()[tutPage]) : null;
+    dlg.classList.toggle('spot', !!el);
+    spot.hidden = !el;
+    card.style.left = card.style.top = card.style.maxHeight = '';
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', inline: 'nearest' });
+    const r = el.getBoundingClientRect(), pad = 6, gap = 14, m = 8;
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    Object.assign(spot.style, { left: (r.left - pad) + 'px', top: (r.top - pad) + 'px', width: (r.width + 2 * pad) + 'px', height: (r.height + 2 * pad) + 'px' });
+    const below = vh - (r.bottom + pad + gap) - m, above = (r.top - pad - gap) - m;
+    const room = Math.max(below, above);
+    card.style.maxHeight = room + 'px';
+    const hh = Math.min(card.offsetHeight, room), w = card.offsetWidth;
+    card.style.left = Math.max(m, Math.min(vw - w - m, r.left + r.width / 2 - w / 2)) + 'px';
+    card.style.top = (below >= above ? r.bottom + pad + gap : r.top - pad - gap - hh) + 'px';
   }
   function openTutorial() {
     try { localStorage.setItem('casellino.tutorial', '1'); } catch (e) { /* only a convenience */ }
     showTutPage(0);
     if (!$('dlg-tutorial').open) $('dlg-tutorial').showModal();
+    placeTutorial();
     $('tut-next').focus();
   }
   /*
@@ -2639,6 +2671,8 @@
     $('tut-skip').addEventListener('click', function () { dlg.close(); });
     $('tut-help').addEventListener('click', function () { dlg.close(); $('dlg-help').showModal(); });
     $('btn-tutorial').addEventListener('click', openTutorial);
+    window.addEventListener('resize', function () { if (dlg.open) placeTutorial(); });
+    dlg.addEventListener('close', function () { dlg.classList.remove('spot'); $('tut-spot').hidden = true; });
     // a swipe turns the page too
     let from = null;
     $('tut-pages').addEventListener('pointerdown', function (e) { from = e.clientX; });
@@ -3122,6 +3156,8 @@
   // Only the essentials of each version, newest first. Shown once by itself, on entering or signing in after an
   // update; always there from «🆕 Novità». A version with nothing new to see adds nothing here.
   const NEWS = [
+    { v: '0.52.0', data: '30 novembre 2026', cose: [
+      'Il tutorial ti tiene con sé: lo schermo dietro si scurisce e si illumina il tasto di cui parla, con la spiegazione accanto. Si esce con «Esci» o con il tasto Esc.'] },
     { v: '0.51.0', data: '28 novembre 2026', cose: [
       'Icone nuove, a linea, tutte uguali: si leggono meglio, di giorno e di notte.',
       'Le condizioni d\'uso in poche righe: si accettano una volta sola, con la spunta. Casellino è per chi ha almeno 18 anni.'] },

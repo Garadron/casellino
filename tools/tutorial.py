@@ -414,21 +414,37 @@ PAGES = [
 ]
 
 
+# The real button each page talks about (World Rule «Il tutorial tiene la persona con sé», 30 November 2026):
+# while that page is open the app is dimmed and only this button is lit, with the window next to it.
+TARGETS = {
+    9: '.photo-btn',
+    10: '.colleague-btn',
+    11: '.cell.top',
+    12: '.anomalies-btn',
+    13: '.voice-btn',
+    14: '.cell.top',
+    15: '.menu:not(.print-menu) > summary',
+}
+
+
 def dialog():
     pages = []
     for k, (pic, title, say) in enumerate(PAGES):
+        target = TARGETS.get(k + 1)
+        lit = f' data-tasto="{target}"' if target else ''
         extra = ('\n      <p class="tut-more"><button type="button" id="tut-help">📝 Come si scrive</button>'
                  ' <button type="button" id="tut-home" class="home-btn">📲 Metti Casellino nella Home</button></p>'
                  if k == len(PAGES) - 1 else '')
         if title.endswith("Il dettato"):
             extra = '\n      <p class="tut-more"><button type="button" id="tut-voice">🎤 Il tutorial del dettato</button></p>'
-        pages.append(f"""    <section class="tut-page"{' hidden' if k else ''}>
+        pages.append(f"""    <section class="tut-page"{lit}{' hidden' if k else ''}>
       {pic}
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
         <p class="tut-bubble"><b class="tut-title">{title}</b>{say}</p></div>{extra}
     </section>""")
     return f"""<!-- tutorial:start (written by tools/tutorial.py: change it there) -->
 <dialog id="dlg-tutorial" class="tutorial" aria-label="Tutorial: il casello dalle foto">
+  <div class="tut-spot" id="tut-spot" hidden></div>
   <div class="tut">
     {defs()}
     <p class="tut-head"><span>Casellino · il casello dalle foto</span><span class="small" id="tut-count"></span></p>
@@ -436,10 +452,10 @@ def dialog():
 {chr(10).join(pages)}
     </div>
     <div class="tut-foot">
-      <button type="button" class="tut-skip" id="tut-skip">Salta</button>
-      <button type="button" class="tut-back" id="tut-back" aria-label="Pagina prima">◀</button>
+      <button type="button" class="tut-skip" id="tut-skip">Esci</button>
       <span class="tut-gap"></span>
-      <button type="button" class="tut-next" id="tut-next">Continua ▶</button>
+      <button type="button" class="tut-back" id="tut-back">◀ Indietro</button>
+      <button type="button" class="tut-next" id="tut-next">Avanti ▶</button>
     </div>
   </div>
 </dialog>

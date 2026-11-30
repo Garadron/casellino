@@ -1,5 +1,34 @@
 # Registro delle versioni
 
+## v0.52.0 · 2026-11-30 · Il tutorial tiene con sé, e il login prima di tutto
+
+Due Regole Mondiali nuove del 30 novembre 2026, nate nella chat di Preposto e girate da Archivista (modello: Preposto
+v0.10.0).
+- **Il tutorial tiene la persona con sé** (le parole di Garadron, nella chat di Preposto: «si oscura in background
+  l'app in trasparenza, magari evidenziando la cosa che spiega il tutorial, e così uno è vincolato al tutorial, oppure
+  esce»):
+  - mentre il tutorial è aperto, l'app dietro è oscurata e non si tocca;
+  - nelle pagine che parlano di un tasto vero (9-15: le foto, «Lo consegna un collega», una casella, «Controllo
+    anomalie», «Detta il giro», «Altro») quel tasto è illuminato, con un anello giallo, e la finestrella sta sopra o
+    sotto, intera sullo schermo, senza coprirlo e senza il disegno, perché resti piccola. Le pagine sulle foto restano
+    il fumetto in mezzo allo schermo;
+  - i tasti sono «Avanti», «◀ Indietro» ed «Esci» (sempre visibile, anche all'ultima pagina), e il tasto Esc della
+    tastiera; in alto «Passo 9 di 15».
+- **Sistemato**: dentro il fumetto le icone a linea della v0.51.0 venivano enormi (prendevano la misura del postino).
+- **Il login è la prima pagina**: Casellino lo fa già dalla v0.49.0 (si vede solo la pagina d'accesso, con
+  registrazione, password dimenticata, condizioni, privacy, Supporto e «Metti Casellino nella Home»). Ora non è più
+  un'eccezione alla regola degli account: è la regola.
+- «🆕 Novità» ha la riga di questa versione.
+- Prove:
+  - `tests/prova_tutorial_edge.py` (nuova): apre il tutorial in Edge, su telefono e computer, e a ogni passo controlla
+    che la finestrella sia intera, che il tasto sia illuminato, sullo schermo, non coperto e non toccabile, e che Esc
+    chiuda;
+  - `tests/test_pagina.js`: «Passo 1 di 15», «Esci», e che ogni tasto indicato dal tutorial esista ancora.
+  - `tests/test_account_pagina.js`: aspetta il tutorial e i lavori dell'account invece di guardarli subito (con il PC
+    occupato la prova cadeva a caso).
+- File: `tools/tutorial.py`, `app/index.src.html`, `app/src/ui.js`, `app/src/style.css`, `tests/test_pagina.js`,
+  `tests/prova_tutorial_edge.py` (nuovo), `CLAUDE.md`.
+
 ## v0.51.0 · 2026-11-28 · Icone a linea, e le condizioni d'uso accettate una volta
 
 Nuove Regole Mondiali del 28 novembre 2026, nate nella chat di Archivista, che le ha girate a questa chat con le parole

@@ -291,6 +291,7 @@
 
 <!-- tutorial:start (written by tools/tutorial.py: change it there) -->
 <dialog id="dlg-tutorial" class="tutorial" aria-label="Tutorial: il casello dalle foto">
+  <div class="tut-spot" id="tut-spot" hidden></div>
   <div class="tut">
     <svg class="tut-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
   <symbol id="tut-postino" viewBox="0 0 100 130">
@@ -903,7 +904,7 @@
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
         <p class="tut-bubble"><b class="tut-title">8 · L'altra sottozona</b>Finita la 9A? <b>La stessa cosa per la 9B</b>: il suo cartello, il suo itinerario, poi le sue strisce in ordine.</p></div>
     </section>
-    <section class="tut-page" hidden>
+    <section class="tut-page" data-tasto=".photo-btn" hidden>
       <svg class="tut-pic" viewBox="0 0 360 226" role="img" aria-label="In Casellino: scegli le foto, conferma il cartello, controlla e aggiungi al giro">
 <rect width="360" height="226" fill="#fdf6e3"/>
 <rect x="14" y="6" width="156" height="214" rx="18" fill="#2b1d12"/>
@@ -929,7 +930,7 @@
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
         <p class="tut-bubble"><b class="tut-title">9 · In Casellino</b>Tocca <b>«📷 Carica e leggi le foto delle strisce»</b> e scegli le foto <b>nell'ordine in cui le hai scattate</b>. Conferma il cartello (spunta «tutto il mobile» e l'itinerario), poi <b>«📚 Leggi tutte le foto»</b>. Controlla i «?» e premi <b>«Aggiungi al giro»</b>.</p></div>
     </section>
-    <section class="tut-page" hidden>
+    <section class="tut-page" data-tasto=".colleague-btn" hidden>
       <svg class="tut-pic" viewBox="0 0 360 180" role="img" aria-label="Una striscia con il 7 sottolineato: lo consegna un collega">
 <rect width="360" height="180" fill="#fdf6e3"/>
 <rect x="20" y="30" width="280" height="56" fill="#bfe6ff" stroke="#2b1d12" stroke-width="3"/>
@@ -957,7 +958,7 @@
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
         <p class="tut-bubble"><b class="tut-title">10 · Lo consegna un collega</b>Una casella la porta <b>un collega</b> di un'altra linea? Toccala nella striscia e premi <b>«👥 Lo consegna un collega»</b>: sotto il numero compare una <b>riga spessa</b>, anche nella stampa. Così chi smista lo vede subito. Premi di nuovo per toglierla.</p></div>
     </section>
-    <section class="tut-page" hidden>
+    <section class="tut-page" data-tasto=".cell.top" hidden>
       <svg class="tut-pic" viewBox="0 0 360 182" role="img" aria-label="Il 5 di via dei Tigli e il bar hanno la stessa stella; sotto, gli adesivi da ritagliare">
 <rect width="360" height="182" fill="#fdf6e3"/>
 <rect x="14" y="22" width="160" height="56" fill="#bfe6ff" stroke="#2b1d12" stroke-width="3"/>
@@ -985,7 +986,7 @@
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
         <p class="tut-bubble"><b class="tut-title">11 · I simbolini</b>La posta di una casella la porti <b>in un altro posto</b>, anche in un'altra via? Per esempio i padroni di un bar: a casa loro no, la porti al bar. Tocca la casella, premi <b>«🔗 Lega a un'altra casella»</b> e poi tocca l'altra: tutte e due prendono <b>lo stesso simbolino</b> (stella, cerchio, luna…), di un colore che si vede bene. In «Stampa» scegli se averli <b>dentro le strisce</b> o <b>a parte, su carta adesiva</b>, da attaccare e staccare quando qualcuno cambia casa.</p></div>
     </section>
-    <section class="tut-page" hidden>
+    <section class="tut-page" data-tasto=".anomalies-btn" hidden>
       <svg class="tut-pic" viewBox="0 0 360 178" role="img" aria-label="Il controllo anomalie mostra in giallo il 9 fuori posto in 1, 3, 5, 9, 7, 11">
 <rect width="360" height="178" fill="#fdf6e3"/>
 <rect x="20" y="20" width="320" height="34" rx="8" fill="#fff" stroke="#2b1d12" stroke-width="2"/>
@@ -1003,7 +1004,7 @@
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
         <p class="tut-bubble"><b class="tut-title">12 · Controllo anomalie</b>Hai finito il giro? Premi <b>«🔎 Controllo anomalie»</b>: guarda l'ordine dei civici in ogni via e piazza e ti mostra <b>in giallo</b> quelli fuori posto, come il 9 in «1, 3, 5, 9, 7», e quelli <b>ripetuti</b>. <b>Non cambia niente</b>: se il disordine è voluto lo lasci, se no lo correggi tu.</p></div>
     </section>
-    <section class="tut-page" hidden>
+    <section class="tut-page" data-tasto=".voice-btn" hidden>
       <svg class="tut-pic" viewBox="0 0 360 220" role="img" aria-label="Si detta il giro dal telefono: la striscia si costruisce mentre si parla">
 <rect width="360" height="220" fill="#fdf6e3"/>
 <rect x="20" y="6" width="150" height="214" rx="18" fill="#2b1d12"/>
@@ -1034,7 +1035,7 @@
         <p class="tut-bubble"><b class="tut-title">13 · Il dettato</b>🤫 <b>Prima un patto: si detta in silenzio</b>, non tra colleghi che scherzano o discutono, se no Casellino scrive anche le loro battute. Poi premi <b>«🎤 Detta il giro»</b> e dì la via e i civici: «via Rossi 1 3 5, 41 due caselle collega». Se il giro c'è già, scegli se <b>continuare dalla fine</b>, <b>aggiungere da un punto</b> o <b>cambiare una casella</b>. Niente cambia finché non premi «✔ Fatto». Tutte le frasi sono nel tutorial del dettato.</p></div>
       <p class="tut-more"><button type="button" id="tut-voice">🎤 Il tutorial del dettato</button></p>
     </section>
-    <section class="tut-page" hidden>
+    <section class="tut-page" data-tasto=".cell.top" hidden>
       <svg class="tut-pic" viewBox="0 0 360 226" role="img" aria-label="Tieni premuto un tasto: si apre la finestrina che lo spiega">
 <rect width="360" height="226" fill="#fdf6e3"/>
 <rect x="20" y="6" width="150" height="214" rx="18" fill="#2b1d12"/>
@@ -1056,7 +1057,7 @@
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
         <p class="tut-bubble"><b class="tut-title">14 · Tieni premuto</b>Non sai a che serve un tasto o una casella? <b>Tienilo premuto</b>: si apre una finestrina che ti dice che cos'è, a che serve e come funziona.</p></div>
     </section>
-    <section class="tut-page" hidden>
+    <section class="tut-page" data-tasto=".menu:not(.print-menu) > summary" hidden>
       <svg class="tut-pic" viewBox="0 0 360 176" role="img" aria-label="Il postino saluta: senza foto si scrive a mano, con «Come si scrive»">
 <rect width="360" height="176" fill="#fdf6e3"/>
 <use href="#tut-postino" x="26" y="14" width="120" height="156"/>
@@ -1071,10 +1072,10 @@
     </section>
     </div>
     <div class="tut-foot">
-      <button type="button" class="tut-skip" id="tut-skip">Salta</button>
-      <button type="button" class="tut-back" id="tut-back" aria-label="Pagina prima">◀</button>
+      <button type="button" class="tut-skip" id="tut-skip">Esci</button>
       <span class="tut-gap"></span>
-      <button type="button" class="tut-next" id="tut-next">Continua ▶</button>
+      <button type="button" class="tut-back" id="tut-back">◀ Indietro</button>
+      <button type="button" class="tut-next" id="tut-next">Avanti ▶</button>
     </div>
   </div>
 </dialog>

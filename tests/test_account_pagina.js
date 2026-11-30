@@ -69,7 +69,8 @@ async function until(fn, ms, label) {
   d1.querySelector('#gate-body form').dispatchEvent(new w1.Event('submit', { cancelable: true }));
   await until(function () { return d1.getElementById('btn-account').textContent === '👤 ' + user; }, 8000, 'account creato');
   assert.ok(!d1.body.classList.contains('gated'), 'dentro, senza chiedere di nuovo le condizioni');
-  assert.ok(d1.getElementById('dlg-tutorial').open, 'il tutorial dopo l\'iscrizione');
+  // the tutorial opens after the work is saved in the new account: wait for it, the server may be slow
+  await until(function () { return d1.getElementById('dlg-tutorial').open; }, 15000, 'il tutorial dopo l\'iscrizione');
   d1.getElementById('dlg-tutorial').open = false;
   d1.getElementById('btn-account').dispatchEvent(new w1.Event('click'));
   assert.ok(!/codice di recupero/i.test(d1.getElementById('account-body').textContent), 'niente codice di recupero da conservare');
@@ -96,7 +97,7 @@ async function until(fn, ms, label) {
   d2.querySelector('#gate-body form').dispatchEvent(new w2.Event('submit', { cancelable: true }));
   const openBtn = await until(function () {
     return [...d2.querySelectorAll('.works button')].find(function (b) { return b.textContent === 'Apri'; });
-  });
+  }, 15000, 'i lavori dell\'account sul secondo dispositivo');
   assert.ok(!d2.getElementById('terms-tick'), 'condizioni accettate alla registrazione: non si chiedono sul secondo dispositivo');
   openBtn.dispatchEvent(new w2.Event('click'));
   await until(function () { return /VIA DELLE ROSE/.test(d2.querySelector('textarea.route-text').value); });

@@ -335,18 +335,22 @@ function caretAt(ta, needle, offset) {
   assert.ok(doc.getElementById('dlg-foto').open, 'finestra delle foto dal pulsante');
   const tut = doc.getElementById('dlg-tutorial');
   assert.ok(tut.open, 'il tutorial si apre da solo la prima volta');
-  assert.strictEqual(text('#tut-count'), '1 di 15');
+  assert.strictEqual(text('#tut-count'), 'Passo 1 di 15');
   assert.ok(doc.getElementById('tut-back').hidden, 'sulla prima pagina niente «indietro»');
   doc.getElementById('tut-next').dispatchEvent(new win.Event('click'));
-  assert.strictEqual(text('#tut-count'), '2 di 15', 'Continua va avanti');
+  assert.strictEqual(text('#tut-count'), 'Passo 2 di 15', 'Avanti va avanti');
   assert.strictEqual(doc.querySelectorAll('#dlg-tutorial .tut-page:not([hidden])').length, 1, 'una pagina alla volta');
   doc.getElementById('tut-skip').dispatchEvent(new win.Event('click'));
-  assert.ok(!tut.open, 'Salta lo chiude');
+  assert.ok(!tut.open, 'Esci lo chiude');
   doc.getElementById('btn-tutorial').dispatchEvent(new win.Event('click'));
-  assert.ok(tut.open && text('#tut-count') === '1 di 15', 'il tasto in alto lo riapre dall\'inizio');
+  assert.ok(tut.open && text('#tut-count') === 'Passo 1 di 15', 'il tasto in alto lo riapre dall\'inizio');
   for (let k = 0; k < 14; k++) doc.getElementById('tut-next').dispatchEvent(new win.Event('click'));
   assert.strictEqual(text('#tut-next'), 'Ho capito ✓', 'sull\'ultima pagina');
   assert.ok(/Come si scrive/.test(text('#dlg-tutorial .tut-page:not([hidden])')), 'alla fine il rimando a «Come si scrive»');
+  // every button the tutorial lights up is still in the page (the lighting itself: tests/prova_tutorial_edge.py)
+  const lit = doc.querySelectorAll('#dlg-tutorial .tut-page[data-tasto]');
+  assert.ok(lit.length >= 5, 'il tutorial illumina i tasti veri');
+  lit.forEach(function (p) { assert.ok(doc.querySelector(p.dataset.tasto), 'il tasto del tutorial c\'è: ' + p.dataset.tasto); });
   doc.getElementById('tut-help').dispatchEvent(new win.Event('click'));
   assert.ok(!tut.open && doc.getElementById('dlg-help').open, 'apre «Come si scrive»');
   doc.getElementById('dlg-help').open = false;
