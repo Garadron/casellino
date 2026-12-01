@@ -633,6 +633,31 @@ test('two numbers in one pigeonhole follow the way of the street', function () {
   assert.deepStrictEqual([it.top, it.second, it.other], ['9C', '9B', true]);
 });
 
+test('completing the frame: pigeonholes with two numbers, free ones at the end, splitting', function () {
+  const p = Core.newProject();
+  const a = Core.newSubzone('9A', 'Borgo'); a.modules = { alaA: false, casello: true, alaB: false };
+  a.route = 'VIA DEI TIGLI: 1/3, 5, 7/9 (2), 11*/13*\nCASCINA ALTA / CASCINA BASSA\nVIA DELLE ROSE: 2/4@1, 6\nVIA DEI TIGLI: 15/17';
+  p.subzones = [a];
+  const shared = Core.sharedCells(a.route, a.town);
+  assert.deepStrictEqual(shared.map(function (x) { return x.street + ' ' + x.text; }),
+    ['VIA DEI TIGLI 1/3', 'VIA DEI TIGLI 11/13', 'VIA DELLE ROSE 2/4', 'VIA DEI TIGLI 15/17'], 'only one-wide pigeonholes with two numbers');
+  // 4 x 91 pigeonholes, 9 written (one is 2 wide)
+  assert.deepStrictEqual(Core.freeCells(p, 0), { free: 364 - 9, fits: true });
+  const text = Core.splitShared(a.route, [shared[0], shared[1], shared[2]]);
+  assert.strictEqual(text, 'VIA DEI TIGLI: 1, 3, 5, 7/9 (2), 11*, 13*\nCASCINA ALTA / CASCINA BASSA\nVIA DELLE ROSE: 2@1, 4@1, 6\nVIA DEI TIGLI: 15/17');
+  assert.deepStrictEqual(Core.freeCells(p, 0, text), { free: 364 - 12, fits: true });
+  // with «FINE STRISCIA» the free pigeonholes at the end of the strip count too, and a split takes one of them
+  a.route = 'VIA DEI TIGLI: 1/3, 5\nFINE STRISCIA\nVIA DELLE ROSE: 2';
+  assert.deepStrictEqual(Core.freeCells(p, 0), { free: 364 - 3, fits: true });
+  assert.deepStrictEqual(Core.freeCells(p, 0, Core.splitShared(a.route, Core.sharedCells(a.route, 'Borgo'))), { free: 364 - 4, fits: true });
+  // a route that would go out of the frame does not fit
+  const full = Core.newSubzone('9A', 'Borgo'); full.modules = { alaA: false, casello: true, alaB: false };
+  full.route = 'VIA A: 1..181\nVIA C: 1..181\nVIA D: 1..181\nVIA E: 1..179\nVIA B: 1/3';   // 91 x 4 - 1, then one more
+  p.subzones = [full];
+  assert.deepStrictEqual(Core.freeCells(p, 0), { free: 0, fits: true }, 'full: nothing free');
+  assert.strictEqual(Core.freeCells(p, 0, Core.splitShared(full.route, Core.sharedCells(full.route, 'Borgo'))).fits, false);
+});
+
 test('correcting a street name from the list: every line, every sub-zone, same colour', function () {
   const p = Core.sanitizeProject({ subzones: [
     { name: 'A', town: 'Borgo', route: 'VIA DEI TIGLLI: 1..5\nC.NA ALTA (2)\nVIA DELLE ROSE: 2\n  via dei tiglli?: 7, 9\nCOMUNE: Villa\nVIA DEI TIGLLI: 1' },

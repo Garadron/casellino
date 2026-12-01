@@ -1,5 +1,27 @@
 # Registro delle versioni
 
+## v0.53.0 · 2026-12-01 · Completa il casello
+
+Richiesta di Garadron del 1 dicembre 2026: «serve fare una nuova funzione che serve a chiedere se si vuole completare
+il [casello] nel caso rimanga spazio o addirittura molto spazio alla fine del [casello] e che dice quante vie hanno
+numeri condivisi (ossia più civici nella stessa casella), così da poter decidere se dividerli e quali farlo per
+completare il [casello] intero». Il modo l'ha scelto lui tra le proposte, lo stesso giorno.
+- **L'avviso**: quando alla fine di una sottozona restano caselle libere e ci sono caselle con due civici («1/3»),
+  sotto il giro compare «Restano 14 caselle libere nel casello. 6 vie hanno caselle con due civici: vuoi completare il
+  casello?», con «➕ Completa il casello» e «Non ora». Il tasto è anche in «Altro». Le caselle libere sono quelle alla
+  fine del giro e in fondo alle strisce chiuse con «FINE STRISCIA»: una casella divisa sposta di un posto quelle dopo.
+- **La finestra**: le vie una per una, con le loro caselle con due civici, una spunta per ogni casella e «tutta la
+  via». Nessuna spunta è già messa. Il contatore dice quante caselle restano libere; se se ne spuntano troppe e il giro
+  uscirebbe dal casello (o finirebbe nei moduli dell'altra sottozona), diventa rosso e «Dividi» non va.
+- **Dividi**: «1/3» diventa «1, 3», due caselle; i segni restano su tutte e due (collega `*`, simbolino `@`). Le caselle
+  larghe e le caselle vuote in mezzo al giro non si toccano. Se il giro è bloccato, prima chiede di sbloccarlo. Dopo,
+  «↩ Rimetti com'era» torna indietro.
+- Il tutorial (pagina 12) e il «tieni premuto» lo spiegano; «🆕 Novità» ha la riga di questa versione.
+- Prove: `tests/test_core.js` (le caselle con due civici, le caselle libere, anche con «FINE STRISCIA», la divisione, il giro che non
+  entra più) e `tests/test_pagina.js` (l'avviso, la finestra senza spunte, il contatore, Dividi, Rimetti com'era, Non ora).
+- File: `app/src/core.js`, `app/src/ui.js`, `app/src/style.css`, `app/index.src.html`, `tools/tutorial.py`,
+  `tests/test_core.js`, `tests/test_pagina.js`.
+
 ## v0.52.0 · 2026-11-30 · Il tutorial tiene con sé, e il login prima di tutto
 
 Due Regole Mondiali nuove del 30 novembre 2026, nate nella chat di Preposto e girate da Archivista (modello: Preposto

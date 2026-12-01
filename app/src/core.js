@@ -562,7 +562,53 @@
   }
 
   /*
-   * The route with pigeonhole c changed: marks = { other: true|false, link: number|0 } (what is not given stays).
+   * «Completa il casello» (Garadron, 1 December 2026). The pigeonholes holding two numbers ("1/3"), one wide, that
+   * could become two: [{ line, tok, street, key, text, cell }], in the order of the route.
+   */
+  function sharedCells(text, baseTown) {
+    return parseRoute(text, baseTown).items.filter(function (it) {
+      return it.kind === 'cell' && it.key && it.top && it.second && it.span === 1;
+    }).map(function (c) { return { line: c.line, tok: c.tok, street: c.street, key: c.key, text: c.top + '/' + c.second, cell: c }; });
+  }
+
+  // The same text with the chosen pigeonholes (from sharedCells) split in two: "1/3" -> "1, 3", marks on both.
+  function splitShared(text, chosen) {
+    const lines = String(text || '').split('\n');
+    const byLine = {};
+    chosen.forEach(function (x) { (byLine[x.line] = byLine[x.line] || []).push(x); });
+    Object.keys(byLine).forEach(function (ln) {
+      const line = lines[ln], colon = line.indexOf(':');
+      const toks = line.slice(colon + 1).split(',');
+      byLine[ln].forEach(function (x) {
+        const tok = toks[x.tok], c = x.cell;
+        const mark = (c.other ? '*' : '') + (c.link ? '@' + c.link : '');
+        toks[x.tok] = /^\s*/.exec(tok)[0] + c.top + mark + ', ' + c.second + mark + /\s*$/.exec(tok)[0];
+      });
+      lines[ln] = line.slice(0, colon + 1) + toks.join(',');
+    });
+    return lines.join('\n');
+  }
+
+  /*
+   * How many pigeonholes are free in the modules of sub-zone k, with its route (or with `text` in its place):
+   * { free, fits }. Free = its pigeonholes with nothing written, at the end of the strips («FINE STRISCIA») and at the
+   * end of the route; fits = false when that text goes out of its modules more than the route does now.
+   */
+  function freeCells(project, k, text) {
+    const sub = project.subzones[k];
+    const look = function (route) {
+      const subs = project.subzones.slice();
+      subs[k] = Object.assign({}, sub, { route: route });
+      return analyseProject(Object.assign({}, project, { subzones: subs }))[k];
+    };
+    const now = text === undefined ? null : look(sub.route);
+    const a = look(text === undefined ? sub.route : text);
+    if (a.overflow.length || (now && a.spillUsed > now.spillUsed)) return { free: 0, fits: false };
+    return { free: Math.max(0, a.capacity - (a.used - a.spillUsed)), fits: true };
+  }
+
+  /*
+   * The route with pigeonhole c changed: marks ={ other: true|false, link: number|0 } (what is not given stays).
    * A series like "7..15" is written out ("7, 9, 11*, 13, 15") so that only that pigeonhole changes.
    */
   function setCellMarks(route, c, marks) {
@@ -1797,6 +1843,7 @@
     norm: norm,
     streetKey: streetKey, renameStreet: renameStreet, splitAddress: splitAddress, addressText: addressText,
     provinceName: provinceName, parseCoordinates: parseCoordinates, pairOrderFixes: pairOrderFixes, fixPairOrder: fixPairOrder,
+    sharedCells: sharedCells, splitShared: splitShared, freeCells: freeCells,
     newProject: newProject,
     newSubzone: newSubzone,
     sanitizeProject: sanitizeProject,

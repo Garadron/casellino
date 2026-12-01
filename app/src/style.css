@@ -641,6 +641,16 @@ button.primary-soft { border-color: var(--accent); color: var(--accent); font-we
 /* a checked and locked route */
 .locked-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; padding: 8px 12px;
   border-radius: 8px; background: var(--accent-soft); border: 1px solid var(--accent); font-size: 14px; }
+/* «Completa il casello»: free pigeonholes at the end, and the window to split pigeonholes with two numbers */
+.fill-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 0; padding: 8px 12px;
+  border-radius: 8px; background: var(--accent-soft); border: 1px solid var(--accent); font-size: 14px; }
+.fill-note p { margin: 0; flex: 1 1 260px; }
+.fill-street { border: 1px solid var(--line, #ccc); border-radius: 8px; padding: 6px 10px 8px; margin: 0 0 8px; }
+.fill-street legend { font-weight: 600; padding: 0 4px; }
+.fill-cells { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.fill-cells label { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fill-count { font-weight: 600; }
+.fill-count.over { color: var(--bad); }
 textarea.route-text[readonly] { background: var(--bg); color: var(--muted); }
 .route-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 

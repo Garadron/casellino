@@ -18,7 +18,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>window.CASELLINO_VERSION = '0.52.0';
+<script>window.CASELLINO_VERSION = '0.53.0';
 // day or night chosen with the sun / moon button (kept on the device), before the page is drawn; otherwise it follows the device
 (function () { var t = ''; try { t = localStorage.getItem('casellino.tema') || ''; } catch (e) {}
   if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); })();</script>
@@ -666,6 +666,16 @@ button.primary-soft { border-color: var(--accent); color: var(--accent); font-we
 /* a checked and locked route */
 .locked-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; padding: 8px 12px;
   border-radius: 8px; background: var(--accent-soft); border: 1px solid var(--accent); font-size: 14px; }
+/* «Completa il casello»: free pigeonholes at the end, and the window to split pigeonholes with two numbers */
+.fill-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 0; padding: 8px 12px;
+  border-radius: 8px; background: var(--accent-soft); border: 1px solid var(--accent); font-size: 14px; }
+.fill-note p { margin: 0; flex: 1 1 260px; }
+.fill-street { border: 1px solid var(--line, #ccc); border-radius: 8px; padding: 6px 10px 8px; margin: 0 0 8px; }
+.fill-street legend { font-weight: 600; padding: 0 4px; }
+.fill-cells { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.fill-cells label { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fill-count { font-weight: 600; }
+.fill-count.over { color: var(--bad); }
 textarea.route-text[readonly] { background: var(--bg); color: var(--muted); }
 .route-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -826,6 +836,7 @@ dialog.home { width: min(560px, calc(100vw - 32px)); }
         <button type="button" id="btn-export-text">Scarica come testo</button>
         <button type="button" id="btn-example">Carica l'esempio</button>
         <button type="button" id="btn-anomalies-menu">🔎 Controllo anomalie</button>
+        <button type="button" id="btn-fill">➕ Completa il casello</button>
         <button type="button" id="btn-voice-menu">🎤 Detta il giro</button>
         <button type="button" id="btn-voice-tut">❔ Tutorial del dettato</button>
         <button type="button" id="btn-help">Come si scrive</button>
@@ -1757,7 +1768,7 @@ dialog.home { width: min(560px, calc(100vw - 32px)); }
 <text x="180" y="162" font-size="12" font-weight="700" text-anchor="middle" fill="#9a5200" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">⚠️ il 9 è fuori posto: sta tra il 5 e il 7</text>
 </svg>
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
-        <p class="tut-bubble"><b class="tut-title">12 · Controllo anomalie</b>Hai finito il giro? Premi <b>«🔎 Controllo anomalie»</b>: guarda l'ordine dei civici in ogni via e piazza e ti mostra <b>in giallo</b> quelli fuori posto, come il 9 in «1, 3, 5, 9, 7», e quelli <b>ripetuti</b>. <b>Non cambia niente</b>: se il disordine è voluto lo lasci, se no lo correggi tu.</p></div>
+        <p class="tut-bubble"><b class="tut-title">12 · Controllo anomalie</b>Hai finito il giro? Premi <b>«🔎 Controllo anomalie»</b>: guarda l'ordine dei civici in ogni via e piazza e ti mostra <b>in giallo</b> quelli fuori posto, come il 9 in «1, 3, 5, 9, 7», e quelli <b>ripetuti</b>. <b>Non cambia niente</b>: se il disordine è voluto lo lasci, se no lo correggi tu. Restano caselle libere alla fine? <b>«➕ Completa il casello»</b> ti mostra le caselle con due civici da dividere.</p></div>
     </section>
     <section class="tut-page" data-tasto=".voice-btn" hidden>
       <svg class="tut-pic" viewBox="0 0 360 220" role="img" aria-label="Si detta il giro dal telefono: la striscia si costruisce mentre si parla">
@@ -1912,6 +1923,19 @@ dialog.home { width: min(560px, calc(100vw - 32px)); }
     <div id="anomalies-list"></div>
     <menu>
       <button value="cancel" class="primary">Chiudi</button>
+    </menu>
+  </form>
+</dialog>
+
+<dialog id="dlg-fill">
+  <form method="dialog" class="dlg">
+    <h2>➕ Completa il casello</h2>
+    <p id="fill-intro"></p>
+    <div id="fill-list"></div>
+    <p id="fill-count" class="fill-count" role="status"></p>
+    <menu>
+      <button type="button" class="primary" id="fill-ok">Dividi le caselle spuntate</button>
+      <button value="cancel">Chiudi</button>
     </menu>
   </form>
 </dialog>
@@ -2650,7 +2674,53 @@ dialog.home { width: min(560px, calc(100vw - 32px)); }
   }
 
   /*
-   * The route with pigeonhole c changed: marks = { other: true|false, link: number|0 } (what is not given stays).
+   * «Completa il casello» (Garadron, 1 December 2026). The pigeonholes holding two numbers ("1/3"), one wide, that
+   * could become two: [{ line, tok, street, key, text, cell }], in the order of the route.
+   */
+  function sharedCells(text, baseTown) {
+    return parseRoute(text, baseTown).items.filter(function (it) {
+      return it.kind === 'cell' && it.key && it.top && it.second && it.span === 1;
+    }).map(function (c) { return { line: c.line, tok: c.tok, street: c.street, key: c.key, text: c.top + '/' + c.second, cell: c }; });
+  }
+
+  // The same text with the chosen pigeonholes (from sharedCells) split in two: "1/3" -> "1, 3", marks on both.
+  function splitShared(text, chosen) {
+    const lines = String(text || '').split('\n');
+    const byLine = {};
+    chosen.forEach(function (x) { (byLine[x.line] = byLine[x.line] || []).push(x); });
+    Object.keys(byLine).forEach(function (ln) {
+      const line = lines[ln], colon = line.indexOf(':');
+      const toks = line.slice(colon + 1).split(',');
+      byLine[ln].forEach(function (x) {
+        const tok = toks[x.tok], c = x.cell;
+        const mark = (c.other ? '*' : '') + (c.link ? '@' + c.link : '');
+        toks[x.tok] = /^\s*/.exec(tok)[0] + c.top + mark + ', ' + c.second + mark + /\s*$/.exec(tok)[0];
+      });
+      lines[ln] = line.slice(0, colon + 1) + toks.join(',');
+    });
+    return lines.join('\n');
+  }
+
+  /*
+   * How many pigeonholes are free in the modules of sub-zone k, with its route (or with `text` in its place):
+   * { free, fits }. Free = its pigeonholes with nothing written, at the end of the strips («FINE STRISCIA») and at the
+   * end of the route; fits = false when that text goes out of its modules more than the route does now.
+   */
+  function freeCells(project, k, text) {
+    const sub = project.subzones[k];
+    const look = function (route) {
+      const subs = project.subzones.slice();
+      subs[k] = Object.assign({}, sub, { route: route });
+      return analyseProject(Object.assign({}, project, { subzones: subs }))[k];
+    };
+    const now = text === undefined ? null : look(sub.route);
+    const a = look(text === undefined ? sub.route : text);
+    if (a.overflow.length || (now && a.spillUsed > now.spillUsed)) return { free: 0, fits: false };
+    return { free: Math.max(0, a.capacity - (a.used - a.spillUsed)), fits: true };
+  }
+
+  /*
+   * The route with pigeonhole c changed: marks ={ other: true|false, link: number|0 } (what is not given stays).
    * A series like "7..15" is written out ("7, 9, 11*, 13, 15") so that only that pigeonhole changes.
    */
   function setCellMarks(route, c, marks) {
@@ -3885,6 +3955,7 @@ dialog.home { width: min(560px, calc(100vw - 32px)); }
     norm: norm,
     streetKey: streetKey, renameStreet: renameStreet, splitAddress: splitAddress, addressText: addressText,
     provinceName: provinceName, parseCoordinates: parseCoordinates, pairOrderFixes: pairOrderFixes, fixPairOrder: fixPairOrder,
+    sharedCells: sharedCells, splitShared: splitShared, freeCells: freeCells,
     newProject: newProject,
     newSubzone: newSubzone,
     sanitizeProject: sanitizeProject,
@@ -9334,6 +9405,7 @@ var qrcode = function() {
       warnings: h('ul', { class: 'warnings' }),
       here: h('div', { class: 'here' }),
       suggest: h('div', { class: 'suggest' }),
+      fill: h('div', { class: 'fill' }),
       nowTitle: h('div', { class: 'now-title' }),
       nowWrap: h('div', { class: 'strip-wrap' }),
       strips: $('strips'),
@@ -9391,7 +9463,7 @@ var qrcode = function() {
         empty ? ' · ' : null,
         empty ? h('button', { type: 'button', class: 'link', onclick: loadExample }, 'Guarda un esempio') : null),
       els.markBtn,
-      h('div', { class: 'route-frame' }, ta, els.band, els.spot), els.suggest, els.here, els.warnings,
+      h('div', { class: 'route-frame' }, ta, els.band, els.spot), els.suggest, els.here, els.warnings, els.fill,
       h('div', { class: 'now' }, els.nowTitle, els.nowWrap));
     fitTextarea(ta);
     refreshRoute();
@@ -9494,6 +9566,7 @@ var qrcode = function() {
   function refreshRoute() {
     const els = state.els;
     if (!els.ta) return;
+    fillNoteLater();
     const a = C.analyseProject(state.project)[state.current];
     state.analysis = a;
     state.links = state.project.subzones.some(function (x) { return /@\s*\d/.test(x.route); }) ? C.linkGroups(state.project) : {};
@@ -12250,6 +12323,8 @@ var qrcode = function() {
   // Only the essentials of each version, newest first. Shown once by itself, on entering or signing in after an
   // update; always there from «🆕 Novità». A version with nothing new to see adds nothing here.
   const NEWS = [
+    { v: '0.53.0', data: '1 dicembre 2026', cose: [
+      'Completa il casello: se alla fine restano caselle libere, Casellino te lo dice e ti mostra le vie con due civici nella stessa casella. Spunti quelle da dividere, finché il casello è pieno.'] },
     { v: '0.52.0', data: '30 novembre 2026', cose: [
       'Il tutorial ti tiene con sé: lo schermo dietro si scurisce e si illumina il tasto di cui parla, con la spiegazione accanto. Si esce con «Esci» o con il tasto Esc.'] },
     { v: '0.51.0', data: '28 novembre 2026', cose: [
@@ -12972,6 +13047,122 @@ var qrcode = function() {
   const VOWEL_NUMBER = /^(8|1(\D|$)|11(\D|$))/;
   function theNumber(t) { return (VOWEL_NUMBER.test(t) ? 'l\'' : 'il ') + t; }
   function ofNumber(t) { return (VOWEL_NUMBER.test(t) ? 'dell\'' : 'del ') + t; }
+  /*
+   * «Completa il casello» (Garadron, 1 December 2026): when pigeonholes are left free at the end of the sub-zone, a
+   * note asks whether to complete it and says how many streets have pigeonholes with two numbers ("1/3"); the
+   * window lists them, street by street, and the ones ticked become two pigeonholes each, as long as they fit.
+   */
+  const fillHidden = {};   // sub-zones where «Non ora» was pressed, until the page is opened again
+  let fillUndo = null;     // { id, before, after, count } after a split, for «Rimetti com'era»
+  const streetCount = function (shared) { return Object.keys(shared.reduce(function (a, x) { a[x.key] = 1; return a; }, {})).length; };
+  const freeText = function (n) { return n === 1 ? '1 casella libera' : n + ' caselle libere'; };
+  const fillNoteLater = debounce(renderFillNote, 400);
+  function renderFillNote() {
+    const box = state.els && state.els.fill;
+    if (!box) return;
+    box.textContent = '';
+    const s = sz();
+    if (fillUndo && fillUndo.id === s.id && fillUndo.after === s.route) {
+      box.append(h('div', { class: 'fill-note' },
+        h('p', null, (fillUndo.count === 1 ? 'Divisa 1 casella' : 'Divise ' + fillUndo.count + ' caselle') + ' con due civici.'),
+        h('button', { type: 'button', onclick: function () {
+          s.route = fillUndo.before;
+          fillUndo = null;
+          changed(); renderSubzone(); refreshSide();
+          toast('Il giro è com\'era prima.');
+        } }, '↩ Rimetti com\'era')));
+      return;
+    }
+    if (fillHidden[s.id]) return;
+    const shared = C.sharedCells(s.route, s.town);
+    if (!shared.length) return;
+    const free = C.freeCells(state.project, state.current).free;
+    if (free < 1) return;
+    const n = streetCount(shared);
+    box.append(h('div', { class: 'fill-note' },
+      h('p', null, 'Restano ' + freeText(free) + ' nel casello. ' + n + (n === 1 ? ' via ha' : ' vie hanno') +
+        ' caselle con due civici: vuoi completare il casello?'),
+      h('button', { type: 'button', class: 'primary fill-btn', onclick: openFill }, '➕ Completa il casello'),
+      h('button', { type: 'button', class: 'link', onclick: function () { fillHidden[s.id] = true; renderFillNote(); } }, 'Non ora')));
+  }
+  function openFill() {
+    document.querySelectorAll('.menu').forEach(function (m) { m.open = false; });
+    const s = sz(), k = state.current;
+    const shared = C.sharedCells(s.route, s.town);
+    const free = C.freeCells(state.project, k).free;
+    const list = $('fill-list');
+    list.textContent = '';
+    const where = 'nel casello' + (s.name ? ' della ' + s.name : '') + ' (alla fine del giro e in fondo alle strisce)';
+    $('fill-intro').textContent = !shared.length
+      ? 'Restano ' + freeText(free) + ' ' + where + '. Nel giro non ci sono caselle con due civici da dividere.'
+      : 'Restano ' + freeText(free) + ' ' + where + '. ' + streetCount(shared) + (streetCount(shared) === 1 ? ' via ha' : ' vie hanno') +
+        ' caselle con due civici: spunta quelle da dividere, ognuna diventa due caselle e sposta di un posto le caselle dopo. Le caselle vuote scritte nel giro restano dove sono.';
+    const boxes = [];
+    const groups = [];
+    shared.forEach(function (x) {
+      let g = groups.find(function (y) { return y.key === x.key; });
+      if (!g) { g = { key: x.key, street: x.street, cells: [] }; groups.push(g); }
+      g.cells.push(x);
+    });
+    groups.forEach(function (g) {
+      const all = h('input', { type: 'checkbox' });
+      const mine = [];
+      const cells = h('div', { class: 'fill-cells' });
+      g.cells.forEach(function (x) {
+        const cb = h('input', { type: 'checkbox' });
+        cb.addEventListener('change', function () { sync(); count(); });
+        mine.push(cb);
+        boxes.push({ cb: cb, cell: x });
+        cells.append(h('label', null, cb, ' ' + x.text));
+      });
+      const sync = function () {
+        const on = mine.filter(function (cb) { return cb.checked; }).length;
+        all.checked = on === mine.length;
+        all.indeterminate = on > 0 && on < mine.length;
+      };
+      all.addEventListener('change', function () { mine.forEach(function (cb) { cb.checked = all.checked; }); all.indeterminate = false; count(); });
+      list.append(h('fieldset', { class: 'fill-street' },
+        h('legend', null, g.street + ' · ' + (g.cells.length === 1 ? '1 casella' : g.cells.length + ' caselle') + ' con due civici'),
+        h('label', { class: 'small' }, all, ' tutta la via'), cells));
+    });
+    const out = $('fill-count'), ok = $('fill-ok');
+    ok.hidden = !shared.length;
+    const chosen = function () { return boxes.filter(function (b) { return b.cb.checked; }).map(function (b) { return b.cell; }); };
+    function count() {
+      const c = chosen();
+      out.classList.remove('over');
+      ok.disabled = !c.length;
+      if (!shared.length) { out.textContent = ''; return; }
+      if (!c.length) { out.textContent = 'Nessuna spuntata: restano ' + freeText(free) + '.'; return; }
+      const r = C.freeCells(state.project, k, C.splitShared(s.route, c));
+      if (!r.fits) {
+        out.classList.add('over');
+        ok.disabled = true;
+        out.textContent = 'Troppe: dividendone ' + c.length + ' il giro uscirebbe dal casello. Togline qualcuna.';
+        return;
+      }
+      out.textContent = 'Ne dividi ' + c.length + ': ' + (r.free ? 'restano ' + freeText(r.free) + '.' : 'il casello è completo.');
+    }
+    ok.onclick = function () {
+      const c = chosen();
+      if (!c.length) return;
+      if (s.locked) {
+        if (!confirm('Il giro della ' + (s.name || 'sottozona') + ' è bloccato. Lo sblocco per dividere le caselle?')) return;
+        s.locked = 0;
+      }
+      const before = s.route;
+      s.route = C.splitShared(before, c);
+      fillUndo = { id: s.id, before: before, after: s.route, count: c.length };
+      changed();
+      $('dlg-fill').close();
+      renderSubzone(); refreshSide();
+      renderFillNote();
+      toast(c.length === 1 ? 'Divisa 1 casella.' : 'Divise ' + c.length + ' caselle.');
+    };
+    count();
+    $('dlg-fill').showModal();
+  }
+
   function checkAnomalies() {
     document.querySelectorAll('.menu').forEach(function (m) { m.open = false; });
     const box = $('anomalies-list');
@@ -13498,6 +13689,7 @@ var qrcode = function() {
     [/^🔗 Lega/, '🔗 Lega a un\'altra casella', 'Dà lo stesso simbolino (cerchio, stella, luna…) a due o più caselle, anche di vie diverse.', 'Quando la posta di chi abita lì la porti in un altro posto: per esempio i padroni di un bar, a cui la porti al bar.', 'Premi il tasto e poi tocca l\'altra casella nella striscia. Il simbolino ha un colore che si vede bene sulle vie di tutte e due. In «Stampa» scegli se averli dentro le strisce o su carta adesiva.'],
     [/^✖ Togli il simbolino/, '✖ Togli il simbolino', 'Toglie il simbolino da questa casella.', 'Quando qualcuno cambia casa e la posta torna a casa sua.', 'Se restava una casella sola con quel simbolino, lo toglie anche da lì.'],
     [/^🔎 Controllo anomalie/, '🔎 Controllo anomalie', 'Controlla l\'ordine dei civici in ogni via e piazza di tutto il casello, e i civici ripetuti.', 'Per trovare i numeri scritti fuori posto (per fretta, o aggiunti dopo), come 1, 3, 5, 9, 7, e quelli scritti più volte.', 'Mostra in giallo i civici fuori posto, riga per riga, con «Vai alla riga». Non cambia niente: un disordine voluto lo lasci, uno sbagliato lo correggi tu nel giro.'],
+    ['#btn-fill, .fill-btn', '➕ Completa il casello', 'Le caselle con due civici (per esempio 1/3) che si possono dividere in due.', 'Quando alla fine del casello restano caselle libere, per completarlo.', 'Dice quante caselle restano libere e quali vie hanno caselle con due civici. Spunti quelle da dividere: il contatore dice quante ne restano libere, e non ti lascia andare oltre il casello. «Rimetti com\'era» torna indietro.'],
     [/^🔒 Blocca/, '🔒 Blocca il giro controllato', 'Blocca vie e civici di questa sottozona.', 'Così non si cambiano per sbaglio dopo averli controllati.', 'Si sblocca quando vuoi con «Sblocca».'],
     ['.cell.top', 'Una casella', 'Una casella del casello, con il suo civico.', 'Qui vedi come uscirà la striscia stampata.', 'Toccala per vedere via e civico e per i tasti: collega 👥, simbolino 🔗, mappa. Riga spessa sotto il numero: la porta un collega. Simbolino nell\'angolo: è legata ad altre caselle con lo stesso simbolino.'],
     ['.cell.run', 'Il nome della via', 'La riga di sotto della striscia, con il nome della via.', 'Il nome sta sotto tutte le caselle della sua via, nel suo colore.', 'Toccala per vedere la prima casella della via. Il colore si cambia nell\'elenco delle vie.'],
@@ -13649,6 +13841,7 @@ var qrcode = function() {
     $('btn-support').addEventListener('click', function () { closeMenu(); openSupport(); });
     wireLinkPrint();
     $('btn-anomalies-menu').addEventListener('click', checkAnomalies);
+    $('btn-fill').addEventListener('click', openFill);
     wireHints();
     wireVoice();
     $('btn-share').addEventListener('click', share);

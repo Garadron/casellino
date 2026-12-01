@@ -397,7 +397,8 @@ PAGES = [
     (anomalies(), "12 · Controllo anomalie",
      "Hai finito il giro? Premi <b>«🔎 Controllo anomalie»</b>: guarda l'ordine dei civici in ogni via e piazza e ti "
      "mostra <b>in giallo</b> quelli fuori posto, come il 9 in «1, 3, 5, 9, 7», e quelli <b>ripetuti</b>. <b>Non cambia niente</b>: se il "
-     "disordine è voluto lo lasci, se no lo correggi tu."),
+     "disordine è voluto lo lasci, se no lo correggi tu. Restano caselle libere alla fine? <b>«➕ Completa il casello»</b> "
+     "ti mostra le caselle con due civici da dividere."),
     (dictation(), "13 · Il dettato",
      "🤫 <b>Prima un patto: si detta in silenzio</b>, non tra colleghi che scherzano o discutono, se no Casellino scrive "
      "anche le loro battute. Poi premi <b>«🎤 Detta il giro»</b> e dì la via e i civici: «via Rossi 1 3 5, 41 due caselle "

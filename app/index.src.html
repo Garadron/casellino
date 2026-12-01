@@ -71,6 +71,7 @@
         <button type="button" id="btn-export-text">Scarica come testo</button>
         <button type="button" id="btn-example">Carica l'esempio</button>
         <button type="button" id="btn-anomalies-menu">🔎 Controllo anomalie</button>
+        <button type="button" id="btn-fill">➕ Completa il casello</button>
         <button type="button" id="btn-voice-menu">🎤 Detta il giro</button>
         <button type="button" id="btn-voice-tut">❔ Tutorial del dettato</button>
         <button type="button" id="btn-help">Come si scrive</button>
@@ -1002,7 +1003,7 @@
 <text x="180" y="162" font-size="12" font-weight="700" text-anchor="middle" fill="#9a5200" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">⚠️ il 9 è fuori posto: sta tra il 5 e il 7</text>
 </svg>
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
-        <p class="tut-bubble"><b class="tut-title">12 · Controllo anomalie</b>Hai finito il giro? Premi <b>«🔎 Controllo anomalie»</b>: guarda l'ordine dei civici in ogni via e piazza e ti mostra <b>in giallo</b> quelli fuori posto, come il 9 in «1, 3, 5, 9, 7», e quelli <b>ripetuti</b>. <b>Non cambia niente</b>: se il disordine è voluto lo lasci, se no lo correggi tu.</p></div>
+        <p class="tut-bubble"><b class="tut-title">12 · Controllo anomalie</b>Hai finito il giro? Premi <b>«🔎 Controllo anomalie»</b>: guarda l'ordine dei civici in ogni via e piazza e ti mostra <b>in giallo</b> quelli fuori posto, come il 9 in «1, 3, 5, 9, 7», e quelli <b>ripetuti</b>. <b>Non cambia niente</b>: se il disordine è voluto lo lasci, se no lo correggi tu. Restano caselle libere alla fine? <b>«➕ Completa il casello»</b> ti mostra le caselle con due civici da dividere.</p></div>
     </section>
     <section class="tut-page" data-tasto=".voice-btn" hidden>
       <svg class="tut-pic" viewBox="0 0 360 220" role="img" aria-label="Si detta il giro dal telefono: la striscia si costruisce mentre si parla">
@@ -1157,6 +1158,19 @@
     <div id="anomalies-list"></div>
     <menu>
       <button value="cancel" class="primary">Chiudi</button>
+    </menu>
+  </form>
+</dialog>
+
+<dialog id="dlg-fill">
+  <form method="dialog" class="dlg">
+    <h2>➕ Completa il casello</h2>
+    <p id="fill-intro"></p>
+    <div id="fill-list"></div>
+    <p id="fill-count" class="fill-count" role="status"></p>
+    <menu>
+      <button type="button" class="primary" id="fill-ok">Dividi le caselle spuntate</button>
+      <button value="cancel">Chiudi</button>
     </menu>
   </form>
 </dialog>

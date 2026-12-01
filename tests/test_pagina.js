@@ -458,6 +458,32 @@ function caretAt(ta, needle, offset) {
   assert.ok(doc.getElementById('update-note') && /Ricarica ora/.test(doc.getElementById('update-note').textContent), 'avviso dell\'aggiornamento con il tasto');
   doc.getElementById('dlg-help').close();
   assert.ok(/Versione \d+\.\d+\.\d+/.test(text('#version')), 'versione nel menu');
+  // «Completa il casello»: free pigeonholes at the end, the streets with two numbers in a pigeonhole, split, undo
+  await wait(600);
+  const fillNote = doc.querySelector('.fill .fill-note');
+  assert.ok(fillNote && /Restano \d+ caselle libere nel casello\. \d+ vie hanno caselle con due civici/.test(fillNote.textContent), 'l\'avviso: ' + (fillNote && fillNote.textContent));
+  doc.querySelector('.fill-btn').dispatchEvent(new win.Event('click'));
+  assert.ok(doc.getElementById('dlg-fill').open, 'la finestra si apre');
+  assert.ok(doc.getElementById('fill-ok').disabled && /Nessuna spuntata/.test(text('#fill-count')), 'niente spuntato da sé');
+  const firstStreet = doc.querySelector('#fill-list .fill-street');
+  const whole = firstStreet.querySelector('label.small input');
+  whole.checked = true;
+  whole.dispatchEvent(new win.Event('change'));
+  const nSplit = firstStreet.querySelectorAll('.fill-cells input:checked').length;
+  assert.ok(nSplit > 0 && /^Ne dividi \d+: restano \d+ caselle libere\.$/.test(text('#fill-count')), text('#fill-count'));
+  const fillBefore = doc.querySelector('#route textarea').value;
+  doc.getElementById('fill-ok').dispatchEvent(new win.Event('click'));
+  const afterSplit = doc.querySelector('#route textarea').value;
+  assert.ok(!doc.getElementById('dlg-fill').open && afterSplit !== fillBefore, 'il giro è cambiato');
+  assert.strictEqual(win.CasellinoCore.sharedCells(fillBefore, '').length - win.CasellinoCore.sharedCells(afterSplit, '').length, nSplit);
+  const undo = [...doc.querySelectorAll('.fill-note button')].find(function (b) { return /Rimetti/.test(b.textContent); });
+  assert.ok(undo, 'si può tornare indietro');
+  undo.dispatchEvent(new win.Event('click'));
+  assert.strictEqual(doc.querySelector('#route textarea').value, fillBefore, 'com\'era');
+  // «Non ora» hides the note for this sub-zone
+  await wait(600);
+  [...doc.querySelectorAll('.fill-note button')].find(function (b) { return b.textContent === 'Non ora'; }).dispatchEvent(new win.Event('click'));
+  assert.ok(!doc.querySelector('.fill .fill-note'), 'Non ora');
   console.log('Pagina: tutte le prove superate');
   win.close();
 })().catch(function (e) { console.error('FAIL ' + e.message); process.exitCode = 1; win.close(); });
