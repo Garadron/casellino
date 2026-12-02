@@ -41,7 +41,10 @@ def places():
     buf = ctypes.create_unicode_buffer(wt.MAX_PATH)
     ctypes.windll.shell32.SHGetFolderPathW(None, 0x0010, None, 0, buf)   # the Desktop (also when it is on OneDrive)
     start = os.path.join(os.environ['APPDATA'], 'Microsoft', 'Windows', 'Start Menu', 'Programs')
-    return [os.path.join(ROOT, 'Casellino.lnk'), os.path.join(start, 'Casellino.lnk'), os.path.join(buf.value, 'Casellino.lnk')]
+    found = [os.path.join(ROOT, 'Casellino.lnk'), os.path.join(start, 'Casellino.lnk'), os.path.join(buf.value, 'Casellino.lnk')]
+    # pinning makes its own copy of the shortcut: it is updated too, only if it is already there
+    pinned = os.path.join(os.environ['APPDATA'], 'Microsoft', 'Internet Explorer', 'Quick Launch', 'User Pinned', 'TaskBar', 'Casellino.lnk')
+    return found + ([pinned] if os.path.exists(pinned) else [])
 
 
 def main():

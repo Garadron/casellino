@@ -1,5 +1,12 @@
 # Registro delle versioni
 
+## v0.53.2 · 2026-12-02 · Anche Casellino fissato sulla barra si apre con il browser predefinito
+
+Garadron, 2 dicembre 2026: «Ancora lo apre su Edge».
+- **Sistemato**: Casellino fissato sulla barra delle applicazioni ha una sua copia del collegamento, che apriva ancora
+  Edge. Adesso `tools/collegamento.py` aggiorna anche quella, se c'è.
+- File: `tools/collegamento.py`.
+
 ## v0.53.1 · 2026-12-02 · Casellino si apre con il browser predefinito
 
 Richiesta di Garadron del 2 dicembre 2026: «se io clicco apri in Maps, mi puoi fare che apre Maps per quel civico dal
