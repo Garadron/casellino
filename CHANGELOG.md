@@ -1,5 +1,16 @@
 # Registro delle versioni
 
+## v0.53.1 · 2026-12-02 · Casellino si apre con il browser predefinito
+
+Richiesta di Garadron del 2 dicembre 2026: «se io clicco apri in Maps, mi puoi fare che apre Maps per quel civico dal
+browser predefinito [...] se io uso Brave, non mi può aprire [...] per forza Edge o Chrome».
+- **Sistemato**: il collegamento di Casellino (Desktop, menu Start, cartella del progetto) apriva sempre Edge, e quindi
+  anche «Apri in Google Maps» finiva in Edge. Adesso usa il browser predefinito del computer (oggi Brave): con Brave,
+  Chrome, Edge, Vivaldi e Opera si apre come app, senza barre e con la sua icona; con gli altri browser in una scheda.
+  Se un giorno cambi browser predefinito, basta rilanciare `python -I tools\collegamento.py`.
+- Sul telefono il link apre l'app di Google Maps se c'è, se no il browser con cui hai messo Casellino nella Home.
+- File: `tools/collegamento.py`.
+
 ## v0.53.0 · 2026-12-01 · Completa il casello
 
 Richiesta di Garadron del 1 dicembre 2026: «serve fare una nuova funzione che serve a chiedere se si vuole completare
