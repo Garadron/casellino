@@ -7,6 +7,7 @@ shows in the text and in the strips; it stays after a reload; its button brings 
 import base64
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -26,8 +27,9 @@ ok = True
 
 def run(port, width, height, mobile, tag):
     global ok
+    prof = tempfile.mkdtemp(prefix='profilo_', dir=OUT)
     proc = subprocess.Popen([EDGE, '--headless=new', '--disable-gpu', '--remote-debugging-port=%d' % port,
-                             '--user-data-dir=' + tempfile.mkdtemp(prefix='profilo_', dir=OUT), '--window-size=1280,900', 'about:blank'])
+                             '--user-data-dir=' + prof, '--window-size=1280,900', 'about:blank'])
     try:
         page = None
         for _ in range(60):
@@ -97,7 +99,13 @@ def run(port, width, height, mobile, tag):
         time.sleep(1)
         check('il tasto porta il cursore sulla riga 9', js("var ta = document.querySelector('textarea.route-text'); ta.value.slice(0, ta.selectionStart).split('\\n').length === 9"))
     finally:
+        # Edge relaunches itself as a new process tree: close every Edge using this profile, then drop the profile
         proc.kill()
+        subprocess.run(['powershell', '-NoProfile', '-Command', "Get-CimInstance Win32_Process -Filter \"name='msedge.exe'\" | "
+                        "Where-Object { $_.CommandLine -like '*%s*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }" % prof],
+                       capture_output=True)
+        time.sleep(1)
+        shutil.rmtree(prof, ignore_errors=True)
 
 
 run(9460, 1280, 860, False, 'computer')

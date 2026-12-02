@@ -1,5 +1,14 @@
 # Registro delle versioni
 
+## v0.53.3 · 2026-12-02 · Le prove nel browser non lasciano niente sul disco
+
+Archivista, 2 dicembre 2026: la cartella temporanea delle prove pesava quasi 18 GB su C: e cresceva.
+- **Sistemato**: le prove nel browser vero (tutorial, foto, controllo della pagina, segnacasella) a volte lasciavano Edge
+  aperto senza finestra, perché Edge si riavvia da solo come processo nuovo, e lasciavano sul disco il suo profilo.
+  Adesso alla fine chiudono ogni Edge che usa il loro profilo e lo cancellano. Le cartelle vecchie sono state tolte.
+- File: `tests/prova_tutorial_edge.py`, `tests/prova_foto_edge.py`, `tools/controllo_pagina.py`,
+  `tools/prova_segnacasella.py`.
+
 ## v0.53.2 · 2026-12-02 · Anche Casellino fissato sulla barra si apre con il browser predefinito
 
 Garadron, 2 dicembre 2026: «Ancora lo apre su Edge».

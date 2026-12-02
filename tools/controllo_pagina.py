@@ -8,6 +8,7 @@ window, and screenshots to look at.
 import base64
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -94,7 +95,13 @@ def run(port, width, height, mobile, steps):
         time.sleep(3)
         steps(js, shot)
     finally:
+        # Edge relaunches itself as a new process tree: close every Edge using this profile, then drop the profile
         proc.kill()
+        subprocess.run(['powershell', '-NoProfile', '-Command', "Get-CimInstance Win32_Process -Filter \"name='msedge.exe'\" | "
+                        "Where-Object { $_.CommandLine -like '*%s*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }" % prof],
+                       capture_output=True)
+        time.sleep(1)
+        shutil.rmtree(prof, ignore_errors=True)
 
 
 def phone(js, shot):

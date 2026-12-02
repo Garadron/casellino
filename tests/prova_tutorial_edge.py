@@ -12,6 +12,7 @@ import json
 import os
 import pathlib
 import socket
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -135,7 +136,13 @@ def run(width, height, mobile, tag, shots):
             problems.append(tag + ': errori nella pagina ' + errs)
         print('%s: %d passi, %d tasti illuminati' % (tag, pages, lit))
     finally:
+        # Edge relaunches itself as a new process tree: close every Edge using this profile, then drop the profile
         edge.kill()
+        subprocess.run(['powershell', '-NoProfile', '-Command', "Get-CimInstance Win32_Process -Filter \"name='msedge.exe'\" | "
+                        "Where-Object { $_.CommandLine -like '*%s*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }" % os.path.join(work, 'profilo')],
+                       capture_output=True)
+        time.sleep(1)
+        shutil.rmtree(os.path.join(work, 'profilo'), ignore_errors=True)
     return problems
 
 

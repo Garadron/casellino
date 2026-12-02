@@ -9,6 +9,7 @@ import http.server
 import json
 import pathlib
 import socket
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -96,7 +97,13 @@ def main():
         print('Foto nel browser vero: tutte le prove superate')
         return 0
     finally:
+        # Edge relaunches itself as a new process tree: close every Edge using this profile, then drop the profile
         edge.kill()
+        subprocess.run(['powershell', '-NoProfile', '-Command', "Get-CimInstance Win32_Process -Filter \"name='msedge.exe'\" | "
+                        "Where-Object { $_.CommandLine -like '*%s*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }" % (work / 'profilo')],
+                       capture_output=True)
+        time.sleep(1)
+        shutil.rmtree(work / 'profilo', ignore_errors=True)
         server.shutdown()
 
 
