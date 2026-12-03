@@ -18,7 +18,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>window.CASELLINO_VERSION = '0.56.0';
+<script>window.CASELLINO_VERSION = '0.56.1';
 // day or night chosen with the sun / moon button (kept on the device), before the page is drawn; otherwise it follows the device
 (function () { var t = ''; try { t = localStorage.getItem('casellino.tema') || ''; } catch (e) {}
   if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); })();</script>
@@ -14199,7 +14199,7 @@ var qrcode = function() {
     ['#btn-theme', '☀️/🌙 Giorno e notte', 'L\'interruttore tra pagina chiara e pagina scura.', 'Di sera o al buio la pagina scura stanca meno gli occhi.', 'All\'inizio segue il telefono o il computer. Toccalo per scegliere tu: la scelta resta, anche quando riapri.'],
     ['#btn-home, #gate-home', '📲 Metti Casellino nella Home', 'I passi per avere Casellino nella Home, con la sua icona.', 'Così si apre come un\'app, anche senza internet.', 'Il tuo telefono è già scelto: segui i passi. Su iPhone si passa da Safari: «Copia il link» ti porta lì.'],
     ['#btn-share, #btn-share-menu', '📤 Condividi', 'Il link di Casellino da mandare ai colleghi.', 'Così anche loro scrivono il giro e stampano le strisce, gratis.', 'Sul telefono si apre la condivisione (WhatsApp, email…). Sul computer il link si copia e compare il codice QR da inquadrare.'],
-    ['#btn-tutorial', '📖 Tutorial', 'Il giro guidato di Casellino, a fumetti.', 'Per imparare a fare le foto del casello e a usare i tasti.', 'Si sfoglia con «Continua» e ◀; «Salta» lo chiude. Si riapre quando vuoi da qui.'],
+    ['#btn-tutorial', '📖 Tutorial', 'Il giro guidato di Casellino, sui tasti veri dello schermo.', 'Per imparare a fare le foto del casello e a usare i tasti, uno alla volta.', 'Si sfoglia con «Avanti» e «Indietro»; «Esci» (o il tasto Esc) lo chiude. Mentre è aperto si illumina il tasto di cui parla. Si riapre quando vuoi da qui.'],
     ['#btn-account', '👤 Il tuo account', 'Il tuo account di Casellino: i tuoi lavori, il nome, l\'email, Esci.', 'Per ritrovare il tuo giro su un altro telefono o computer.', 'Senza account Casellino non si apre: così i tuoi giri li vedi solo tu.'],
     ['#btn-news', '🆕 Novità', 'Le ultime novità di Casellino, solo le essenziali.', 'Per sapere che cosa c\'è di nuovo dopo un aggiornamento.', 'Compaiono da sole una volta, appena entri dopo un aggiornamento. Da qui le rileggi quando vuoi.'],
     ['#btn-open', 'Apri', 'Apre un file di Casellino salvato prima (o un Excel o un testo).', 'Per riprendere un giro salvato in un file o arrivato da un collega.', 'Scegli il file: il giro che c\'era sullo schermo viene sostituito.'],

@@ -1,5 +1,13 @@
 # Registro delle versioni
 
+## v0.56.1 · 2026-12-03 · Il «tieni premuto» del Tutorial è aggiornato
+
+Trovato preparando il corso di formazione.
+- **Sistemato**: tenendo premuto il tasto Tutorial, la finestrina parlava ancora del tutorial «a fumetti», con i tasti
+  «Continua» e «Salta». Ora dice com'è oggi: sui tasti veri dello schermo, con Avanti, Indietro ed Esci (anche il tasto
+  Esc), e il tasto di cui parla illuminato.
+- File: `app/src/ui.js`.
+
 ## v0.56.0 · 2026-12-03 · Nel centro decide il postino
 
 Garadron, 3 dicembre 2026: «per le modifiche al [casello], comunque anche direttore e caposquadra le possono chiedere,
