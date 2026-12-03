@@ -77,6 +77,16 @@ function caretAt(ta, needle, offset) {
   await wait(50);
   assert.strictEqual(doc.getElementById('selection-card').hidden, false, 'scheda della casella');
   assert.ok(/VIA DEI TIGLI/.test(text('#selection')), text('#selection'));
+  // who lives at the number: written by hand, kept only on this device, locked photos
+  const res = doc.querySelector('#selection .resident');
+  assert.ok(res && /Nessun nominativo/.test(res.textContent), 'i nominativi del civico');
+  res.querySelector('input').value = '  Mario   Rossi ';
+  res.querySelector('form').dispatchEvent(new win.Event('submit', { cancelable: true }));
+  assert.ok(/Mario Rossi/.test(text('#selection .resident-names')) && /Ultimo controllo: .*\(oggi\)/.test(text('#selection .resident')), 'scritto, con la data');
+  const residents = JSON.parse(win.localStorage.getItem(Object.keys(win.localStorage).find(function (k) { return /^casellino\.nominativi/.test(k); })));
+  assert.ok(Object.keys(residents).some(function (k) { return /VIA DEI TIGLI.*#1$/.test(k) && residents[k].nomi[0] === 'Mario Rossi'; }), 'sul dispositivo: ' + JSON.stringify(residents));
+  assert.ok(!/Mario Rossi/.test(win.localStorage.getItem('casellino.progetto')), 'non nel lavoro, che va nell\'account');
+  assert.ok(doc.querySelector('#selection .resident-photo').disabled, 'le foto di citofoni e cassette sono bloccate');
 
   const before = text('.route .used');
   ta.value = 'VIA NUOVA: 1, 2, 3\n' + ta.value;

@@ -814,6 +814,7 @@
           (Math.floor(c.start / C.SLOTS_PER_PAGE) + 1) + ' · riga ' + (c.line + 1) + ' del giro'),
         c.other ? h('p', { class: 'small' }, '👥 La posta di questa casella la consegna un collega: nelle strisce il numero è sottolineato.') : null,
         linkInfo(c),
+        residentsBox(c),
         h('p', { class: 'actions-inline' },
           c.top || c.street ? h('button', { type: 'button', class: 'colleague-btn' + (c.other ? ' on' : ''), 'aria-pressed': c.other ? 'true' : 'false',
             onclick: function () { toggleColleague(c); } }, c.other ? '👥 La consegna un collega ✓' : '👥 Lo consegna un collega') : null,
@@ -2958,6 +2959,7 @@
     photosOf(sz().id).then(function (list) { b.textContent = '🖼 Guarda le foto' + (list.length ? ' (' + list.length + ')' : ''); }).catch(function () { /* none */ });
   }
   async function forgetAllPhotos() {
+    try { localStorage.removeItem(residentsSlot()); } catch (e) { /* nothing kept */ }
     if (!window.indexedDB) return;
     try { (await photoStore('readwrite')).clear(); } catch (e) { /* nothing kept */ }
   }
@@ -3160,6 +3162,8 @@
   // Only the essentials of each version, newest first. Shown once by itself, on entering or signing in after an
   // update; always there from «🆕 Novità». A version with nothing new to see adds nothing here.
   const NEWS = [
+    { v: '0.55.0', data: '3 dicembre 2026', cose: [
+      'Chi abita al civico: tocca una casella e scrivi nome e cognome, se c\'è il citofono e la cassetta, con la data dell\'ultimo controllo. Restano solo sul tuo dispositivo.'] },
     { v: '0.54.0', data: '3 dicembre 2026', cose: [
       'Il centro (in «Altro»): con il codice del direttore o del caposquadra mandi il tuo casello finito al centro. I capi vedono chi l\'ha mandato e chi no, e se correggono qualcosa scegli tu se prenderlo.'] },
     { v: '0.53.0', data: '1 dicembre 2026', cose: [
@@ -3807,6 +3811,83 @@
   function openAccount() {
     renderAccountDialog();
     $('dlg-account').showModal();
+  }
+
+  // ------------------------------------------------------------ who lives at a number (Garadron, 3 December 2026)
+
+  /*
+   * The names (name and surname: the name tells apart relatives with the same surname living close) written by hand
+   * for each number, and whether there is an entry-phone and a letter box, with the date of the last check. They are
+   * personal data of other people: they stay only on this device and in the file of «Salva file», never in the
+   * account, on the map or in the centre. The photos of entry-phones and letter boxes, read by themselves, are
+   * locked (Garadron: «forse viola tra virgolette la privacy») until the company says yes in writing.
+   */
+  const RESIDENTS_KEY = 'casellino.nominativi';
+  const RESIDENT_PHOTOS = false;   // locked: see above
+  const residentsSlot = function () { return RESIDENTS_KEY + '.' + (account.utente || '-'); };   // one list per account on this device
+  function residentsAll() { try { return JSON.parse(localStorage.getItem(residentsSlot()) || '{}') || {}; } catch (e) { return {}; } }
+  function residentsStore(all) { try { localStorage.setItem(residentsSlot(), JSON.stringify(all)); } catch (e) { toast('Non riesco a salvare i nominativi su questo dispositivo.'); } }
+  const residentKey = function (street, town, number) { return C.streetKey(street, town) + '#' + String(number).trim().toUpperCase(); };
+  function residentsOfProject() {
+    const all = residentsAll(), out = {};
+    const keys = {};
+    state.project.subzones.forEach(function (s) { C.parseRoute(s.route, s.town).items.forEach(function (it) { if (it.key) keys[it.key] = 1; }); });
+    Object.keys(all).forEach(function (k) { if (keys[k.split('#')[0]]) out[k] = all[k]; });
+    return out;
+  }
+  function residentsMerge(more) {
+    if (!more || typeof more !== 'object') return;
+    const all = residentsAll();
+    Object.keys(more).forEach(function (k) {
+      const x = more[k];
+      if (x && Array.isArray(x.nomi) && (!all[k] || (x.il || 0) > (all[k].il || 0))) all[k] = { nomi: x.nomi.map(String).slice(0, 40), citofono: String(x.citofono || ''), cassetta: String(x.cassetta || ''), il: Number(x.il) || 0 };
+    });
+    residentsStore(all);
+  }
+
+  function residentsBox(c) {
+    if (!c.street || !c.top) return null;
+    const box = h('div', { class: 'residents' });
+    [c.top, c.second].filter(Boolean).forEach(function (num) { box.append(residentsOf(c, num)); });
+    box.append(h('p', { class: 'small muted' }, '🔒 Restano solo su questo dispositivo e nel file di «Salva file»: non vanno nell\'account, sulla mappa o nel centro.'),
+      h('p', null, h('button', { type: 'button', class: 'resident-photo', disabled: !RESIDENT_PHOTOS, title: 'Si sblocca quando l\'azienda dà il suo sì sulla privacy' },
+        '📷 Foto di citofono e cassette'), RESIDENT_PHOTOS ? null : h('span', { class: 'small muted' }, ' Bloccata: si sblocca con il sì dell\'azienda sulla privacy.')));
+    return box;
+  }
+
+  function residentsOf(c, num) {
+    const key = residentKey(c.street, c.town, num);
+    const all = residentsAll();
+    const r = all[key] || { nomi: [], citofono: '', cassetta: '', il: 0 };
+    const wrap = h('div', { class: 'resident' });
+    const save = function () { r.il = Date.now(); const a = residentsAll(); a[key] = r; residentsStore(a); wrap.replaceWith(residentsOf(c, num)); };
+    const list = h('ul', { class: 'resident-names' });
+    r.nomi.forEach(function (n, i) {
+      list.append(h('li', null, n, h('button', { type: 'button', class: 'link-btn', 'aria-label': 'Togli ' + n, onclick: function () {
+        if (!confirm('Tolgo «' + n + '» dal ' + num + '?')) return;
+        r.nomi.splice(i, 1); save();
+      } }, '✖')));
+    });
+    if (!r.nomi.length) list.append(h('li', { class: 'muted' }, 'Nessun nominativo scritto.'));
+    const input = h('input', { type: 'text', placeholder: 'Nome e cognome', 'aria-label': 'Nome e cognome al ' + num, maxlength: '80' });
+    const pick = function (what, label) {
+      const sel = h('select', { 'aria-label': label, onchange: function () { r[what] = sel.value; save(); } });
+      [['', 'non so'], ['si', 'c\'è'], ['no', 'non c\'è']].forEach(function (o) { sel.append(h('option', { value: o[0], selected: r[what] === o[0] }, o[1])); });
+      return h('label', { class: 'small' }, label + ' ', sel);
+    };
+    const days = r.il ? Math.floor((Date.now() - r.il) / 86400000) : -1;
+    wrap.append(h('h4', null, '👤 Al ' + num + ' · ' + c.street),
+      list,
+      h('form', { class: 'resident-add', onsubmit: function (e) {
+        e.preventDefault();
+        const v = input.value.replace(/\s+/g, ' ').trim();
+        if (!v) return;
+        r.nomi.push(v); save();
+      } }, input, h('button', { type: 'submit' }, 'Aggiungi')),
+      h('p', { class: 'actions-inline' }, pick('citofono', 'Citofono:'), pick('cassetta', 'Cassetta:')),
+      h('p', { class: 'small muted' }, r.il ? 'Ultimo controllo: ' + new Date(r.il).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) +
+        (days > 0 ? ' (' + (days === 1 ? 'ieri' : days + ' giorni fa') + ')' : ' (oggi)') : 'Mai controllato.'));
+    return wrap;
   }
 
   // ------------------------------------------------------------ the centre (Garadron, 3 December 2026)
@@ -4906,7 +4987,7 @@
   }
 
   function saveFile() {
-    download(fileBaseName() + '.json', JSON.stringify(state.project, null, 1), 'application/json');
+    download(fileBaseName() + '.json', JSON.stringify(Object.assign({}, state.project, { nominativi: residentsOfProject() }), null, 1), 'application/json');
     toast('File salvato. Riaprilo con «Apri» su questo o su un altro dispositivo.');
   }
 
@@ -4916,7 +4997,7 @@
     reader.onload = function () {
       const text = String(reader.result || '');
       let p = null;
-      try { p = C.sanitizeProject(JSON.parse(text)); } catch (e) { p = C.textToProject(text); }
+      try { const raw = JSON.parse(text); p = C.sanitizeProject(raw); residentsMerge(raw.nominativi); } catch (e) { p = C.textToProject(text); }
       setProject(p);
       toast('Aperto: ' + file.name);
     };

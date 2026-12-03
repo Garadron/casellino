@@ -407,7 +407,8 @@ PAGES = [
      "a casa loro no, la porti al bar. Tocca la casella, premi <b>«🔗 Lega a un'altra casella»</b> e poi tocca l'altra: "
      "tutte e due prendono <b>lo stesso simbolino</b> (stella, cerchio, luna…), di un colore che si vede bene. "
      "In «Stampa» scegli se averli <b>dentro le strisce</b> o <b>a parte, su carta adesiva</b>, da attaccare e staccare "
-     "quando qualcuno cambia casa."),
+     "quando qualcuno cambia casa. Nella stessa casella scrivi anche <b>chi abita</b> a quel civico (nome e cognome), se "
+     "c'è il citofono e la cassetta: restano <b>solo sul tuo telefono</b>."),
     (anomalies(), "12 · Controllo anomalie",
      "Hai finito il giro? Premi <b>«🔎 Controllo anomalie»</b>: guarda l'ordine dei civici in ogni via e piazza e ti "
      "mostra <b>in giallo</b> quelli fuori posto, come il 9 in «1, 3, 5, 9, 7», e quelli <b>ripetuti</b>. <b>Non cambia niente</b>: se il "

@@ -1,5 +1,24 @@
 # Registro delle versioni
 
+## v0.55.0 · 2026-12-03 · Chi abita al civico: i nominativi scritti a mano
+
+Richiesta di Garadron del 3 dicembre 2026 (detta nella chat di Archivista): per ogni civico le foto di citofono e
+cassette, con i nominativi trascritti e correggibili a mano, per sapere se i nomi ci sono davvero e se citofono e
+cassetta esistono, con la data dell'ultima foto; poi la correzione: «nominativi, cioè nome e cognome», perché il nome
+serve a distinguere i parenti che abitano vicini. Le foto e la lettura automatica restano **bloccate** (sue parole:
+«forse viola tra virgolette la privacy»): per ora è aperta solo la scrittura a mano.
+- **Nella casella scelta**, per ogni civico (anche i due di una casella divisa): l'elenco dei nominativi (nome e
+  cognome) con «Aggiungi» e ✖ per toglierli, «Citofono» e «Cassetta» (c'è, non c'è, non so) e la data dell'ultimo
+  controllo, con quanti giorni sono passati.
+- **Restano solo sul dispositivo**, separati per account, e nel file di «Salva file» (che li riporta quando lo riapri):
+  non vanno nell'account, sul server, sulla mappa o nel centro. Si cancellano uscendo dall'account con «togli i dati
+  dal dispositivo» o eliminando l'account. Così i dati di altre persone non escono dal telefono di chi lavora la zona
+  finché l'azienda non dice come trattarli.
+- **«📷 Foto di citofono e cassette»** c'è, ma è bloccata, con la spiegazione.
+- **Privacy**: l'informativa lo dice (aggiornata, con la data). **Tutorial**: il passo 11 lo dice; una riga nelle Novità.
+- **Prova**: in `tests/test_pagina.js` un nominativo scritto resta sul dispositivo e non nel lavoro che va nell'account.
+- File: `app/src/ui.js`, `app/src/style.css`, `app/privacy.html`, `tools/tutorial.py`, `tests/test_pagina.js`.
+
 ## v0.54.0 · 2026-12-03 · Il centro: i caselli di tutte le zone, con i ruoli
 
 Richiesta di Garadron del 3 dicembre 2026 (detta nella chat di Archivista, con le sue parole): quando il casello di una

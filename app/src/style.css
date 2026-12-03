@@ -781,3 +781,11 @@ dialog.home { width: min(560px, calc(100vw - 32px)); }
 .centre-join .field, .centre-code .field { display: block; margin: 0 0 8px; }
 .centre-band { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 16px;
   background: var(--accent-soft); border-bottom: 2px solid var(--accent); position: sticky; top: 0; z-index: 5; }
+
+/* Who lives at a number: names written by hand, entry-phone and letter box, the date of the last check */
+.residents { border-top: 1px solid var(--line, #ccc); margin-top: 8px; padding-top: 4px; }
+.resident h4 { margin: 8px 0 4px; }
+.resident-names { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.resident-names li { display: flex; align-items: center; gap: 4px; }
+.resident-add { display: flex; gap: 8px; margin: 4px 0; }
+.resident-add input { flex: 1 1 auto; min-width: 0; }
