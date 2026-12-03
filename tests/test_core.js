@@ -387,7 +387,7 @@ test('a drawn frame: three modules for A and one for B (like a zone with two ala
   assert.strictEqual(at(cells[157]), '2 ala#0 1');
   assert.strictEqual(all[0].capacity, 4 * 157);
   assert.strictEqual(at(Core.allCells(all[1])[0]), '1 casello#3 1');
-  // Excel: A gets Ala A + Casello + Ala B on one sheet, B its casello
+  // Excel: A gets Ala A + Casellario + Ala B on one sheet, B its casello
   const files = Xlsx.buildWorkbookFiles(p);
   const wb = files.find(function (f) { return f.name === 'xl/workbook.xml'; }).data;
   assert.ok(wb.indexOf("'3A'!$B$4:$AH$11,'3A'!$AL$4:$DX$11,'3A'!$EB$4:$FH$11") >= 0, wb);
@@ -565,8 +565,8 @@ test('printing: pieces of 22 slots packed on full A4 sheets, one shelf row per l
   // casello 91 = 22+22+22+22+3, ala 33 = 22+11, 4 rows
   assert.strictEqual(pieces.length, 4 * (5 + 2));
   assert.deepStrictEqual(pieces.slice(0, 7).map(function (x) { return x.label.join(' '); }), [
-    '9A Fila 1 Casello 1-22', '9A Fila 1 Casello 23-44', '9A Fila 1 Casello 45-66', '9A Fila 1 Casello 67-88',
-    '9A Fila 1 Casello 89-91', '9A Fila 1 Ala B 1-22', '9A Fila 1 Ala B 23-33']);
+    '9A Fila 1 Casellario 1-22', '9A Fila 1 Casellario 23-44', '9A Fila 1 Casellario 45-66', '9A Fila 1 Casellario 67-88',
+    '9A Fila 1 Casellario 89-91', '9A Fila 1 Ala B 1-22', '9A Fila 1 Ala B 23-33']);
   const pages = Core.packPages(pieces, 10);
   const lines = [].concat.apply([], pages);
   assert.strictEqual(lines.length, 4 * 6, 'the end of the casello and the end of the ala share a line');
@@ -682,8 +682,8 @@ test('correcting a street name from the list: every line, every sub-zone, same c
 test('printing by modules: the 4 rows of a module together, like the template, 2 blocks per sheet', function () {
   const p = Core.textToProject(EXAMPLE);
   const blocks = Core.printBlocks(p);
-  assert.deepStrictEqual(blocks.map(function (b) { return b.label.join(' '); }), ['9A Casello 1-22', '9A Casello 23-44',
-    '9A Casello 45-66', '9A Casello 67-88', '9A Casello 89-91', '9A Ala B 1-22', '9A Ala B 23-33']);
+  assert.deepStrictEqual(blocks.map(function (b) { return b.label.join(' '); }), ['9A Casellario 1-22', '9A Casellario 23-44',
+    '9A Casellario 45-66', '9A Casellario 67-88', '9A Casellario 89-91', '9A Ala B 1-22', '9A Ala B 23-33']);
   blocks.forEach(function (b) {
     assert.strictEqual(b.floors.length, Core.ROWS_PER_MODULE);
     b.floors.forEach(function (f) { assert.ok(f.cells.every(function (c) { return c.end >= b.from && c.start <= b.to; })); });
@@ -763,7 +763,7 @@ test('text format round trip', function () {
 });
 
 test('old text format is converted on import', function () {
-  const p = Core.textToProject('== SOTTOZONA 1A ==\nCOMUNE: Borgo\nMODULI: casello, ala B\n-- CASELLO · FILA 1 --\nV: 1, 3\n-- ALA B · FILA 1 --\nV: 2\n');
+  const p = Core.textToProject('== SOTTOZONA 1A ==\nCOMUNE: Borgo\nMODULI: casello, ala B\n-- CASELLARIO · FILA 1 --\nV: 1, 3\n-- ALA B · FILA 1 --\nV: 2\n');
   const cells = Core.allCells(Core.analyseSubzone(p.subzones[0]));
   assert.deepStrictEqual(cells.map(where), ['1 casello 1', '1 casello 2', '1 alaB 1']);
 });
@@ -775,7 +775,7 @@ test('duplicates are found', function () {
   const d = Core.findDuplicates(p);
   assert.strictEqual(d.length, 1);
   assert.strictEqual(d[0].number, '3');
-  assert.deepStrictEqual(d[0].where, ['1A, fila 1 Casello casella 2', '1A, fila 1 Casello casella 5']);
+  assert.deepStrictEqual(d[0].where, ['1A, fila 1 Casellario casella 2', '1A, fila 1 Casellario casella 5']);
 });
 
 test('map query sends only street, number, town', function () {

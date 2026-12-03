@@ -39,7 +39,7 @@ def main():
         sys.exit('Il server ha detto di no: ' + e.read().decode('utf-8', 'replace'))
     print('Codice da direttore per %s: %s' % (got['persona'], got['codice']))
     print('Vale una volta sola, fino al %s.' % time.strftime('%d/%m/%Y %H:%M', time.localtime(got['scade_il'] / 1000)))
-    print('Si usa in Casellino: Altro -> Il centro -> scrivi il codice' + ('' if body.get('centro') else ', poi il nome del centro') + '.')
+    print('Si usa nel Casellario Digitale: Altro -> Il centro -> scrivi il codice' + ('' if body.get('centro') else ', poi il nome del centro') + '.')
 
 
 if __name__ == '__main__':

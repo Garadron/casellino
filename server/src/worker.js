@@ -327,11 +327,11 @@ async function mailCode(request, env) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       segreto: env.POSTA_SEGRETO, a: email,
-      oggetto: 'Casellino: il codice per la password è ' + code,
-      testo: 'Ciao ' + row.utente + ',\n\nil codice per cambiare la password di Casellino è:\n\n' + code +
-        '\n\nVale ' + LIMITS.codeMinutes + ' minuti. Scrivilo nella pagina di Casellino, sotto «Password dimenticata».\n\n' +
+      oggetto: 'Casellario Digitale: il codice per la password è ' + code,
+      testo: 'Ciao ' + row.utente + ',\n\nil codice per cambiare la password del Casellario Digitale è:\n\n' + code +
+        '\n\nVale ' + LIMITS.codeMinutes + ' minuti. Scrivilo nella pagina del Casellario Digitale, sotto «Password dimenticata».\n\n' +
         'Se non l\'hai chiesto tu, non fare niente: la tua password resta quella di prima.\n\n' +
-        'Casellino\nhttps://garadron.github.io/casellino/',
+        'Casellario Digitale\nhttps://garadron.github.io/casellino/',
     }),
   }).catch(function () { return null; });
   const done = res ? await res.json().catch(function () { return null; }) : null;
@@ -667,8 +667,8 @@ async function deleteCentre(request, env, me, cid) {
 
 function workData(b) {
   const data = typeof b.dati === 'string' ? b.dati : JSON.stringify(b.dati);
-  if (ENC.encode(data).length > LIMITS.bytes) throw new UserError(413, 'Il casello è troppo grande.');
-  try { JSON.parse(data); } catch (e) { throw new UserError(400, 'Il casello non è valido.'); }
+  if (ENC.encode(data).length > LIMITS.bytes) throw new UserError(413, 'Il casellario è troppo grande.');
+  try { JSON.parse(data); } catch (e) { throw new UserError(400, 'Il casellario non è valido.'); }
   return data;
 }
 
@@ -685,7 +685,7 @@ async function sendCasello(request, env, me, cid, rawId) {
   const now = Date.now();
   if (row) {
     const prepared = (row.libera || !row.account_id) && isBoss(m);   // a zone without a postman: any boss can update it
-    if (row.account_id && row.account_id !== me.id && !prepared) throw new UserError(403, 'Questo casello l\'ha mandato un\'altra persona.');
+    if (row.account_id && row.account_id !== me.id && !prepared) throw new UserError(403, 'Questo casellario l\'ha mandato un\'altra persona.');
     await env.DB.prepare(`UPDATE caselli SET account_id = ?, persona = ?, nome = ?, dati = ?, versione = ?, inviato_il = ?, libera = ?,
       correzione = NULL, nota = NULL, corretto_da = NULL, corretto_il = NULL, richiesta = NULL, richiesto_da = NULL, richiesto_il = NULL
       WHERE centro_id = ? AND id = ?`)
@@ -693,7 +693,7 @@ async function sendCasello(request, env, me, cid, rawId) {
     return json(request, { id: id, versione: row.versione + 1, inviato_il: now });
   }
   const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM caselli WHERE centro_id = ?').bind(m.centro_id).first();
-  if (n.n >= CENTRE.caselli) throw new UserError(409, 'Nel centro ci sono già ' + CENTRE.caselli + ' caselli.');
+  if (n.n >= CENTRE.caselli) throw new UserError(409, 'Nel centro ci sono già ' + CENTRE.caselli + ' casellari.');
   await env.DB.prepare('INSERT INTO caselli (centro_id, id, account_id, persona, nome, dati, versione, inviato_il, libera) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)')
     .bind(m.centro_id, id, me.id, m.persona, name, data, now, free).run();
   return json(request, { id: id, versione: 1, inviato_il: now });
@@ -702,7 +702,7 @@ async function sendCasello(request, env, me, cid, rawId) {
 async function caselloFor(env, me, cid, rawId) {
   const m = await memberOf(env, cid, me);
   const row = await env.DB.prepare('SELECT * FROM caselli WHERE centro_id = ? AND id = ?').bind(m.centro_id, workId(rawId)).first();
-  if (!row || (!isBoss(m) && row.account_id !== me.id && !row.libera && row.account_id !== null)) throw new UserError(404, 'Questo casello non c\'è più nel centro.');
+  if (!row || (!isBoss(m) && row.account_id !== me.id && !row.libera && row.account_id !== null)) throw new UserError(404, 'Questo casellario non c\'è più nel centro.');
   return { m: m, row: row };
 }
 
@@ -716,7 +716,7 @@ async function getCasello(request, env, me, cid, id) {
 // A director or team leader corrects a casello: it waits for the postman, who sees what changed and chooses.
 async function correctCasello(request, env, me, cid, id) {
   const { m, row } = await caselloFor(env, me, cid, id);
-  if (!isBoss(m)) throw new UserError(403, 'Solo il direttore e i capisquadra correggono i caselli degli altri.');
+  if (!isBoss(m)) throw new UserError(403, 'Solo il direttore e i capisquadra correggono i casellari degli altri.');
   const b = await body(request);
   const data = workData(b);
   const now = Date.now();
@@ -814,7 +814,7 @@ async function support(request, env) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       segreto: env.POSTA_SEGRETO, a: env.POSTA_SUPPORTO || SUPPORT_MAIL, rispondiA: email,
-      oggetto: 'Casellino: messaggio al supporto da ' + email,
+      oggetto: 'Casellario Digitale: messaggio al supporto da ' + email,
       testo: text + '\n\n----\nDa: ' + email + ' (rispondi a questa email)\nVersione: ' + String(b.versione || '?').slice(0, 20) +
         '\nDispositivo: ' + String(b.dispositivo || '?').slice(0, 200),
     }),

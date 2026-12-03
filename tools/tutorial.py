@@ -52,7 +52,7 @@ def defs():
 
 
 def module(x, y, w, rows=4, rowh=34):
-    """A casello or an ala: a frame with 4 rows of dividers, each with its strip in front."""
+    """A casellario or an ala: a frame with 4 rows of dividers, each with its strip in front."""
     h = rows * rowh + 6
     out = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="#dfe3e6" stroke="{INK}" stroke-width="3"/>']
     for r in range(rows):
@@ -149,9 +149,9 @@ def whole_mobile():
            board(30, 6, 64, 46, "9A"), sheet(100, 8, 30, 42, "9A"),
            sheet(222, 8, 30, 42, "9B"), board(258, 6, 64, 46, "9B"),
            module(12, 72, 120), module(136, 72, 42), module(186, 72, 120), module(310, 72, 42),
-           label(72, 232, "casello 9A", 11), label(157, 232, "ala", 11), label(246, 232, "casello 9B", 11), label(331, 232, "ala", 11),
+           label(72, 232, "casellario 9A", 11), label(157, 232, "ala", 11), label(246, 232, "casellario 9B", 11), label(331, 232, "ala", 11),
            frame(4, 2, 352, 218, RED, 1)]
-    return svg(238, "\n".join(out), "Tutto il mobile: due caselli e due ali, con i cartelli sopra")
+    return svg(238, "\n".join(out), "Tutto il mobile: due casellari e due ali, con i cartelli sopra")
 
 
 def signs():
@@ -201,9 +201,9 @@ def order():
                    f'<circle cx="8" cy="{y}" r="8" fill="{GREEN}" stroke="{INK}" stroke-width="2"/>{label(8, y + 4.5, str(r + 1), 11, "#fff")}</g>')
         if r < 3:
             out.append(f'<path d="M334 {y + 6}C320 {y + 30} 40 {y + 14} 22 {y + 36}" fill="none" stroke="{GREEN}" stroke-width="2.5" stroke-dasharray="5 5" opacity="{op}"/>')
-    out.append(label(132, 200, "casello", 12))
+    out.append(label(132, 200, "casellario", 12))
     out.append(label(301, 200, "ala", 12))
-    return svg(208, "\n".join(out), "Fila 1 da sinistra a destra, casello e ala, poi la fila 2")
+    return svg(208, "\n".join(out), "Fila 1 da sinistra a destra, casellario e ala, poi la fila 2")
 
 
 def other_zone():
@@ -220,7 +220,7 @@ def phone(x, w, inner):
     return f"""<rect x="{x}" y="6" width="{w}" height="214" rx="18" fill="{INK}"/>
 <rect x="{x + 8}" y="20" width="{w - 16}" height="186" rx="6" fill="#fffdf2"/>
 <rect x="{x + 8}" y="20" width="{w - 16}" height="20" rx="6" fill="#2c6db3"/>
-{label(x + w / 2, 34, "Casellino", 11, "#fff")}
+{label(x + w / 2, 34, "Casellario Digitale", 11, "#fff")}
 {inner}"""
 
 
@@ -249,11 +249,11 @@ def in_the_app():
 <rect x="236" y="132" width="20" height="16" rx="3" fill="#ffe066"/>
 {label(206, 144, "1, 3,", 10.5, anchor="start", weight=400)}{label(246, 144, "5?", 10.5)}{label(258, 144, ", 7, 9", 10.5, anchor="start", weight=400)}
 <rect x="204" y="164" width="128" height="30" rx="15" fill="{GREEN}" stroke="{INK}" stroke-width="1.5"/>{label(268, 184, "Aggiungi al giro", 11, "#fff")}""")
-    return svg(226, left + "\n" + right, "In Casellino: scegli le foto, conferma il cartello, controlla e aggiungi al giro")
+    return svg(226, left + "\n" + right, "Nel Casellario Digitale: scegli le foto, conferma il cartello, controlla e aggiungi al giro")
 
 
 def centre_pic():
-    """The caselli of the zones go to the centre; the team leader's correction comes back to the postman."""
+    """The casellari of the zones go to the centre; the team leader's correction comes back to the postman."""
     out = [f'<rect x="230" y="30" width="120" height="120" rx="8" fill="#e6eef8" stroke="{INK}" stroke-width="3"/>',
            label(290, 60, "IL CENTRO", 13, weight=900),
            f'<path d="M250 80h80M250 100h80M250 120h60" stroke="#9fb6d4" stroke-width="6" stroke-linecap="round"/>']
@@ -263,7 +263,7 @@ def centre_pic():
                 label(79, y + 22, zone, 12),
                 f'<path d="M140 {y + 17} L222 {60 + k * 30}" stroke="{INK}" stroke-width="2.5"/>']
     out.append(f'<path d="M300 150 L340 108 L350 118 L310 160 L296 164 Z" fill="#ffd23f" stroke="{INK}" stroke-width="2.5" stroke-linejoin="round"/>')
-    return svg(176, "\n".join(out), "Le zone mandano il loro casello al centro; il caposquadra corregge e la correzione torna al postino")
+    return svg(176, "\n".join(out), "Le zone mandano il loro casellario al centro; il caposquadra corregge e la correzione torna al postino")
 
 
 def the_end():
@@ -378,8 +378,8 @@ PAGES = [
      # the course is the company's (only in the preview): the tutorial names it once, and never says how it is made
      "<span class=\"solo-anteprima\">Se hai fatto il corso di formazione sei già a metà dell'opera; se hai dimenticato "
      "qualcosa, qui trovi le risposte che cerchi. </span>"
-     "Ti faccio vedere come Casellino scrive il casello dalle tue foto. <b>Prima foto: tutto il mobile</b>, da un po' "
-     "lontano: i caselli e le ali di tutte e due le sottozone. Non dimenticarla."),
+     "Ti faccio vedere come il Casellario Digitale scrive il casellario dalle tue foto. <b>Prima foto: tutto il mobile</b>, da un po' "
+     "lontano: i casellari e le ali di tutte e due le sottozone. Non dimenticarla."),
     (signs(), "2 · Il cartello e l'itinerario",
      "Poi <b>una sottozona alla volta</b>. Per primi il <b>cartello</b> con il nome (qui la 9A) e l'<b>itinerario</b>, il "
      "foglio con l'elenco delle vie. Meglio in due foto: prima il cartello, poi l'itinerario."),
@@ -391,13 +391,13 @@ PAGES = [
      "La seconda <b>riparte un po' prima</b> di dove è finita la prima: 2 o 3 caselle già fotografate. Così non si perde niente."),
     (strip_page(3), "6 · La terza foto",
      "E così via: la via <b>continua</b> da una foto all'altra, poi ne comincia un'altra. Le caselle che si vedono in due foto "
-     "Casellino le scrive <b>una volta sola</b>."),
+     "Il Casellario Digitale le scrive <b>una volta sola</b>."),
     (order(), "7 · Fila dopo fila",
-     "Dall'inizio alla fine del casello: la <b>fila 1 da sinistra a destra</b>, casello e ala, poi la fila 2, e così via fino "
+     "Dall'inizio alla fine del casellario: la <b>fila 1 da sinistra a destra</b>, casellario e ala, poi la fila 2, e così via fino "
      "all'ultima."),
     (other_zone(), "8 · L'altra sottozona",
      "Finita la 9A? <b>La stessa cosa per la 9B</b>: il suo cartello, il suo itinerario, poi le sue strisce in ordine."),
-    (in_the_app(), "9 · In Casellino",
+    (in_the_app(), "9 · Nel Casellario Digitale",
      "Tocca <b>«📷 Carica e leggi le foto delle strisce»</b> e scegli le foto <b>nell'ordine in cui le hai scattate</b>. "
      "Conferma il cartello (spunta «tutto il mobile» e l'itinerario), poi <b>«📚 Leggi tutte le foto»</b>. Controlla i «?» "
      "e premi <b>«Aggiungi al giro»</b>."),
@@ -415,10 +415,10 @@ PAGES = [
     (anomalies(), "12 · Controllo anomalie",
      "Hai finito il giro? Premi <b>«🔎 Controllo anomalie»</b>: guarda l'ordine dei civici in ogni via e piazza e ti "
      "mostra <b>in giallo</b> quelli fuori posto, come il 9 in «1, 3, 5, 9, 7», e quelli <b>ripetuti</b>. <b>Non cambia niente</b>: se il "
-     "disordine è voluto lo lasci, se no lo correggi tu. Restano caselle libere alla fine? <b>«➕ Completa il casello»</b> "
+     "disordine è voluto lo lasci, se no lo correggi tu. Restano caselle libere alla fine? <b>«➕ Completa il casellario»</b> "
      "ti mostra le caselle con due civici da dividere."),
     (dictation(), "13 · Il dettato",
-     "🤫 <b>Prima un patto: si detta in silenzio</b>, non tra colleghi che scherzano o discutono, se no Casellino scrive "
+     "🤫 <b>Prima un patto: si detta in silenzio</b>, non tra colleghi che scherzano o discutono, se no il Casellario Digitale scrive "
      "anche le loro battute. Poi premi <b>«🎤 Detta il giro»</b> e dì la via e i civici: «via Rossi 1 3 5, 41 due caselle "
      "collega». Se il giro c'è già, scegli se <b>continuare dalla fine</b>, <b>aggiungere da un punto</b> o <b>cambiare "
      "una casella</b>. Niente cambia finché non premi «✔ Fatto». Tutte le frasi sono nel tutorial del dettato."),
@@ -426,7 +426,7 @@ PAGES = [
      "Non sai a che serve un tasto o una casella? <b>Tienilo premuto</b>: si apre una finestrina che ti dice che cos'è, "
      "a che serve e come funziona."),
     (centre_pic(), "15 · Il centro",
-     "Il casello è pronto da stampare? In «Altro» c'è <b>«🏢 Il centro»</b>: con il codice che ti dà il direttore o il "
+     "Il casellario è pronto da stampare? In «Altro» c'è <b>«🏢 Il centro»</b>: con il codice che ti dà il direttore o il "
      "caposquadra entri nel centro e premi <b>«📤 Manda al centro»</b>. I capi vedono chi l'ha mandato e chi no, e ti "
      "<b>chiedono</b> le modifiche con un messaggio: <b>decidi tu</b>, perché la zona la conosci tu. Se ti aiutano "
      "correggendo, guardi che cosa cambia e scegli se prenderlo. Sei appena arrivato in una zona? «Prendi questa zona»."),
@@ -458,7 +458,7 @@ def dialog():
         target = TARGETS.get(k + 1)
         lit = f' data-tasto="{target}"' if target else ''
         extra = ('\n      <p class="tut-more"><button type="button" id="tut-help">📝 Come si scrive</button>'
-                 ' <button type="button" id="tut-home" class="home-btn">📲 Metti Casellino nella Home</button></p>'
+                 ' <button type="button" id="tut-home" class="home-btn">📲 Metti l\'app nella Home</button></p>'
                  if k == len(PAGES) - 1 else '')
         if title.endswith("Il dettato"):
             extra = '\n      <p class="tut-more"><button type="button" id="tut-voice">🎤 Il tutorial del dettato</button></p>'
@@ -468,11 +468,11 @@ def dialog():
         <p class="tut-bubble"><b class="tut-title">{title}</b>{say}</p></div>{extra}
     </section>""")
     return f"""<!-- tutorial:start (written by tools/tutorial.py: change it there) -->
-<dialog id="dlg-tutorial" class="tutorial" aria-label="Tutorial: il casello dalle foto">
+<dialog id="dlg-tutorial" class="tutorial" aria-label="Tutorial: il casellario dalle foto">
   <div class="tut-spot" id="tut-spot" hidden></div>
   <div class="tut">
     {defs()}
-    <p class="tut-head"><span>Casellino · il casello dalle foto</span><span class="small" id="tut-count"></span></p>
+    <p class="tut-head"><span>Casellario Digitale · il casellario dalle foto</span><span class="small" id="tut-count"></span></p>
     <div class="tut-pages" id="tut-pages">
 {chr(10).join(pages)}
     </div>

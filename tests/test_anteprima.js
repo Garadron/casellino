@@ -17,7 +17,7 @@ const dom = new JSDOM(html, {
     win.CASELLINO_ANTEPRIMA = {
       testo: 'Anteprima di prova',
       logo: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 4"><rect width="10" height="4" fill="#eedc00"/></svg>',
-      termini: [['casello', 'modulone'], ['caselli', 'moduloni'], ['come casellino', 'come il Programma Prova'], ['casellino', 'Programma Prova']],
+      termini: [['casellario digitale', 'Programma Prova'], ['casellario', 'modulone'], ['casellari', 'moduloni']],
     };
     win.matchMedia = function () { return { matches: false, addEventListener() {} }; };
     win.TextEncoder = require('util').TextEncoder;
@@ -44,14 +44,14 @@ const shown = function () {
   assert.ok(doc.querySelector('.theme-switch'), 'l\'interruttore sole / luna');
   assert.ok(doc.querySelector('.brand > .preview-logo svg'), 'il logo nella barra in alto');
 
-  assert.ok(!/\bcasell[oi]\b/i.test(shown()), 'nessun "casello" resta in vista: ' + (shown().match(/.{0,30}\bcasell[oi]\b.{0,30}/i) || [''])[0]);
+  assert.ok(!/\bcasellari[oi]\b/i.test(shown()), 'nessun "casellario" resta in vista: ' + (shown().match(/.{0,30}\bcasellari[oi]\b.{0,30}/i) || [''])[0]);
   assert.ok(/Modulone · 91/.test(shown()), 'la casella del modulo grande con la parola nuova, maiuscola compresa');
-  assert.ok(/\bcasello\b/.test(doc.querySelector('textarea.route-text').value), 'il testo del giro resta com\'è');
+  assert.ok(/\bcasellario\b/.test(doc.querySelector('textarea.route-text').value), 'il testo del giro resta com\'è');
 
   doc.getElementById('btn-tutorial').click();  // something drawn later
   await wait(50);
-  assert.ok(/moduloni/.test(doc.getElementById('dlg-tutorial').textContent) && !/\bcasell[oi]\b/i.test(shown()), 'anche il tutorial, aperto dopo');
-  assert.ok(/come il Programma Prova scrive/.test(shown()) && /Programma Prova · /.test(shown()) && !/\bCasellino\b/.test(shown()),
+  assert.ok(/moduloni/.test(doc.getElementById('dlg-tutorial').textContent) && !/\bcasellari[oi]\b/i.test(shown()), 'anche il tutorial, aperto dopo');
+  assert.ok(/come il Programma Prova scrive/.test(shown()) && /Programma Prova · /.test(shown()) && !/\bCasellario Digitale\b/.test(shown()),
     'il nome nuovo, con l\'articolo dove la frase lo chiede');
   const slot = doc.querySelector('#strips .strip-head b');
   assert.strictEqual(slot.textContent, 'Modulone', 'anche le strisce, disegnate dal programma');

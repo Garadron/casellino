@@ -20,7 +20,7 @@
   // The numbers come from the official blank template and must not change.
   const MODULES = ['alaA', 'casello', 'alaB'];
   const MODULE_SLOTS = { alaA: 33, casello: 91, alaB: 33 };
-  const MODULE_NAMES = { alaA: 'Ala A', casello: 'Casello', alaB: 'Ala B', ala: 'Ala' };
+  const MODULE_NAMES = { alaA: 'Ala A', casello: 'Casellario', alaB: 'Ala B', ala: 'Ala' };
   const ROWS_PER_MODULE = 4;
   // Landscape A4 holds 23 slot columns of 1.244 cm on paper, but printers keep a small
   // margin and Excel then fits 22 (seen in a real export). The workbook sets a page break
@@ -1703,11 +1703,11 @@
 
   // ---------------------------------------------------------------- text format
 
-  const MODULE_WORDS = { alaA: 'ala A', casello: 'casello', alaB: 'ala B' };
+  const MODULE_WORDS = { alaA: 'ala A', casello: 'casellario', alaB: 'ala B' };
 
   function projectToText(project) {
     const out = [];
-    out.push('# Casellino: file di testo. Si riapre con il programma (Apri, oppure Altro → Importa testo).');
+    out.push('# Casellario Digitale: file di testo. Si riapre con il programma (Apri, oppure Altro → Importa testo).');
     out.push('ZONA: ' + project.zone);
     out.push('TITOLARE: ' + project.owner);
     project.subzones.forEach(function (sz) {

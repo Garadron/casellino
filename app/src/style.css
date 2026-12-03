@@ -771,7 +771,7 @@ dialog.home { width: min(560px, calc(100vw - 32px)); }
 .centre-item.missing { border-color: var(--bad); }
 .centre-item.waiting { border-color: var(--accent); }
 .centre-item p { margin: 4px 0 0; }
-.centre-casello { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
+.centre-casellario { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
 .centre-fix { background: var(--accent-soft); border-radius: 8px; padding: 6px 10px; }
 .centre-diff { list-style: none; padding: 0; margin: 8px 0; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
 .centre-diff li { padding: 2px 8px; border-radius: 4px; margin: 0 0 2px; overflow-wrap: anywhere; }

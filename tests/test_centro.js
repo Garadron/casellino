@@ -72,7 +72,7 @@ const work = function (route) { return JSON.stringify({ zone: '9', subzones: [{ 
   assert.strictEqual(r.data.membri.length, 3, 'il caposquadra vede le persone');
   assert.strictEqual(r.data.caselli[0].persona, 'Paolo Postino');
   r = await call('PUT', '/api/centri/' + cid + '/caselli/lavoro-di-paolo-1', { nome: 'X', dati: work('') }, capo.token);
-  assert.strictEqual(r.status, 403, 'il casello di un altro non si sovrascrive');
+  assert.strictEqual(r.status, 403, 'il casellario di un altro non si sovrascrive');
 
   // 4. a correction waits for the postman, who takes it (sends again) or keeps his own
   r = await call('PUT', '/api/centri/' + cid + '/caselli/lavoro-di-paolo-1/correzione', { dati: work('VIA DEI TIGLI: 1..11'), nota: 'manca l\'11' }, capo.token);
@@ -144,7 +144,7 @@ const work = function (route) { return JSON.stringify({ zone: '9', subzones: [{ 
   r = await call('POST', '/api/elimina-account', { password: 'una password lunga' }, post.token);
   assert.strictEqual(r.status, 200);
   r = await call('GET', '/api/centri/' + cid, undefined, dir.token);
-  assert.ok(r.data.caselli.length === 1 && r.data.caselli[0].account_id === null && r.data.membri.length === 2, 'il casello resta, la persona no');
+  assert.ok(r.data.caselli.length === 1 && r.data.caselli[0].account_id === null && r.data.membri.length === 2, 'il casellario resta, la persona no');
 
   // 7. the director deletes the centre
   r = await call('DELETE', '/api/centri/' + cid, undefined, capo.token);

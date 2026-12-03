@@ -1,5 +1,5 @@
 # © 2026 Emmanuel Surace (Garadron). Uso gratuito non commerciale: vedi LICENSE e LICENZA.md.
-"""Makes Casellino.lnk with Casellino's own icon: in the project folder, in the Start menu and on the Desktop
+"""Makes «Casellario Digitale.lnk» with its own icon: in the project folder, in the Start menu and on the Desktop
 (Regola Mondiale of 13-14 November 2026). It opens the online program with the computer's default browser
 (Garadron, 2 December 2026: links such as «Apri in Google Maps» must open there, not in Edge). A Chromium browser
 (Brave, Chrome, Edge, Vivaldi, Opera) opens it as an app: a window without the browser bars, with the page's own
@@ -18,6 +18,7 @@ from win32com.shell import shell
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'https://garadron.github.io/casellino/'
+NAME = 'Casellario Digitale'
 ICON = os.path.join(ROOT, 'app', 'icons', 'casellino.ico')
 EDGE = [r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', r'C:\Program Files\Microsoft\Edge\Application\msedge.exe']
 APP_MODE = {'brave.exe', 'chrome.exe', 'msedge.exe', 'vivaldi.exe', 'opera.exe', 'chromium.exe'}
@@ -41,8 +42,12 @@ def places():
     buf = ctypes.create_unicode_buffer(wt.MAX_PATH)
     ctypes.windll.shell32.SHGetFolderPathW(None, 0x0010, None, 0, buf)   # the Desktop (also when it is on OneDrive)
     start = os.path.join(os.environ['APPDATA'], 'Microsoft', 'Windows', 'Start Menu', 'Programs')
-    found = [os.path.join(ROOT, 'Casellino.lnk'), os.path.join(start, 'Casellino.lnk'), os.path.join(buf.value, 'Casellino.lnk')]
-    # pinning makes its own copy of the shortcut: it is updated too, only if it is already there
+    found = [os.path.join(d, NAME + '.lnk') for d in (ROOT, start, buf.value)]
+    for d in (ROOT, start, buf.value):   # the old name (until 3 December 2026: Casellino) goes away: same program
+        old = os.path.join(d, 'Casellino.lnk')
+        if os.path.exists(old):
+            os.remove(old)
+    # pinning makes its own copy of the shortcut: it is updated too (keeping its file name, so it stays pinned)
     pinned = os.path.join(os.environ['APPDATA'], 'Microsoft', 'Internet Explorer', 'Quick Launch', 'User Pinned', 'TaskBar', 'Casellino.lnk')
     return found + ([pinned] if os.path.exists(pinned) else [])
 
@@ -57,7 +62,7 @@ def main():
         link.SetArguments(args)
         link.SetWorkingDirectory(ROOT)
         link.SetIconLocation(ICON, 0)
-        link.SetDescription('Casellino: il giro e le strisce da stampare')
+        link.SetDescription('Casellario Digitale: il giro e le strisce da stampare')
         link.QueryInterface(pythoncom.IID_IPersistFile).Save(lnk, 0)
         print(lnk)
 

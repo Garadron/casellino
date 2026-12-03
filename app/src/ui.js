@@ -76,7 +76,7 @@
   function fileBaseName() {
     const p = state.project;
     const z = (p.zone || p.subzones.map(function (s) { return s.name; }).filter(Boolean).join('-') || 'senza nome');
-    return 'Casellino zona ' + String(z).replace(/[\\/:*?"<>|]/g, ' ').trim();
+    return 'Casellario Digitale zona ' + String(z).replace(/[\\/:*?"<>|]/g, ' ').trim();
   }
 
   function sz() { return state.project.subzones[state.current]; }
@@ -181,7 +181,7 @@
     town.addEventListener('input', function () { s.town = town.value; changed(); refreshRoute(); refreshSide(); });
     const pick = h('div', { class: 'modules-pick', role: 'group', 'aria-label': 'Moduli' });
     const drawn = !!state.project.wall;
-    const labels = { alaA: 'Ala A (a sinistra)', casello: 'Casello', alaB: 'Ala B (a destra)' };
+    const labels = { alaA: 'Ala A (a sinistra)', casello: 'Casellario', alaB: 'Ala B (a destra)' };
     C.MODULES.forEach(function (m) {
       const cb = h('input', { type: 'checkbox', checked: s.modules[m] });
       cb.addEventListener('change', function () {
@@ -468,7 +468,7 @@
     const box = state.els.strips;
     box.textContent = '';
     if (!a.strips.length) {
-      box.append(h('p', { class: 'muted' }, 'Accendi almeno un modulo (Casello o Ala) per vedere le strisce.'));
+      box.append(h('p', { class: 'muted' }, 'Accendi almeno un modulo (Casellario o Ala) per vedere le strisce.'));
       return;
     }
     for (let i = 0; i < C.ROWS_PER_MODULE; i++) {
@@ -1217,7 +1217,7 @@
     wall.modules.forEach(function (mod, wi) {
       const mx = xs[wi];
       const cap = C.WALL_SLOTS[mod.type];
-      add(svg, 'text', { x: mx, y: 31, 'font-size': 9, fill: '#555' }, (mod.type === 'casello' ? 'Casello' : 'Ala') + ' · ' + cap);
+      add(svg, 'text', { x: mx, y: 31, 'font-size': 9, fill: '#555' }, (mod.type === 'casello' ? 'Casellario' : 'Ala') + ' · ' + cap);
       for (let i = 0; i < C.ROWS_PER_MODULE; i++) {
         const y = HEAD + i * (ROWH + GAPR);
         const st = strips[i + ':' + wi];
@@ -1302,7 +1302,7 @@
         wallChanged();
       };
       chips.append(h('div', { class: 'wall-chip', style: 'border-color:' + tintOf(mod.owner) },
-        h('b', { style: 'color:' + tintOf(mod.owner) }, (wi + 1) + '. ' + (mod.type === 'casello' ? 'Casello · 91' : 'Ala · 33')),
+        h('b', { style: 'color:' + tintOf(mod.owner) }, (wi + 1) + '. ' + (mod.type === 'casello' ? 'Casellario · 91' : 'Ala · 33')),
         owner,
         h('span', { class: 'chip-buttons' },
           h('button', { type: 'button', title: 'Sposta a sinistra', 'aria-label': 'Sposta a sinistra', onclick: function () { move(-1); } }, '◀'),
@@ -1328,10 +1328,10 @@
     pens.append(h('button', { type: 'button', class: 'pen' + (pencil === 'erase' ? ' on' : ''),
       onclick: function () { pencil = pencil === 'erase' ? null : 'erase'; renderWallTools(); } }, 'Gomma'));
     box.append(
-      h('p', { class: 'small muted' }, 'I moduli del mobile da sinistra a destra, come sono davvero. Scegli di quale sottozona è ogni modulo e mettili nell\'ordine giusto (ala, casello, ala, casello…).'),
+      h('p', { class: 'small muted' }, 'I moduli del mobile da sinistra a destra, come sono davvero. Scegli di quale sottozona è ogni modulo e mettili nell\'ordine giusto (ala, casellario, ala, casellario…).'),
       chips,
       h('p', { class: 'actions-inline' },
-        h('button', { type: 'button', onclick: function () { addModule('casello'); } }, '+ Casello'),
+        h('button', { type: 'button', onclick: function () { addModule('casello'); } }, '+ Casellario'),
         h('button', { type: 'button', onclick: function () { addModule('ala'); } }, '+ Ala'),
         p.wall ? h('button', { type: 'button', onclick: function () {
           if (!confirm('Torno al mobile automatico (i moduli scelti in ogni sottozona)? I segni della matita si perdono.')) return;
@@ -1960,7 +1960,7 @@
       box.append(
         h('p', null, h('b', null, 'Gita di adesso: ' + kmText(before) + ' · Gita più corta: ' + kmText(after)),
           saved > 0.05 ? ' (' + kmText(saved) + ' in meno, −' + Math.round(saved / before * 100) + '%)' : ' (la gita di adesso è già la più corta)'),
-        h('p', { class: 'small muted' }, 'Solo per sapere: il giro del casello non cambia. Sulla mappa la gita più corta è la linea ' +
+        h('p', { class: 'small muted' }, 'Solo per sapere: il giro del casellario non cambia. Sulla mappa la gita più corta è la linea ' +
           'verde tratteggiata, partendo e tornando ' + toDepot() + '.'),
         saved > 0.05 ? h('details', null, h('summary', null, 'L\'ordine della gita più corta (' + order.length + ' tappe)'), list) : null);
     } catch (e) {
@@ -2581,7 +2581,7 @@
     document.querySelectorAll('.menu').forEach(function (m) { m.open = false; });
     const phone = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     if (phone && navigator.share) {
-      navigator.share({ title: 'Casellino', text: 'Casellino: scrivi il giro e stampa le strisce del casello. Gratis, anche dal telefono.', url: SITE_URL })
+      navigator.share({ title: 'Casellario Digitale', text: 'Casellario Digitale: scrivi il giro e stampa le strisce del casellario. Gratis, anche dal telefono.', url: SITE_URL })
         .catch(function (e) { if (!e || e.name !== 'AbortError') openShare(); });
       return;
     }
@@ -2592,7 +2592,7 @@
     const qr = window.qrcode(0, 'M');
     qr.addData(SITE_URL);
     qr.make();
-    box.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 3, scalable: true, alt: 'Codice QR del link di Casellino' });
+    box.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 3, scalable: true, alt: 'Codice QR del link del Casellario Digitale' });
     $('share-link').value = SITE_URL;
     $('share-msg').textContent = '';
     $('dlg-share').showModal();
@@ -3066,7 +3066,7 @@
       await api('POST', '/api/segnala', { testo: $('bug-text').value, sistema: $('bug-system').value, telefono: $('bug-phone').value,
         dettagli: JSON.stringify(details), immagine: image });
       $('dlg-bug').close();
-      toast('Segnalazione inviata: grazie! Arriva a chi fa Casellino.');
+      toast('Segnalazione inviata: grazie! Arriva a chi fa Casellario Digitale.');
     } catch (e) {
       msg.textContent = e.status === 404 ? "Le segnalazioni non sono ancora attive sul server: riprova tra un po'." : 'Non inviata: ' + e.message;
       note('segnalazione non inviata: ' + e.message);
@@ -3095,11 +3095,11 @@
       'Apri Safari, tieni il dito sulla barra dell\'indirizzo e scegli «Incolla e vai».',
       'Tocca «Condividi», il quadrato con la freccia in su. Se non lo vedi, tocca prima i tre puntini accanto all\'indirizzo.',
       'Scorri e tocca «Aggiungi alla schermata Home». Se non c\'è, in fondo all\'elenco tocca «Modifica azioni» e aggiungila.',
-      'Lascia attivo «Apri come app web» e tocca «Aggiungi». L\'icona di Casellino è nella Home.'],
+      'Lascia attivo «Apri come app web» e tocca «Aggiungi». L\'icona del Casellario Digitale è nella Home.'],
     android: [
       'Apri il menu del browser: i tre puntini in alto a destra. In Samsung Internet sono le tre righe in basso.',
       'Tocca «Installa app» oppure «Aggiungi a schermata Home». In Samsung Internet: «Aggiungi pagina a», poi «Schermata Home».',
-      'Conferma con «Installa» o «Aggiungi». L\'icona di Casellino è nella Home.'],
+      'Conferma con «Installa» o «Aggiungi». L\'icona del Casellario Digitale è nella Home.'],
     computer: [
       'Con Chrome o Edge: a destra nella barra dell\'indirizzo tocca l\'icona «Installa», uno schermo con la freccia.',
       'Se non la vedi, apri il menu (i tre puntini): in Chrome «Trasmetti, salva e condividi», poi «Installa pagina come app»; in Edge «App», poi «Installa questo sito come app».',
@@ -3162,33 +3162,35 @@
   // Only the essentials of each version, newest first. Shown once by itself, on entering or signing in after an
   // update; always there from «🆕 Novità». A version with nothing new to see adds nothing here.
   const NEWS = [
+    { v: '0.57.0', data: '3 dicembre 2026', cose: [
+      'Casellino ora si chiama Casellario Digitale, e il mobile grande si chiama casellario, come lo chiamiamo tra colleghi. I tuoi lavori e il link restano quelli di prima.'] },
     { v: '0.56.0', data: '3 dicembre 2026', cose: [
       'Nel centro decide il postino: il caposquadra e il direttore ti chiedono le modifiche con un messaggio, e correggono solo per aiutarti. Le zone senza postino le preparano loro, e chi arriva le prende.'] },
     { v: '0.55.0', data: '3 dicembre 2026', cose: [
       'Chi abita al civico: tocca una casella e scrivi nome e cognome, se c\'è il citofono e la cassetta, con la data dell\'ultimo controllo. Restano solo sul tuo dispositivo.'] },
     { v: '0.54.0', data: '3 dicembre 2026', cose: [
-      'Il centro (in «Altro»): con il codice del direttore o del caposquadra mandi il tuo casello finito al centro. I capi vedono chi l\'ha mandato e chi no, e se correggono qualcosa scegli tu se prenderlo.'] },
+      'Il centro (in «Altro»): con il codice del direttore o del caposquadra mandi il tuo casellario finito al centro. I capi vedono chi l\'ha mandato e chi no, e se correggono qualcosa scegli tu se prenderlo.'] },
     { v: '0.53.0', data: '1 dicembre 2026', cose: [
-      'Completa il casello: se alla fine restano caselle libere, Casellino te lo dice e ti mostra le vie con due civici nella stessa casella. Spunti quelle da dividere, finché il casello è pieno.'] },
+      'Completa il casellario: se alla fine restano caselle libere, il Casellario Digitale te lo dice e ti mostra le vie con due civici nella stessa casella. Spunti quelle da dividere, finché il casellario è pieno.'] },
     { v: '0.52.0', data: '30 novembre 2026', cose: [
       'Il tutorial ti tiene con sé: lo schermo dietro si scurisce e si illumina il tasto di cui parla, con la spiegazione accanto. Si esce con «Esci» o con il tasto Esc.'] },
     { v: '0.51.0', data: '28 novembre 2026', cose: [
       'Icone nuove, a linea, tutte uguali: si leggono meglio, di giorno e di notte.',
-      'Le condizioni d\'uso in poche righe: si accettano una volta sola, con la spunta. Casellino è per chi ha almeno 18 anni.'] },
+      'Le condizioni d\'uso in poche righe: si accettano una volta sola, con la spunta. Il Casellario Digitale è per chi ha almeno 18 anni.'] },
     { v: '0.50.0', data: '27 novembre 2026', cose: [
-      '📲 Metti Casellino nella Home: i passi per iPhone, Android e computer, e «Copia il link» per passare a Safari. È nella pagina d\'accesso, in «Altro» e nel tutorial.'] },
+      '📲 Metti l\'app nella Home: i passi per iPhone, Android e computer, e «Copia il link» per passare a Safari. È nella pagina d\'accesso, in «Altro» e nel tutorial.'] },
     { v: '0.49.0', data: '26 novembre 2026', cose: [
       'Si entra con il tuo account: senza accesso non si vede niente, così i tuoi giri li vedi solo tu.',
       'Le novità di ogni aggiornamento compaiono una volta sola appena entri. Le rileggi quando vuoi da «🆕 Novità», in alto.'] },
     { v: '0.48.0', data: '26 novembre 2026', cose: [
-      '🎤 Detta il giro: dici la via e i civici, e Casellino scrive le caselle mentre parli. Si detta in silenzio.',
+      '🎤 Detta il giro: dici la via e i civici, e il Casellario Digitale scrive le caselle mentre parli. Si detta in silenzio.',
       'Puoi continuare dalla fine, aggiungere da un punto o cambiare una casella a voce. Le frasi sono nel tutorial del dettato.'] },
     { v: '0.47.0', data: '26 novembre 2026', cose: ['🔎 Il controllo anomalie trova anche i civici scritti due volte.'] },
     { v: '0.46.0', data: '26 novembre 2026', cose: ['🔎 Controllo anomalie: guarda l\'ordine dei civici di ogni via e piazza, senza cambiare niente.'] },
     { v: '0.45.0', data: '25 novembre 2026', cose: [
       '🔗 I simbolini: due caselle, anche di vie diverse, con lo stesso simbolino.',
       'Tieni premuto un tasto per sapere a che cosa serve.'] },
-    { v: '0.44.0', data: '25 novembre 2026', cose: ['☀️ 🌙 Giorno e notte, e 📤 Condividi per mandare Casellino ai colleghi.'] },
+    { v: '0.44.0', data: '25 novembre 2026', cose: ['☀️ 🌙 Giorno e notte, e 📤 Condividi per mandare il Casellario Digitale ai colleghi.'] },
   ];
   const NEWS_KEY = 'casellino.novita';
   const vnum = function (v) { return String(v || '').split('.').reduce(function (a, n) { return a * 1000 + (+n || 0); }, 0); };
@@ -3207,7 +3209,7 @@
       n.cose.forEach(function (c) { ul.append(h('li', null, c)); });
       body.append(h('section', { class: 'news-version' }, h('h3', null, 'Versione ' + n.v + ' · ' + n.data), ul));
     });
-    $('news-title').textContent = all ? '🆕 Le ultime novità' : '🆕 Novità in Casellino';
+    $('news-title').textContent = all ? '🆕 Le ultime novità' : '🆕 Novità nel Casellario Digitale';
     $('news-all').hidden = all || list.length >= NEWS.length;
     if (!$('dlg-news').open) $('dlg-news').showModal();
     return true;
@@ -3320,13 +3322,13 @@
     go.addEventListener('click', function () { if (tick.checked) onOk(); });
     const link = function (page, text) { return h('a', { href: SITE_URL + page, target: '_blank', rel: 'noopener' }, text); };
     box.append(h('div', { class: 'terms' },
-      h('h3', null, forNew ? 'Prima di creare l\'account' : 'Le condizioni di Casellino'),
+      h('h3', null, forNew ? 'Prima di creare l\'account' : 'Le condizioni del Casellario Digitale'),
       forNew ? null : h('p', { class: 'small hint' }, TERMS_CHANGES ? 'Che cosa è cambiato: ' + TERMS_CHANGES
-        : 'Una volta sola: le accetti e Casellino non te le chiede più.'),
+        : 'Una volta sola: le accetti e il Casellario Digitale non te le chiede più.'),
       h('ul', { class: 'terms-list' },
-        h('li', null, 'Casellino è gratis e per uso non commerciale. È un aiuto per il lavoro: serve avere almeno 18 anni.'),
+        h('li', null, 'Il Casellario Digitale è gratis e per uso non commerciale. È un aiuto per il lavoro: serve avere almeno 18 anni.'),
         h('li', null, 'Nell\'account si salvano il nome utente, l\'email (nascosta) e i tuoi lavori. Niente pubblicità e niente tracciamento.'),
-        h('li', null, 'Il giro lo controlli tu prima di stamparlo: Casellino aiuta, ma la responsabilità del lavoro resta tua.'),
+        h('li', null, 'Il giro lo controlli tu prima di stamparlo: il Casellario Digitale aiuta, ma la responsabilità del lavoro resta tua.'),
         h('li', null, 'Puoi eliminare l\'account e i tuoi dati quando vuoi, dall\'app.')),
       h('p', { class: 'small' }, 'Per intero: le ', link('condizioni.html', 'condizioni d\'uso'), ' e l\'',
         link('privacy.html', 'informativa sulla privacy'), '.'),
@@ -3937,11 +3939,11 @@
     const bottom = h('p', { class: 'actions-inline account-end' });
     bottom.append(h('button', { type: 'button', class: 'link-btn', onclick: function () { box.textContent = ''; centreJoin(box, false); } }, 'Ho un codice per un altro centro o un altro ruolo'));
     bottom.append(h('button', { type: 'button', onclick: async function () {
-      if (!confirm('Esci dal centro «' + d.centro.nome + '»? I caselli che hai mandato restano lì. Per rientrare ti serve un codice nuovo.')) return;
+      if (!confirm('Esci dal centro «' + d.centro.nome + '»? I casellari che hai mandato restano lì. Per rientrare ti serve un codice nuovo.')) return;
       try { await api('DELETE', '/api/centri/' + d.centro.id + '/membri/' + d.io.account); renderCentre('Sei uscito dal centro.'); } catch (e) { toast(e.message); }
     } }, 'Esci dal centro'));
     if (d.io.ruolo === 'direttore') bottom.append(h('button', { type: 'button', class: 'danger', onclick: async function () {
-      if (!confirm('Elimino il centro «' + d.centro.nome + '», con tutti i caselli che gli hanno mandato? Ognuno tiene il suo nel suo account. Non si torna indietro.')) return;
+      if (!confirm('Elimino il centro «' + d.centro.nome + '», con tutti i casellari che gli hanno mandato? Ognuno tiene il suo nel suo account. Non si torna indietro.')) return;
       try { await api('DELETE', '/api/centri/' + d.centro.id); centreState.current = ''; renderCentre('Centro eliminato.'); } catch (e) { toast(e.message); }
     } }, 'Elimina il centro'));
     box.append(bottom);
@@ -3950,7 +3952,7 @@
   // No centre yet (or one more): the code from who is above. A director's first code also asks the name of the centre.
   function centreJoin(box, first) {
     $('centre-title').textContent = '🏢 Il centro';
-    if (first) box.append(h('p', null, 'Il centro raccoglie i caselli finiti di tutte le zone. Il direttore e i capisquadra vedono chi ha ' +
+    if (first) box.append(h('p', null, 'Il centro raccoglie i casellari finiti di tutte le zone. Il direttore e i capisquadra vedono chi ha ' +
       'mandato il suo e chi no, e possono correggere quello che non va: la correzione arriva a te, e scegli tu se prenderla.'),
     h('p', null, 'Per entrare ti serve il codice che ti dà il direttore o il caposquadra. Il ruolo arriva con il codice.'));
     const code = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'characters', placeholder: 'XXXX-XXXX', 'aria-label': 'Il codice', maxlength: '12' });
@@ -3978,18 +3980,18 @@
     const p = state.project;
     const sent = d.caselli.filter(function (c) { return c.account_id === d.io.account && !c.libera; });
     const here = p.cloud && sent.find(function (c) { return c.id === p.cloud.id; });
-    const sec = h('section', { class: 'centre-sec' }, h('h3', null, 'I tuoi caselli nel centro'));
-    if (centreEdit) sec.append(h('p', { class: 'small muted' }, 'Stai correggendo un casello: prima mandalo o chiudilo.'));
-    else if (isEmptyProject()) sec.append(h('p', { class: 'small muted' }, 'Apri il casello della tua zona per mandarlo al centro.'));
+    const sec = h('section', { class: 'centre-sec' }, h('h3', null, 'I tuoi casellari nel centro'));
+    if (centreEdit) sec.append(h('p', { class: 'small muted' }, 'Stai correggendo un casellario: prima mandalo o chiudilo.'));
+    else if (isEmptyProject()) sec.append(h('p', { class: 'small muted' }, 'Apri il casellario della tua zona per mandarlo al centro.'));
     else sec.append(h('p', null, h('button', { type: 'button', class: 'primary centre-send', onclick: function () { sendToCentre(d); } },
       here ? '📤 Rimanda al centro «' + workName(p) + '»' : '📤 Manda al centro «' + workName(p) + '»'),
-    h('span', { class: 'small muted' }, here ? ' L\'ultima volta l\'hai mandato il ' + dateText(here.inviato_il) + '.' : ' Quando il casello è pronto da stampare.')));
+    h('span', { class: 'small muted' }, here ? ' L\'ultima volta l\'hai mandato il ' + dateText(here.inviato_il) + '.' : ' Quando il casellario è pronto da stampare.')));
     if (!centreEdit && !isEmptyProject() && d.membri) sec.append(h('p', { class: 'small' }, h('button', { type: 'button', class: 'centre-free', onclick: function () { sendToCentre(d, true); } },
       '📦 Mandalo come zona da assegnare'), ' Per una zona senza postino: la prepari tu, e chi arriva la prende.'));
     if (!sent.length) sec.append(h('p', { class: 'small muted' }, 'Non hai ancora mandato niente.'));
     sent.forEach(function (c) {
       const li = h('div', { class: 'centre-item' + (c.corretto ? ' waiting' : '') },
-        h('div', { class: 'centre-casello' }, h('span', null, h('b', null, c.nome), h('span', { class: 'small muted' }, ' · mandato il ' + dateText(c.inviato_il))),
+        h('div', { class: 'centre-casellario' }, h('span', null, h('b', null, c.nome), h('span', { class: 'small muted' }, ' · mandato il ' + dateText(c.inviato_il))),
           h('button', { type: 'button', class: 'link-btn', onclick: async function () {
             if (!confirm('Tolgo «' + c.nome + '» dal centro? Nel tuo account resta. Lo puoi rimandare quando vuoi.')) return;
             try { await api('DELETE', '/api/centri/' + d.centro.id + '/caselli/' + c.id); renderCentre('Tolto dal centro.'); } catch (e) { toast(e.message); }
@@ -3997,10 +3999,10 @@
       if (c.corretto) li.append(h('p', { class: 'centre-fix' }, '✏️ ' + c.corretto_da + ' l\'ha corretto il ' + dateText(c.corretto_il) +
         (c.nota ? ': «' + c.nota + '»' : '.') + ' ', h('button', { type: 'button', class: 'primary', onclick: function () { showCorrection(d, c); } }, 'Guarda che cosa cambia')));
       if (c.richiesta) li.append(h('p', { class: 'centre-fix centre-ask' }, '✉️ ' + c.richiesto_da + ' ti chiede, il ' + dateText(c.richiesto_il) + ': «' + c.richiesta + '». ' +
-        'Decidi tu: se la fai, rimanda il casello e la richiesta si chiude. ',
+        'Decidi tu: se la fai, rimanda il casellario e la richiesta si chiude. ',
         h('button', { type: 'button', class: 'link-btn', onclick: async function () {
-          if (!confirm('Lasci il casello com\'è? La richiesta di ' + c.richiesto_da + ' si chiude.')) return;
-          try { await api('DELETE', '/api/centri/' + d.centro.id + '/caselli/' + c.id + '/correzione'); renderCentre('Richiesta chiusa: il casello resta com\'è.'); } catch (e) { toast(e.message); }
+          if (!confirm('Lasci il casellario com\'è? La richiesta di ' + c.richiesto_da + ' si chiude.')) return;
+          try { await api('DELETE', '/api/centri/' + d.centro.id + '/caselli/' + c.id + '/correzione'); renderCentre('Richiesta chiusa: il casellario resta com\'è.'); } catch (e) { toast(e.message); }
         } }, 'Non serve')));
       sec.append(li);
     });
@@ -4011,7 +4013,7 @@
   async function sendToCentre(d, free) {
     if (!state.project.cloud) await cloudSave(false);
     const p = state.project;
-    if (!p.cloud) { toast('Prima il casello si deve salvare nel tuo account: controlla la connessione.'); return; }
+    if (!p.cloud) { toast('Prima il casellario si deve salvare nel tuo account: controlla la connessione.'); return; }
     if (free && !confirm('Mando «' + workName(p) + '» al centro come zona da assegnare? Chi arriva in quella zona la prende e diventa sua.')) return;
     try {
       await api('PUT', '/api/centri/' + d.centro.id + '/caselli/' + p.cloud.id, { nome: workName(p), dati: workCopy(p), libera: !!free });
@@ -4025,7 +4027,7 @@
     const sec = h('section', { class: 'centre-sec' }, h('h3', null, 'Zone senza postino'),
       h('p', { class: 'small muted' }, d.membri ? 'Le hai preparate voi capi, o le ha lasciate chi non c\'è più: chi arriva le prende.' : 'Sei appena arrivato in una di queste zone? Prendila: diventa un tuo lavoro.'));
     d.libere.forEach(function (z) {
-      sec.append(h('div', { class: 'centre-item centre-casello' }, h('span', null, '📦 ' + z.nome, h('span', { class: 'small muted' },
+      sec.append(h('div', { class: 'centre-item centre-casellario' }, h('span', null, '📦 ' + z.nome, h('span', { class: 'small muted' },
         z.lasciata ? ' · di chi non c\'è più' : ' · preparata da ' + z.persona + ', il ' + dateText(z.inviato_il))),
         h('span', { class: 'actions-inline' },
           d.membri ? h('button', { type: 'button', onclick: function () { correctCasello(d, { id: z.id }); } }, 'Apri e prepara') : null,
@@ -4035,7 +4037,7 @@
   }
 
   async function takeFree(d, z) {
-    if (centreEdit) { toast('Stai correggendo un casello: prima mandalo o chiudilo.'); return; }
+    if (centreEdit) { toast('Stai correggendo un casellario: prima mandalo o chiudilo.'); return; }
     if (!confirm('Prendi «' + z.nome + '»? Si apre come tuo lavoro nuovo e nel centro diventa tua. Il lavoro aperto adesso resta nel tuo account.')) return;
     let r;
     try { r = await api('GET', '/api/centri/' + d.centro.id + '/caselli/' + z.id); } catch (e) { toast(e.message); return; }
@@ -4083,7 +4085,7 @@
     const mine = C.sanitizeProject(JSON.parse(r.dati)), fixed = C.sanitizeProject(JSON.parse(r.correzione));
     const box = $('centre-body');
     box.textContent = '';
-    box.append(h('h3', null, '✏️ La correzione di ' + r.corretto_da), h('p', null, 'Al casello «' + r.nome + '», il ' + dateText(r.corretto_il) + '.'));
+    box.append(h('h3', null, '✏️ La correzione di ' + r.corretto_da), h('p', null, 'Al casellario «' + r.nome + '», il ' + dateText(r.corretto_il) + '.'));
     if (r.nota) box.append(h('p', { class: 'centre-fix' }, '«' + r.nota + '»'));
     const changes = routeChanges(mine, fixed);
     const list = h('ul', { class: 'centre-diff' });
@@ -4093,7 +4095,7 @@
       h('p', { class: 'actions-inline' },
         h('button', { type: 'button', class: 'primary', onclick: function () { takeCorrection(d, r, fixed); } }, '✔ Prendi la correzione'),
         h('button', { type: 'button', onclick: async function () {
-          if (!confirm('Tieni il tuo casello com\'è? La correzione di ' + r.corretto_da + ' si toglie.')) return;
+          if (!confirm('Tieni il tuo casellario com\'è? La correzione di ' + r.corretto_da + ' si toglie.')) return;
           try { await api('DELETE', '/api/centri/' + d.centro.id + '/caselli/' + c.id + '/correzione'); renderCentre('Hai tenuto il tuo.'); } catch (e) { toast(e.message); }
         } }, 'Tieni il mio'),
         h('button', { type: 'button', class: 'link-btn', onclick: function () { renderCentre(); } }, '◀ Indietro')));
@@ -4113,7 +4115,7 @@
     await cloudSave(true);
     try {
       await api('PUT', '/api/centri/' + d.centro.id + '/caselli/' + r.id, { nome: workName(fixed), dati: workCopy(fixed) });
-      renderCentre('Correzione presa: è il casello aperto, ed è di nuovo nel centro.');
+      renderCentre('Correzione presa: è il casellario aperto, ed è di nuovo nel centro.');
     } catch (e) { toast(e.message); }
   }
 
@@ -4124,13 +4126,13 @@
     d.caselli.forEach(function (c) { if (!c.libera && c.account_id) (byPerson[c.account_id] = byPerson[c.account_id] || []).push(c); });
     const missing = d.membri.filter(function (m) { return m.ruolo === 'postino' && !byPerson[m.account_id]; }).length;
     const own = d.caselli.filter(function (c) { return !c.libera && c.account_id; }).length;
-    sec.append(h('p', { class: 'small' }, own + (own === 1 ? ' casello mandato' : ' caselli mandati') +
+    sec.append(h('p', { class: 'small' }, own + (own === 1 ? ' casellario mandato' : ' casellari mandati') +
       (missing ? ' · ' + missing + (missing === 1 ? ' postino non ha' : ' postini non hanno') + ' ancora mandato il suo' : '')));
     d.membri.forEach(function (m) {
       const mine = byPerson[m.account_id] || [];
       const row = h('div', { class: 'centre-item' + (m.ruolo === 'postino' && !mine.length ? ' missing' : '') },
         h('div', null, h('b', null, m.persona), h('span', { class: 'small muted' }, ' · ' + ROLE_NAMES[m.ruolo] + ' · ' + m.utente)));
-      if (m.ruolo === 'postino' && !mine.length) row.append(h('p', { class: 'small' }, 'Non ha ancora mandato il casello.'));
+      if (m.ruolo === 'postino' && !mine.length) row.append(h('p', { class: 'small' }, 'Non ha ancora mandato il casellario.'));
       mine.forEach(function (c) { row.append(caselloRow(d, c)); });
       const acts = h('p', { class: 'actions-inline small' });
       if (d.io.ruolo === 'direttore' && m.account_id !== d.io.account) {
@@ -4141,7 +4143,7 @@
         acts.append(pick);
       }
       if (m.account_id !== d.io.account && (d.io.ruolo === 'direttore' || m.ruolo === 'postino')) acts.append(h('button', { type: 'button', class: 'danger', onclick: async function () {
-        if (!confirm('Tolgo ' + m.persona + ' dal centro? I caselli che ha mandato restano. Per rientrare gli servirà un codice nuovo.')) return;
+        if (!confirm('Tolgo ' + m.persona + ' dal centro? I casellari che ha mandato restano. Per rientrare gli servirà un codice nuovo.')) return;
         try { await api('DELETE', '/api/centri/' + d.centro.id + '/membri/' + m.account_id); renderCentre(m.persona + ' non è più nel centro.'); } catch (e) { toast(e.message); }
       } }, 'Togli dal centro'));
       if (acts.childNodes.length) row.append(acts);
@@ -4153,7 +4155,7 @@
   // The postman decides (Garadron, 3 December 2026): the boss asks for a change in words; he corrects by himself
   // only to help, and even then the postman chooses whether to take it.
   function caselloRow(d, c) {
-    return h('div', { class: 'centre-casello' },
+    return h('div', { class: 'centre-casellario' },
       h('span', null, '📦 ' + c.nome, h('span', { class: 'small muted' }, ' · mandato il ' + dateText(c.inviato_il) +
         (c.corretto ? ' · corretto da ' + c.corretto_da + ', aspetta la risposta' : '') +
         (c.richiesta ? ' · ' + c.richiesto_da + ' ha chiesto: «' + c.richiesta + '»' : ''))),
@@ -4168,7 +4170,7 @@
 
   // A boss opens a casello: it takes the place of his own work until he sends the correction or closes it.
   async function correctCasello(d, c) {
-    if (centreEdit) { toast('Stai già correggendo un casello: prima mandalo o chiudilo.'); return; }
+    if (centreEdit) { toast('Stai già correggendo un casellario: prima mandalo o chiudilo.'); return; }
     let r;
     try { r = await api('GET', '/api/centri/' + d.centro.id + '/caselli/' + c.id); } catch (e) { toast(e.message); return; }
     if (state.project.cloud && !isEmptyProject()) await cloudSave(false);
@@ -4182,7 +4184,7 @@
     $('dlg-centre').close();
     renderAll();
     renderCentreBand();
-    toast('Aperto il casello di ' + r.persona + (r.correzione ? ', con la correzione di ' + r.corretto_da + ' che aspetta la risposta' : '') + '.');
+    toast('Aperto il casellario di ' + r.persona + (r.correzione ? ', con la correzione di ' + r.corretto_da + ' che aspetta la risposta' : '') + '.');
   }
 
   function renderCentreBand() {
@@ -4195,11 +4197,11 @@
     band.textContent = '';
     band.append(centreEdit.free
       ? h('span', null, '📦 Stai preparando la zona da assegnare ', h('b', null, centreEdit.nome), '. Il tuo lavoro è al sicuro.')
-      : h('span', null, '✏️ Stai correggendo il casello di ', h('b', null, centreEdit.persona), ' · ' + centreEdit.nome + '. Il tuo lavoro è al sicuro.'),
+      : h('span', null, '✏️ Stai correggendo il casellario di ', h('b', null, centreEdit.persona), ' · ' + centreEdit.nome + '. Il tuo lavoro è al sicuro.'),
       h('span', { class: 'actions-inline' },
         h('button', { type: 'button', class: 'primary', onclick: sendCorrection }, centreEdit.free ? '📤 Manda la zona aggiornata' : '📤 Manda la correzione'),
         h('button', { type: 'button', onclick: function () {
-          if (!confirm('Chiudo senza mandare? Le modifiche a questo casello si perdono.')) return;
+          if (!confirm('Chiudo senza mandare? Le modifiche a questo casellario si perdono.')) return;
           closeCorrection('Chiuso senza mandare.');
         } }, 'Chiudi')));
   }
@@ -4246,7 +4248,7 @@
       out.textContent = '';
       try {
         const r = await api('POST', '/api/centri/' + d.centro.id + '/codici', { persona: who.value, ruolo: role.value });
-        const text = 'Ciao ' + r.persona + ', entra nel centro «' + d.centro.nome + '» di Casellino come ' + ROLE_NAMES[r.ruolo] +
+        const text = 'Ciao ' + r.persona + ', entra nel centro «' + d.centro.nome + '» del Casellario Digitale come ' + ROLE_NAMES[r.ruolo] +
           ': apri https://garadron.github.io/casellino/ , poi Altro → 🏢 Il centro, e scrivi il codice ' + r.codice + ' (vale 7 giorni).';
         out.append(h('p', { class: 'centre-newcode' }, h('b', null, r.codice)),
           h('p', { class: 'small' }, 'Per ' + r.persona + ', ' + ROLE_NAMES[r.ruolo] + '. Daglielo a voce o mandaglielo:'),
@@ -4276,7 +4278,7 @@
     try {
       const list = (await api('GET', '/api/centri')).centri;
       const fix = list.find(function (c) { return c.correzioni > 0; });
-      if (fix) toast('✏️ Nel centro «' + fix.nome + '» c\'è una richiesta o una correzione per il tuo casello: Altro → 🏢 Il centro.');
+      if (fix) toast('✏️ Nel centro «' + fix.nome + '» c\'è una richiesta o una correzione per il tuo casellario: Altro → 🏢 Il centro.');
     } catch (e) { /* only a notice */ }
   }
 
@@ -4391,9 +4393,9 @@
     if (free < 1) return;
     const n = streetCount(shared);
     box.append(h('div', { class: 'fill-note' },
-      h('p', null, 'Restano ' + freeText(free) + ' nel casello. ' + n + (n === 1 ? ' via ha' : ' vie hanno') +
-        ' caselle con due civici: vuoi completare il casello?'),
-      h('button', { type: 'button', class: 'primary fill-btn', onclick: openFill }, '➕ Completa il casello'),
+      h('p', null, 'Restano ' + freeText(free) + ' nel casellario. ' + n + (n === 1 ? ' via ha' : ' vie hanno') +
+        ' caselle con due civici: vuoi completare il casellario?'),
+      h('button', { type: 'button', class: 'primary fill-btn', onclick: openFill }, '➕ Completa il casellario'),
       h('button', { type: 'button', class: 'link', onclick: function () { fillHidden[s.id] = true; renderFillNote(); } }, 'Non ora')));
   }
   function openFill() {
@@ -4403,7 +4405,7 @@
     const free = C.freeCells(state.project, k).free;
     const list = $('fill-list');
     list.textContent = '';
-    const where = 'nel casello' + (s.name ? ' della ' + s.name : '') + ' (alla fine del giro e in fondo alle strisce)';
+    const where = 'nel casellario' + (s.name ? ' della ' + s.name : '') + ' (alla fine del giro e in fondo alle strisce)';
     $('fill-intro').textContent = !shared.length
       ? 'Restano ' + freeText(free) + ' ' + where + '. Nel giro non ci sono caselle con due civici da dividere.'
       : 'Restano ' + freeText(free) + ' ' + where + '. ' + streetCount(shared) + (streetCount(shared) === 1 ? ' via ha' : ' vie hanno') +
@@ -4449,10 +4451,10 @@
       if (!r.fits) {
         out.classList.add('over');
         ok.disabled = true;
-        out.textContent = 'Troppe: dividendone ' + c.length + ' il giro uscirebbe dal casello. Togline qualcuna.';
+        out.textContent = 'Troppe: dividendone ' + c.length + ' il giro uscirebbe dal casellario. Togline qualcuna.';
         return;
       }
-      out.textContent = 'Ne dividi ' + c.length + ': ' + (r.free ? 'restano ' + freeText(r.free) + '.' : 'il casello è completo.');
+      out.textContent = 'Ne dividi ' + c.length + ': ' + (r.free ? 'restano ' + freeText(r.free) + '.' : 'il casellario è completo.');
     }
     ok.onclick = function () {
       const c = chosen();
@@ -4857,9 +4859,9 @@
     ['4 · Barra e lettere', null, [7, 8]],
     ['5 · Un\'altra via in mezzo, nomi e simbolini', null, [9, 10, 11]],
     ['6 · Vuote, fine fila, da controllare', null, [12, 13, 14]],
-    ['7 · Se ti impappini', 'Succede a tutti: Casellino sbroglia.', [15, 16, 17]],
+    ['7 · Se ti impappini', 'Succede a tutti: il Casellario Digitale sbroglia.', [15, 16, 17]],
     ['8 · Pausa e correzioni', 'In basso c\'è sempre quello che hai detto. <b>«⏸ Pausa»</b> ferma l\'ascolto: tocca il testo, si apre la tastiera e correggi. Premi <b>«🎤 Ascolta»</b>: la tastiera si chiude e si riparte. <b>«↶ Togli l\'ultima»</b> toglie l\'ultima casella detta. Sotto vedi l\'anteprima della striscia, con le caselle nuove contornate.', null],
-    ['9 · Da dove partire', 'Se il giro ha già qualcosa, Casellino chiede da dove: <b>«▶ Continua dalla fine»</b> (il solito), <b>«➕ Aggiungi da un punto»</b> (tocchi una casella: quello che detti va subito dopo) o <b>«✏️ Cambia una casella»</b> (la detti come deve essere: cambia solo quella). Anche dalla casella toccata: «🎤 Detta da qui» e «🎤 Cambiala a voce». <b>Il dettato non cancella mai niente</b>, e finché non premi «✔ Fatto» il giro resta com\'era. Su un giro bloccato 🔒 si può solo cambiare una casella.', null],
+    ['9 · Da dove partire', 'Se il giro ha già qualcosa, il Casellario Digitale chiede da dove: <b>«▶ Continua dalla fine»</b> (il solito), <b>«➕ Aggiungi da un punto»</b> (tocchi una casella: quello che detti va subito dopo) o <b>«✏️ Cambia una casella»</b> (la detti come deve essere: cambia solo quella). Anche dalla casella toccata: «🎤 Detta da qui» e «🎤 Cambiala a voce». <b>Il dettato non cancella mai niente</b>, e finché non premi «✔ Fatto» il giro resta com\'era. Su un giro bloccato 🔒 si può solo cambiare una casella.', null],
     ['10 · Guarda una prova', 'Ecco un pezzo di giro dettato, parola per parola, con la striscia che cresce.', 'demo'],
     ['Fatto', 'Premi <b>«✔ Fatto»</b>: tutto va nel giro. Poi un giro di <b>«🔎 Controllo anomalie»</b>. Le frasi le ritrovi sempre nella finestra del dettato, sopra, e questo tutorial in «❔ Come si detta» e in «Altro».', null],
   ];
@@ -4967,43 +4969,43 @@
   }
 
   const HINTS = [
-    ['.voice-btn, #btn-voice-menu', '🎤 Detta il giro', 'Scrivi il giro a voce: dici la via e i civici, Casellino li scrive.', 'È il modo più veloce e più lineare dopo le foto: niente da ricopiare a mano.', 'La prima volta leggi l\'avviso (si detta in silenzio). Se il giro ha già qualcosa, scegli da dove: dalla fine, da un punto o una casella sola. Niente cambia finché non premi «✔ Fatto».'],
+    ['.voice-btn, #btn-voice-menu', '🎤 Detta il giro', 'Scrivi il giro a voce: dici la via e i civici, il Casellario Digitale li scrive.', 'È il modo più veloce e più lineare dopo le foto: niente da ricopiare a mano.', 'La prima volta leggi l\'avviso (si detta in silenzio). Se il giro ha già qualcosa, scegli da dove: dalla fine, da un punto o una casella sola. Niente cambia finché non premi «✔ Fatto».'],
     ['#btn-voice-tut, #voice-tut, #tut-voice, #help-voice-tut', '❔ Come si detta', 'Il tutorial del dettato.', 'Per vedere tutte le frasi da dire, ognuna con la sua striscia, e una prova dal vivo.', 'Si sfoglia con «Avanti» e «Indietro»; «Esci» lo chiude.'],
     ['#voice-mic', '🎤 Ascolta / ⏸ Pausa', 'Accende e spegne l\'ascolto.', 'In pausa puoi correggere il testo con la tastiera.', 'Premi per ascoltare: la tastiera si chiude. Premi di nuovo per la pausa, poi tocca il testo per correggere.'],
-    ['#voice-undo', '↶ Togli l\'ultima', 'Toglie l\'ultima casella detta.', 'Se Casellino ha capito male l\'ultima cosa.', 'Taglia il testo dove comincia l\'ultima casella. Anche a voce: «cancella».'],
+    ['#voice-undo', '↶ Togli l\'ultima', 'Toglie l\'ultima casella detta.', 'Se il Casellario Digitale ha capito male l\'ultima cosa.', 'Taglia il testo dove comincia l\'ultima casella. Anche a voce: «cancella».'],
     ['#voice-done', '✔ Fatto', 'Mette nel giro quello che hai dettato.', 'Fino a qui era tutto una bozza: il giro non cambiava.', 'Le caselle vanno dove hai scelto (alla fine, dopo una casella o al posto di una). Poi premi «🔎 Controllo anomalie».'],
-    ['#voice-quiet', '🤫 Silenzio intorno?', 'Il promemoria dell\'avviso del dettato.', 'Con rumore o colleghi che parlano, Casellino scrive anche quello che non è un civico.', 'Toccalo per rileggere l\'avviso.'],
+    ['#voice-quiet', '🤫 Silenzio intorno?', 'Il promemoria dell\'avviso del dettato.', 'Con rumore o colleghi che parlano, il Casellario Digitale scrive anche quello che non è un civico.', 'Toccalo per rileggere l\'avviso.'],
     [/^🎤 Detta da qui/, '🎤 Detta da qui', 'Aggiunge a voce delle caselle subito dopo questa.', 'Per inserire un pezzo dimenticato senza riscrivere il resto.', 'Le caselle dopo si spostano più avanti: l\'anteprima ti dice quante, prima di «✔ Fatto».'],
     [/^🎤 Cambiala a voce/, '🎤 Cambiala a voce', 'Riscrive a voce solo questa casella.', 'Per correggere una casella senza toccare le altre, anche su un giro bloccato.', 'Detta come deve essere, per esempio «41 due caselle collega», poi «✔ Fatto».'],
     ['#btn-theme', '☀️/🌙 Giorno e notte', 'L\'interruttore tra pagina chiara e pagina scura.', 'Di sera o al buio la pagina scura stanca meno gli occhi.', 'All\'inizio segue il telefono o il computer. Toccalo per scegliere tu: la scelta resta, anche quando riapri.'],
-    ['#btn-home, #gate-home', '📲 Metti Casellino nella Home', 'I passi per avere Casellino nella Home, con la sua icona.', 'Così si apre come un\'app, anche senza internet.', 'Il tuo telefono è già scelto: segui i passi. Su iPhone si passa da Safari: «Copia il link» ti porta lì.'],
-    ['#btn-share, #btn-share-menu', '📤 Condividi', 'Il link di Casellino da mandare ai colleghi.', 'Così anche loro scrivono il giro e stampano le strisce, gratis.', 'Sul telefono si apre la condivisione (WhatsApp, email…). Sul computer il link si copia e compare il codice QR da inquadrare.'],
-    ['#btn-tutorial', '📖 Tutorial', 'Il giro guidato di Casellino, sui tasti veri dello schermo.', 'Per imparare a fare le foto del casello e a usare i tasti, uno alla volta.', 'Si sfoglia con «Avanti» e «Indietro»; «Esci» (o il tasto Esc) lo chiude. Mentre è aperto si illumina il tasto di cui parla. Si riapre quando vuoi da qui.'],
-    ['#btn-account', '👤 Il tuo account', 'Il tuo account di Casellino: i tuoi lavori, il nome, l\'email, Esci.', 'Per ritrovare il tuo giro su un altro telefono o computer.', 'Senza account Casellino non si apre: così i tuoi giri li vedi solo tu.'],
-    ['#btn-news', '🆕 Novità', 'Le ultime novità di Casellino, solo le essenziali.', 'Per sapere che cosa c\'è di nuovo dopo un aggiornamento.', 'Compaiono da sole una volta, appena entri dopo un aggiornamento. Da qui le rileggi quando vuoi.'],
-    ['#btn-open', 'Apri', 'Apre un file di Casellino salvato prima (o un Excel o un testo).', 'Per riprendere un giro salvato in un file o arrivato da un collega.', 'Scegli il file: il giro che c\'era sullo schermo viene sostituito.'],
+    ['#btn-home, #gate-home', '📲 Metti l\'app nella Home', 'I passi per avere il Casellario Digitale nella Home, con la sua icona.', 'Così si apre come un\'app, anche senza internet.', 'Il tuo telefono è già scelto: segui i passi. Su iPhone si passa da Safari: «Copia il link» ti porta lì.'],
+    ['#btn-share, #btn-share-menu', '📤 Condividi', 'Il link del Casellario Digitale da mandare ai colleghi.', 'Così anche loro scrivono il giro e stampano le strisce, gratis.', 'Sul telefono si apre la condivisione (WhatsApp, email…). Sul computer il link si copia e compare il codice QR da inquadrare.'],
+    ['#btn-tutorial', '📖 Tutorial', 'Il giro guidato del Casellario Digitale, sui tasti veri dello schermo.', 'Per imparare a fare le foto del casellario e a usare i tasti, uno alla volta.', 'Si sfoglia con «Avanti» e «Indietro»; «Esci» (o il tasto Esc) lo chiude. Mentre è aperto si illumina il tasto di cui parla. Si riapre quando vuoi da qui.'],
+    ['#btn-account', '👤 Il tuo account', 'Il tuo account del Casellario Digitale: i tuoi lavori, il nome, l\'email, Esci.', 'Per ritrovare il tuo giro su un altro telefono o computer.', 'Senza account il Casellario Digitale non si apre: così i tuoi giri li vedi solo tu.'],
+    ['#btn-news', '🆕 Novità', 'Le ultime novità del Casellario Digitale, solo le essenziali.', 'Per sapere che cosa c\'è di nuovo dopo un aggiornamento.', 'Compaiono da sole una volta, appena entri dopo un aggiornamento. Da qui le rileggi quando vuoi.'],
+    ['#btn-open', 'Apri', 'Apre un file del Casellario Digitale salvato prima (o un Excel o un testo).', 'Per riprendere un giro salvato in un file o arrivato da un collega.', 'Scegli il file: il giro che c\'era sullo schermo viene sostituito.'],
     ['#btn-save', 'Salva file', 'Salva tutto il lavoro in un file sul dispositivo.', 'È la copia di sicurezza: si riapre con «Apri», anche su un altro dispositivo.', 'Il file finisce nei download. Dal computer anche con Ctrl+S.'],
-    ['.print-menu > summary', 'Stampa', 'Il menu per stampare le strisce.', 'Per avere le strisce di carta da mettere sotto le file del casello.', 'Scegli come mettere le strisce sul foglio, poi il PDF (consigliato) o l\'Excel. Stampa sempre a dimensioni reali (100%).'],
+    ['.print-menu > summary', 'Stampa', 'Il menu per stampare le strisce.', 'Per avere le strisce di carta da mettere sotto le file del casellario.', 'Scegli come mettere le strisce sul foglio, poi il PDF (consigliato) o l\'Excel. Stampa sempre a dimensioni reali (100%).'],
     ['#btn-pdf', '📄 PDF da stampare', 'Il file delle strisce pronto per la stampante.', 'Le caselle escono della misura giusta, uguali al modello.', 'Si apre e si stampa su A4 orizzontale, a dimensioni reali (100%), senza «adatta alla pagina».'],
     ['#btn-excel', '📊 Excel', 'Le strisce in un file Excel, tante per foglio.', 'Se vuoi ritoccarle a mano prima di stamparle.', 'Aprilo con Excel e stampa a dimensioni reali (100%).'],
-    ['#btn-excel-model', '📊 Excel come il modello', 'Le strisce nell\'Excel uguale al modello: un modulo per foglio.', 'Per chi è abituato al modello di sempre.', 'Ogni foglio dell\'Excel è un modulo (casello o ala) con le sue 4 file.'],
+    ['#btn-excel-model', '📊 Excel come il modello', 'Le strisce nell\'Excel uguale al modello: un modulo per foglio.', 'Per chi è abituato al modello di sempre.', 'Ogni foglio dell\'Excel è un modulo (casellario o ala) con le sue 4 file.'],
     ['#link-print', '🔗 I simbolini', 'Dove stampare i simbolini delle caselle legate.', '«Dentro le strisce» restano per sempre; «a parte» sono adesivi che si staccano quando qualcuno cambia casa.', 'Scegli una delle due: con «a parte», insieme alle strisce arriva un PDF in più da stampare su carta adesiva e ritagliare.'],
     ['#btn-stickers', '🔗 PDF dei simbolini adesivi', 'Solo i simbolini da attaccare, senza le strisce.', 'Per ristampare gli adesivi senza rifare tutto.', 'Ogni adesivo è largo come la sua casella. Stampa a dimensioni reali (100%) sulla carta adesiva e ritaglia lungo il tratteggio; sotto c\'è scritto dove va.'],
-    ['.menu:not(.print-menu) > summary', 'Altro', 'Gli altri comandi di Casellino.', 'Per le cose che si fanno ogni tanto.', 'Ricominciare, leggere le foto, aprire un Excel, «Come si scrive», segnalare un problema, il Supporto, condividere.'],
+    ['.menu:not(.print-menu) > summary', 'Altro', 'Gli altri comandi del Casellario Digitale.', 'Per le cose che si fanno ogni tanto.', 'Ricominciare, leggere le foto, aprire un Excel, «Come si scrive», segnalare un problema, il Supporto, condividere.'],
     ['#btn-new', 'Comincia da capo', 'Un giro nuovo, vuoto.', 'Per scrivere un\'altra zona.', 'Prima chiede se sei sicuro: salva il file se vuoi tenere quello di adesso.'],
-    ['#btn-photos, .photo-btn', '📷 Le foto delle strisce', 'Casellino legge le foto del casello e scrive il giro da solo.', 'Per non ricopiare a mano centinaia di civici.', 'Scegli le foto nell\'ordine in cui le hai scattate, conferma il cartello, controlla i «?» e premi «Aggiungi al giro».'],
-    ['#btn-open-excel', '📥 Apri un Excel già fatto', 'Prende il giro da un Excel delle strisce.', 'Se le strisce le hai già fatte in Excel.', 'Scegli il file: Casellino legge vie e civici.'],
+    ['#btn-photos, .photo-btn', '📷 Le foto delle strisce', 'Il Casellario Digitale legge le foto del casellario e scrive il giro da solo.', 'Per non ricopiare a mano centinaia di civici.', 'Scegli le foto nell\'ordine in cui le hai scattate, conferma il cartello, controlla i «?» e premi «Aggiungi al giro».'],
+    ['#btn-open-excel', '📥 Apri un Excel già fatto', 'Prende il giro da un Excel delle strisce.', 'Se le strisce le hai già fatte in Excel.', 'Scegli il file: il Casellario Digitale legge vie e civici.'],
     [/^(📝 )?Come si scrive/, 'Come si scrive', 'La spiegazione di come si scrive il giro a mano.', 'Per scrivere vie, civici, caselle larghe, numeri con la lettera o con la barra.', 'Si apre una pagina con gli esempi.'],
-    ['#btn-bug', '🐞 Segnala un problema', 'Manda a chi fa Casellino una segnalazione.', 'Se qualcosa non va, così si sistema.', 'Scrivi che cosa è successo; puoi aggiungere una foto dello schermo.'],
-    ['#btn-support', '✉️ Supporto', 'Scrivi a chi fa Casellino.', 'Per una domanda o un consiglio.', 'Scrivi il messaggio e la tua email: la risposta arriva lì.'],
+    ['#btn-bug', '🐞 Segnala un problema', 'Manda a chi fa il Casellario Digitale una segnalazione.', 'Se qualcosa non va, così si sistema.', 'Scrivi che cosa è successo; puoi aggiungere una foto dello schermo.'],
+    ['#btn-support', '✉️ Supporto', 'Scrivi a chi fa il Casellario Digitale.', 'Per una domanda o un consiglio.', 'Scrivi il messaggio e la tua email: la risposta arriva lì.'],
     [/^👥/, '👥 Lo consegna un collega', 'Segna le caselle che porta un collega di un\'altra linea.', 'Chi smista vede subito che quella posta non è tua.', 'Tocca la casella nella striscia e premi il tasto: sotto il numero compare una riga spessa, anche nella stampa. Premi di nuovo per toglierla. Dal computer anche con il cursore sul civico nel giro.'],
     [/^🔗 Lega/, '🔗 Lega a un\'altra casella', 'Dà lo stesso simbolino (cerchio, stella, luna…) a due o più caselle, anche di vie diverse.', 'Quando la posta di chi abita lì la porti in un altro posto: per esempio i padroni di un bar, a cui la porti al bar.', 'Premi il tasto e poi tocca l\'altra casella nella striscia. Il simbolino ha un colore che si vede bene sulle vie di tutte e due. In «Stampa» scegli se averli dentro le strisce o su carta adesiva.'],
     [/^✖ Togli il simbolino/, '✖ Togli il simbolino', 'Toglie il simbolino da questa casella.', 'Quando qualcuno cambia casa e la posta torna a casa sua.', 'Se restava una casella sola con quel simbolino, lo toglie anche da lì.'],
-    [/^🔎 Controllo anomalie/, '🔎 Controllo anomalie', 'Controlla l\'ordine dei civici in ogni via e piazza di tutto il casello, e i civici ripetuti.', 'Per trovare i numeri scritti fuori posto (per fretta, o aggiunti dopo), come 1, 3, 5, 9, 7, e quelli scritti più volte.', 'Mostra in giallo i civici fuori posto, riga per riga, con «Vai alla riga». Non cambia niente: un disordine voluto lo lasci, uno sbagliato lo correggi tu nel giro.'],
-    ['#btn-centre', '🏢 Il centro', 'Il posto comune dove si raccolgono i caselli finiti di tutte le zone.', 'Quando il casello è pronto da stampare, o quando sei caposquadra o direttore.', 'Entri con il codice che ti dà chi sta sopra di te: il ruolo arriva con il codice. Il postino manda il suo casello; il direttore e i capisquadra vedono chi l\'ha mandato e chi no, e chiedono le modifiche con un messaggio: decide il postino. Correggono solo per aiutarlo (e lui sceglie se prendere la correzione) o per preparare una zona senza postino.'],
-    ['#btn-fill, .fill-btn', '➕ Completa il casello', 'Le caselle con due civici (per esempio 1/3) che si possono dividere in due.', 'Quando alla fine del casello restano caselle libere, per completarlo.', 'Dice quante caselle restano libere e quali vie hanno caselle con due civici. Spunti quelle da dividere: il contatore dice quante ne restano libere, e non ti lascia andare oltre il casello. «Rimetti com\'era» torna indietro.'],
+    [/^🔎 Controllo anomalie/, '🔎 Controllo anomalie', 'Controlla l\'ordine dei civici in ogni via e piazza di tutto il casellario, e i civici ripetuti.', 'Per trovare i numeri scritti fuori posto (per fretta, o aggiunti dopo), come 1, 3, 5, 9, 7, e quelli scritti più volte.', 'Mostra in giallo i civici fuori posto, riga per riga, con «Vai alla riga». Non cambia niente: un disordine voluto lo lasci, uno sbagliato lo correggi tu nel giro.'],
+    ['#btn-centre', '🏢 Il centro', 'Il posto comune dove si raccolgono i casellari finiti di tutte le zone.', 'Quando il casellario è pronto da stampare, o quando sei caposquadra o direttore.', 'Entri con il codice che ti dà chi sta sopra di te: il ruolo arriva con il codice. Il postino manda il suo casellario; il direttore e i capisquadra vedono chi l\'ha mandato e chi no, e chiedono le modifiche con un messaggio: decide il postino. Correggono solo per aiutarlo (e lui sceglie se prendere la correzione) o per preparare una zona senza postino.'],
+    ['#btn-fill, .fill-btn', '➕ Completa il casellario', 'Le caselle con due civici (per esempio 1/3) che si possono dividere in due.', 'Quando alla fine del casellario restano caselle libere, per completarlo.', 'Dice quante caselle restano libere e quali vie hanno caselle con due civici. Spunti quelle da dividere: il contatore dice quante ne restano libere, e non ti lascia andare oltre il casellario. «Rimetti com\'era» torna indietro.'],
     [/^🔒 Blocca/, '🔒 Blocca il giro controllato', 'Blocca vie e civici di questa sottozona.', 'Così non si cambiano per sbaglio dopo averli controllati.', 'Si sblocca quando vuoi con «Sblocca».'],
-    ['.cell.top', 'Una casella', 'Una casella del casello, con il suo civico.', 'Qui vedi come uscirà la striscia stampata.', 'Toccala per vedere via e civico e per i tasti: collega 👥, simbolino 🔗, mappa. Riga spessa sotto il numero: la porta un collega. Simbolino nell\'angolo: è legata ad altre caselle con lo stesso simbolino.'],
+    ['.cell.top', 'Una casella', 'Una casella del casellario, con il suo civico.', 'Qui vedi come uscirà la striscia stampata.', 'Toccala per vedere via e civico e per i tasti: collega 👥, simbolino 🔗, mappa. Riga spessa sotto il numero: la porta un collega. Simbolino nell\'angolo: è legata ad altre caselle con lo stesso simbolino.'],
     ['.cell.run', 'Il nome della via', 'La riga di sotto della striscia, con il nome della via.', 'Il nome sta sotto tutte le caselle della sua via, nel suo colore.', 'Toccala per vedere la prima casella della via. Il colore si cambia nell\'elenco delle vie.'],
   ];
   function hintFor(el) {
@@ -5288,7 +5290,7 @@
     if (!busy()) { reload(); return; }
     if ($('update-note')) return;
     document.body.append(h('div', { class: 'update-note', id: 'update-note', role: 'status' },
-      h('span', null, 'C\'è un aggiornamento di Casellino: ricarica per vedere le novità. Il lavoro resta salvato.'),
+      h('span', null, 'C\'è un aggiornamento del Casellario Digitale: ricarica per vedere le novità. Il lavoro resta salvato.'),
       h('button', { type: 'button', class: 'primary', onclick: reload }, 'Ricarica ora')));
   }
 

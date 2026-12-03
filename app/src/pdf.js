@@ -183,7 +183,7 @@
   function drawBlock(cv, project, block, x, y0) {
     const labelX = x - FLOOR_LABEL;
     cv.text(x, y0 + LABEL - 2, 6.5, block.label[0] + ' · ' + block.label[1] + ' · caselle ' + block.label[2], '444444');
-    const word = block.word === 'Casello' ? 'Fila' : 'Ala';
+    const word = block.word === 'Casellario' ? 'Fila' : 'Ala';
     block.floors.forEach(function (f, i) {
       const y = y0 + i * (TOP + BOTTOM);
       cv.fill(labelX, y + LABEL, FLOOR_LABEL, TOP + BOTTOM, '7F7F7F');
@@ -219,7 +219,7 @@
           else drawBlock(cv, project, x.piece, at, y0 + j * lineH);
         });
       });
-      cv.text(x0, PAGE.h - 5, 6, (title || 'Casellino') + ' · foglio ' + (k + 1) + ' di ' + pages.length +
+      cv.text(x0, PAGE.h - 5, 6, (title || 'Casellario Digitale') + ' · foglio ' + (k + 1) + ' di ' + pages.length +
         ' · stampa a dimensioni reali (100%), A4 orizzontale', '777777');
       return cv.ops.join('\n');
     });
@@ -237,14 +237,14 @@
     const list = Object.keys(groups).map(Number).sort(function (a, b) { return a - b; }).map(function (k) { return groups[k]; });
     if (!list.length) return null;
     const W = PAGE.h, H = PAGE.w, M = 36, GAP = 14, NOTE = 20, HEAD = 14;
-    const names = { casello: 'Casello', ala: 'Ala' };
+    const names = { casello: 'Casellario', ala: 'Ala' };
     const pages = [];
     let cv = null, y = 0, count = 0;
     const newPage = function () {
       cv = new Canvas();
       cv.h = H;
       pages.push(cv);
-      cv.text(M, M - 12, 7, (title || 'Casellino') + ' · simbolini da ritagliare · foglio ' + pages.length + ' · stampa a dimensioni reali (100%)', '777777');
+      cv.text(M, M - 12, 7, (title || 'Casellario Digitale') + ' · simbolini da ritagliare · foglio ' + pages.length + ' · stampa a dimensioni reali (100%)', '777777');
       y = M;
     };
     newPage();

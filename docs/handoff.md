@@ -263,9 +263,9 @@ conferma.
 
 **Fatto.** `app/src/importa.js`: apre lo zip (DecompressionStream del browser, niente librerie), legge workbook, stringhe,
 celle, celle unite e aree di stampa; ogni foglio con strisce diventa una sottozona; i moduli dalle aree di stampa (33 = ala,
-91 = casello) o dai posti del modello; disposizione diversa da [ala A, casello, ala B] → mobile disegnato.
+91 = casellario) o dai posti del modello; disposizione diversa da [ala A, casellario, ala B] → mobile disegnato.
 **Casi limite.** Cella unita sulle due righe (un nome senza via) → riga del giro senza due punti; testo con a capo
-(le caselle oblique dell'Excel di Casellino) → «a/b»; virgole e due punti nei testi tolti; .xls vecchio → messaggio.
+(le caselle oblique dell'Excel del Casellario Digitale) → «a/b»; virgole e due punti nei testi tolti; .xls vecchio → messaggio.
 **Rischi.** Il comune non è nell'Excel: va scritto a mano. La continuazione di una sottozona nel mobile di un'altra
 torna nel giro dell'altra (l'Excel non dice di chi è).
 **Verifiche.** Andata e ritorno identica (normale e compresso) in `tests/test_core.js` (33), file vero del modello

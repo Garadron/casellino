@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Casellino</title>
+<title>Casellario Digitale</title>
 <meta name="description" content="Scrivi il giro con vie e civici e crea il file Excel delle strisce da stampare per le caselle.">
 <meta name="theme-color" content="#2c6db3">
 <!-- the page has its own light and dark themes: browsers must not darken it by themselves (Chrome, Brave's night mode),
@@ -13,7 +13,7 @@
 <meta name="darkreader-lock">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Casellino">
+<meta name="apple-mobile-web-app-title" content="Casellario Digitale">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon-64.png" type="image/png" sizes="64x64">
@@ -29,13 +29,13 @@
   <div class="brand">
     <span class="logo" aria-hidden="true"></span>
     <div>
-      <h1>Casellino</h1>
+      <h1>Casellario Digitale</h1>
       <p class="saved" id="saved">Non ancora salvato</p>
     </div>
     <button type="button" id="btn-theme" class="theme-switch"><span aria-hidden="true">☀️</span><span aria-hidden="true">🌙</span><span class="ts-knob"></span></button>
-    <button type="button" id="btn-share" class="share-btn" title="Condividi Casellino: il link da mandare ai colleghi" aria-label="Condividi">📤<span class="share-word"> Condividi</span></button>
+    <button type="button" id="btn-share" class="share-btn" title="Condividi il Casellario Digitale: il link da mandare ai colleghi" aria-label="Condividi">📤<span class="share-word"> Condividi</span></button>
     <button type="button" id="btn-tutorial" class="tut-open"><span class="tut-icon">📖 </span>Tutorial</button>
-    <button type="button" id="btn-news" class="news-open" title="Le ultime novità di Casellino" aria-label="Novità">🆕<span class="news-word"> Novità</span></button>
+    <button type="button" id="btn-news" class="news-open" title="Le ultime novità del Casellario Digitale" aria-label="Novità">🆕<span class="news-word"> Novità</span></button>
   </div>
   <nav class="actions">
     <button type="button" id="btn-account">Accedi</button>
@@ -71,15 +71,15 @@
         <button type="button" id="btn-export-text">Scarica come testo</button>
         <button type="button" id="btn-example">Carica l'esempio</button>
         <button type="button" id="btn-anomalies-menu">🔎 Controllo anomalie</button>
-        <button type="button" id="btn-fill">➕ Completa il casello</button>
+        <button type="button" id="btn-fill">➕ Completa il casellario</button>
         <button type="button" id="btn-centre">🏢 Il centro</button>
         <button type="button" id="btn-voice-menu">🎤 Detta il giro</button>
         <button type="button" id="btn-voice-tut">❔ Tutorial del dettato</button>
         <button type="button" id="btn-help">Come si scrive</button>
         <button type="button" id="btn-bug">🐞 Segnala un problema</button>
         <button type="button" id="btn-support">✉️ Supporto</button>
-        <button type="button" id="btn-share-menu">📤 Condividi Casellino</button>
-        <button type="button" id="btn-home" class="home-btn">📲 Metti Casellino nella Home</button>
+        <button type="button" id="btn-share-menu">📤 Condividi il Casellario Digitale</button>
+        <button type="button" id="btn-home" class="home-btn">📲 Metti l'app nella Home</button>
         <a class="menu-link" href="https://garadron.github.io/casellino/privacy.html" target="_blank" rel="noopener">🔒 Privacy</a>
         <a class="menu-link" href="https://garadron.github.io/casellino/condizioni.html" target="_blank" rel="noopener">📄 Condizioni d'uso</a>
         <p class="small muted version" id="version"></p>
@@ -92,12 +92,12 @@
 
 <section id="gate" class="gate" hidden aria-labelledby="gate-title">
   <div class="gate-card">
-    <h2 id="gate-title">Entra in Casellino</h2>
-    <p id="gate-intro">Per usare Casellino entra con il tuo account. I tuoi giri restano tuoi: li vedi solo tu, e li ritrovi su ogni
+    <h2 id="gate-title">Entra nel Casellario Digitale</h2>
+    <p id="gate-intro">Per usare il Casellario Digitale entra con il tuo account. I tuoi giri restano tuoi: li vedi solo tu, e li ritrovi su ogni
       telefono o computer. È gratis.</p>
     <p class="small hint" id="gate-kept" hidden>Il lavoro che c'era su questo dispositivo non si perde: lo ritrovi appena entri.</p>
     <div id="gate-body"></div>
-    <p class="actions-inline home-btn"><button type="button" id="gate-home">📲 Metti Casellino nella Home</button></p>
+    <p class="actions-inline home-btn"><button type="button" id="gate-home">📲 Metti l'app nella Home</button></p>
     <p class="small muted gate-foot"><button type="button" class="link-btn" id="gate-support">✉️ Scrivi al supporto</button> ·
       <a href="https://garadron.github.io/casellino/privacy.html" target="_blank" rel="noopener">Informativa sulla privacy</a> ·
       <a href="https://garadron.github.io/casellino/condizioni.html" target="_blank" rel="noopener">Condizioni d'uso</a></p>
@@ -161,7 +161,7 @@
 
     <details class="card fold" id="map-card">
       <summary><h2 id="map-title">Cartina del giro</h2></summary>
-      <p class="small muted">Le vie della sottozona nell'ordine del casello, sulla mappa, con i chilometri. È gratis, con OpenStreetMap; serve internet. La prima volta cerca le vie una per una; quelle trovate restano salvate e la volta dopo è subito pronta. Alla mappa vanno solo via, civico e comune.</p>
+      <p class="small muted">Le vie della sottozona nell'ordine del casellario, sulla mappa, con i chilometri. È gratis, con OpenStreetMap; serve internet. La prima volta cerca le vie una per una; quelle trovate restano salvate e la volta dopo è subito pronta. Alla mappa vanno solo via, civico e comune.</p>
       <p class="actions-inline"><button type="button" class="primary" id="btn-route">Calcola il giro</button>
         <button type="button" id="btn-optimize">⚡ Ottimizzazione gita</button>
         <span id="optimize-undo"></span>
@@ -198,14 +198,14 @@
   </aside>
 </main>
 
-<footer class="foot">Casellino · © 2026 Emmanuel Surace (Garadron) · uso gratuito, non commerciale · i tuoi giri li vedi solo tu</footer>
+<footer class="foot">Casellario Digitale · © 2026 Emmanuel Surace (Garadron) · uso gratuito, non commerciale · i tuoi giri li vedi solo tu</footer>
 
 <dialog id="dlg-help">
   <form method="dialog" class="dlg">
     <h2>Come si scrive</h2>
     <p>🎤 <b>Si può anche dettare</b>: premi «🎤 Detta il giro» e dì la via e i civici («via Rossi 1 3 5, 41 due caselle
       collega»). Tutte le frasi, con la loro striscia, sono nel <button type="button" class="link" id="help-voice-tut">tutorial del dettato</button>.</p>
-    <p>Il casello si legge come un libro: <b>da sinistra a destra e dall'alto in basso</b>. Si scrive il giro dall'inizio alla fine, una via per riga: il programma riempie la fila 1 di ogni modulo (Ala A, Casello, Ala B), poi la fila 2, e così via. Per spostare una via basta spostare la sua riga.</p>
+    <p>Il casellario si legge come un libro: <b>da sinistra a destra e dall'alto in basso</b>. Si scrive il giro dall'inizio alla fine, una via per riga: il programma riempie la fila 1 di ogni modulo (Ala A, Casellario, Ala B), poi la fila 2, e così via. Per spostare una via basta spostare la sua riga.</p>
     <table class="help">
       <tr><td><code>VIA DEI TIGLI: 1, 3, 5</code></td><td>tre caselle, una per civico</td></tr>
       <tr><td><code>2/4</code></td><td>una casella divisa da una riga obliqua (da in basso a sinistra a in alto a destra): 2 in alto a sinistra, 4 in basso a destra. I numeri non toccano mai la riga; se sono lunghi, fai la casella larga due: <code>20G/20H (2)</code></td></tr>
@@ -234,15 +234,15 @@
     </table>
     <p><b>La regola delle strisce</b>: nella riga sotto c'è solo il nome della via (o piazza, cascina…), steso su tutte le sue caselle; nelle caselle di sopra ci sono solo i civici. Una casella che appartiene a un'altra via, in mezzo a una via, si scrive su una riga sua (per esempio <code>VIA DEI GELSI: 37</code>): prende il suo colore e il suo nome sotto.</p>
     <p>Di solito nelle vie i dispari sono da un lato e i pari dall'altro, tutti e due a salire (<code>1..15</code> e <code>2..16</code>); nelle piazze i numeri vanno in fila, uno dopo l'altro (<code>1-12 tutti</code>).</p>
-    <p><b>Una sottozona più lunga del suo casello e della sua ala</b> continua da sola nell'ultima fila della sottozona dopo (per esempio la A nella fila 4 della B), come nel mobile vero: si scrive tutto nel giro della A, e la B comincia quella fila dopo.</p>
+    <p><b>Una sottozona più lunga del suo casellario e della sua ala</b> continua da sola nell'ultima fila della sottozona dopo (per esempio la A nella fila 4 della B), come nel mobile vero: si scrive tutto nel giro della A, e la B comincia quella fila dopo.</p>
     <p><b>I colori</b>: ogni via ha un colore forte e la scritta in contrasto (bianca sui colori scuri, nera sui chiari). Nella stessa sottozona <b>nessun colore si ripete</b>: ogni via ha il suo. Due vie vicine non hanno mai colori simili. Nell'elenco delle vie i colori già usati nella sottozona e quelli troppo simili alle vie accanto sono bloccati. Una via scritta in più pezzi del giro compare una volta sola nell'elenco e ha lo stesso colore dappertutto.</p>
     <p><b>Un Excel già fatto</b> (fatto con il modello, anche vecchio): «Apri» o «Altro → Apri un Excel già fatto». Ogni foglio scritto diventa una sottozona, con il suo giro letto striscia per striscia: poi si corregge e si ristampa.</p>
-    <p><b>Il disegno di tutto il mobile</b> mostra le sottozone una accanto all'altra, per controllare che siano segnate bene. Lì si dice anche com'è fatto il mobile: i moduli da sinistra a destra (casello o ala) e di quale sottozona è ognuno, in qualsiasi ordine (ala, casello, ala, casello… oppure ala, ala, casello, casello…). Con la <b>matita</b> del colore di una sottozona si tocca la casella da cui comincia: da lì verso destra quella fila è sua (per esempio la B che prende metà dell'ultima fila della A). La gomma toglie il segno. <b>La cartina del giro</b> mette le vie sulla mappa nell'ordine del casello e calcola i chilometri: le vie trovate restano salvate. Una tappa nel posto sbagliato si trascina dove va. <b>Ottimizzazione gita</b> cerca l'ordine delle vie con meno chilometri, partendo e tornando al centro di partenza scritto in alto (nome e indirizzo; se l'indirizzo non si trova, il punto si sceglie sulla mappa o con la posizione del telefono); è solo per sapere: mostra i chilometri della gita di adesso e di quella più corta, con il suo ordine, e il giro del casello non cambia. Un punto spostato a mano resta per quella via e quel civico, anche se il giro cambia o il programma si aggiorna. Una tappa che la mappa trova solo in un altro comune resta rossa: la metti tu.</p>
+    <p><b>Il disegno di tutto il mobile</b> mostra le sottozone una accanto all'altra, per controllare che siano segnate bene. Lì si dice anche com'è fatto il mobile: i moduli da sinistra a destra (casellario o ala) e di quale sottozona è ognuno, in qualsiasi ordine (ala, casellario, ala, casellario… oppure ala, ala, casellario, casellario…). Con la <b>matita</b> del colore di una sottozona si tocca la casella da cui comincia: da lì verso destra quella fila è sua (per esempio la B che prende metà dell'ultima fila della A). La gomma toglie il segno. <b>La cartina del giro</b> mette le vie sulla mappa nell'ordine del casellario e calcola i chilometri: le vie trovate restano salvate. Una tappa nel posto sbagliato si trascina dove va. <b>Ottimizzazione gita</b> cerca l'ordine delle vie con meno chilometri, partendo e tornando al centro di partenza scritto in alto (nome e indirizzo; se l'indirizzo non si trova, il punto si sceglie sulla mappa o con la posizione del telefono); è solo per sapere: mostra i chilometri della gita di adesso e di quella più corta, con il suo ordine, e il giro del casellario non cambia. Un punto spostato a mano resta per quella via e quel civico, anche se il giro cambia o il programma si aggiorna. Una tappa che la mappa trova solo in un altro comune resta rossa: la metti tu.</p>
     <p><b>Il segnacasella 🔖</b> segna dove hai lavorato per ultimo: la riga del giro cambiata per ultima ha una fascia arancione, e il civico scritto per ultimo un riquadro con il 👇. Nelle strisce le caselle di quella riga hanno un bordo arancione: sopra la striscia il 🔖 dice dove comincia la riga, il 👇 indica la casella precisa, senza coprire i numeri. Il tasto «🔖 Segnacasella» sopra il giro ti riporta lì. Resta salvato per ogni sottozona, anche chiudendo l'app.</p>
     <p>Se una casella larga non entra alla fine di una striscia, passa intera alla striscia dopo. La stessa via ha sempre lo stesso colore; due vie vicine hanno colori diversi. Il colore si cambia nell'elenco delle vie. Nello stesso elenco, toccando un nome (o la matita ✏️) lo <b>correggi in tutto il giro</b>: cambia in ogni riga e in ogni sottozona dello stesso comune, i civici restano. Così, dopo la lettura delle foto, i nomi si sistemano da lì e nel giro si pensa solo ai numeri.</p>
     <p>Le linee tratteggiate nelle strisce segnano dove finisce un foglio A4: ogni foglio tiene 22 caselle.</p>
     <h3>Sul telefono</h3>
-    <p>Mettilo nella Home: si apre come un'app, con la sua icona, e funziona anche senza internet (la mappa no). I passi per iPhone, Android e computer sono in <button type="button" class="link" id="help-home">📲 Metti Casellino nella Home</button>. Ogni tanto usa «Salva file»: è la copia sicura del tuo lavoro.</p>
+    <p>Mettilo nella Home: si apre come un'app, con la sua icona, e funziona anche senza internet (la mappa no). I passi per iPhone, Android e computer sono in <button type="button" class="link" id="help-home">📲 Metti l'app nella Home</button>. Ogni tanto usa «Salva file»: è la copia sicura del tuo lavoro.</p>
     <menu><button value="ok" class="primary">Ho capito</button></menu>
   </form>
 </dialog>
@@ -250,11 +250,11 @@
 <dialog id="dlg-home" class="home" aria-labelledby="home-title">
   <form method="dialog" class="dlg">
     <p class="small muted">finché non è negli store</p>
-    <h2 id="home-title">📲 Metti Casellino nella Home</h2>
-    <p>Casellino non si scarica dal Play Store o dall'App Store: si mette nella Home dal browser, e poi si apre come
+    <h2 id="home-title">📲 Metti l'app nella Home</h2>
+    <p>Il Casellario Digitale non si scarica dal Play Store o dall'App Store: si mette nella Home dal browser, e poi si apre come
       un'app, con la sua icona. Funziona anche senza internet.</p>
     <p class="done-note" id="home-already" hidden>🎉 Ce l'hai già nella Home: lo stai usando proprio adesso.</p>
-    <p class="small hint" id="home-file" hidden>Questa è la copia di Casellino salvata sul computer: nella Home si mette il
+    <p class="small hint" id="home-file" hidden>Questa è la copia del Casellario Digitale salvata sul computer: nella Home si mette il
       sito. Tocca «Copia il link» e aprilo nel browser, poi segui i passi.</p>
     <div class="tabs" id="home-os" role="tablist" aria-label="Il tuo dispositivo">
       <button type="button" role="tab" data-os="ios">iPhone e iPad</button>
@@ -292,7 +292,7 @@
 </dialog>
 
 <!-- tutorial:start (written by tools/tutorial.py: change it there) -->
-<dialog id="dlg-tutorial" class="tutorial" aria-label="Tutorial: il casello dalle foto">
+<dialog id="dlg-tutorial" class="tutorial" aria-label="Tutorial: il casellario dalle foto">
   <div class="tut-spot" id="tut-spot" hidden></div>
   <div class="tut">
     <svg class="tut-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
@@ -324,10 +324,10 @@
     <path d="M11 0V8M22 0V8M33 0V8M44 0V8" stroke="#2b1d12" stroke-width=".6"/>
   </pattern>
 </defs></svg>
-    <p class="tut-head"><span>Casellino · il casello dalle foto</span><span class="small" id="tut-count"></span></p>
+    <p class="tut-head"><span>Casellario Digitale · il casellario dalle foto</span><span class="small" id="tut-count"></span></p>
     <div class="tut-pages" id="tut-pages">
     <section class="tut-page">
-      <svg class="tut-pic" viewBox="0 0 360 238" role="img" aria-label="Tutto il mobile: due caselli e due ali, con i cartelli sopra">
+      <svg class="tut-pic" viewBox="0 0 360 238" role="img" aria-label="Tutto il mobile: due casellari e due ali, con i cartelli sopra">
 <rect width="360" height="238" fill="#fdf6e3"/>
 <rect x="0" y="50" width="360" height="16" fill="#b5d99c"/>
 <rect x="30" y="6" width="64" height="46" rx="4" fill="#fffdf2" stroke="#2b1d12" stroke-width="3"/>
@@ -440,16 +440,16 @@
 <rect x="313" y="201" width="36" height="8" fill="url(#tut-strip)" stroke="#2b1d12" stroke-width="1.6"/>
 <rect x="311" y="199" width="6" height="11" rx="2" fill="#3d7be0" stroke="#2b1d12" stroke-width="1.2"/>
 <rect x="345" y="199" width="6" height="11" rx="2" fill="#3d7be0" stroke="#2b1d12" stroke-width="1.2"/>
-<text x="72" y="232" font-size="11" font-weight="700" text-anchor="middle" fill="#2b1d12" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">casello 9A</text>
+<text x="72" y="232" font-size="11" font-weight="700" text-anchor="middle" fill="#2b1d12" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">casellario 9A</text>
 <text x="157" y="232" font-size="11" font-weight="700" text-anchor="middle" fill="#2b1d12" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">ala</text>
-<text x="246" y="232" font-size="11" font-weight="700" text-anchor="middle" fill="#2b1d12" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">casello 9B</text>
+<text x="246" y="232" font-size="11" font-weight="700" text-anchor="middle" fill="#2b1d12" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">casellario 9B</text>
 <text x="331" y="232" font-size="11" font-weight="700" text-anchor="middle" fill="#2b1d12" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">ala</text>
 <g><rect x="4" y="2" width="352" height="218" rx="9" fill="none" stroke="#e0442f" stroke-width="4" stroke-dasharray="10 6"/>
 <circle cx="16" cy="14" r="11" fill="#e0442f" stroke="#2b1d12" stroke-width="2"/>
 <text x="16" y="18.5" font-size="13" font-weight="900" text-anchor="middle" fill="#fff" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">1</text></g>
 </svg>
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
-        <p class="tut-bubble"><b class="tut-title">1 · Tutto il mobile</b><span class="solo-anteprima">Se hai fatto il corso di formazione sei già a metà dell'opera; se hai dimenticato qualcosa, qui trovi le risposte che cerchi. </span>Ti faccio vedere come Casellino scrive il casello dalle tue foto. <b>Prima foto: tutto il mobile</b>, da un po' lontano: i caselli e le ali di tutte e due le sottozone. Non dimenticarla.</p></div>
+        <p class="tut-bubble"><b class="tut-title">1 · Tutto il mobile</b><span class="solo-anteprima">Se hai fatto il corso di formazione sei già a metà dell'opera; se hai dimenticato qualcosa, qui trovi le risposte che cerchi. </span>Ti faccio vedere come il Casellario Digitale scrive il casellario dalle tue foto. <b>Prima foto: tutto il mobile</b>, da un po' lontano: i casellari e le ali di tutte e due le sottozone. Non dimenticarla.</p></div>
     </section>
     <section class="tut-page" hidden>
       <svg class="tut-pic" viewBox="0 0 360 160" role="img" aria-label="Il cartello e l'itinerario: in una foto, o meglio in due">
@@ -715,10 +715,10 @@
 <path d="M337 152L345 158L337 164" fill="none" stroke="#2e9d4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
-        <p class="tut-bubble"><b class="tut-title">6 · La terza foto</b>E così via: la via <b>continua</b> da una foto all'altra, poi ne comincia un'altra. Le caselle che si vedono in due foto Casellino le scrive <b>una volta sola</b>.</p></div>
+        <p class="tut-bubble"><b class="tut-title">6 · La terza foto</b>E così via: la via <b>continua</b> da una foto all'altra, poi ne comincia un'altra. Le caselle che si vedono in due foto Il Casellario Digitale le scrive <b>una volta sola</b>.</p></div>
     </section>
     <section class="tut-page" hidden>
-      <svg class="tut-pic" viewBox="0 0 360 208" role="img" aria-label="Fila 1 da sinistra a destra, casello e ala, poi la fila 2">
+      <svg class="tut-pic" viewBox="0 0 360 208" role="img" aria-label="Fila 1 da sinistra a destra, casellario e ala, poi la fila 2">
 <rect width="360" height="208" fill="#fdf6e3"/>
 <rect x="14" y="14" width="236" height="174" rx="5" fill="#dfe3e6" stroke="#2b1d12" stroke-width="3"/>
 <rect x="18" y="17" width="228" height="33" fill="#4b5560"/>
@@ -769,11 +769,11 @@
 <g opacity=".35"><path d="M22 137H332" stroke="#2e9d4a" stroke-width="5" stroke-linecap="round"/><path d="M322 129L334 137L322 145" fill="none" stroke="#2e9d4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="137" r="8" fill="#2e9d4a" stroke="#2b1d12" stroke-width="2"/><text x="8" y="141.5" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">3</text></g>
 <path d="M334 143C320 167 40 151 22 173" fill="none" stroke="#2e9d4a" stroke-width="2.5" stroke-dasharray="5 5" opacity=".35"/>
 <g opacity=".35"><path d="M22 179H332" stroke="#2e9d4a" stroke-width="5" stroke-linecap="round"/><path d="M322 171L334 179L322 187" fill="none" stroke="#2e9d4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="179" r="8" fill="#2e9d4a" stroke="#2b1d12" stroke-width="2"/><text x="8" y="183.5" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">4</text></g>
-<text x="132" y="200" font-size="12" font-weight="700" text-anchor="middle" fill="#2b1d12" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">casello</text>
+<text x="132" y="200" font-size="12" font-weight="700" text-anchor="middle" fill="#2b1d12" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">casellario</text>
 <text x="301" y="200" font-size="12" font-weight="700" text-anchor="middle" fill="#2b1d12" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">ala</text>
 </svg>
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
-        <p class="tut-bubble"><b class="tut-title">7 · Fila dopo fila</b>Dall'inizio alla fine del casello: la <b>fila 1 da sinistra a destra</b>, casello e ala, poi la fila 2, e così via fino all'ultima.</p></div>
+        <p class="tut-bubble"><b class="tut-title">7 · Fila dopo fila</b>Dall'inizio alla fine del casellario: la <b>fila 1 da sinistra a destra</b>, casellario e ala, poi la fila 2, e così via fino all'ultima.</p></div>
     </section>
     <section class="tut-page" hidden>
       <svg class="tut-pic" viewBox="0 0 360 238" role="img" aria-label="Finita la 9A, la stessa cosa per la 9B">
@@ -907,12 +907,12 @@
         <p class="tut-bubble"><b class="tut-title">8 · L'altra sottozona</b>Finita la 9A? <b>La stessa cosa per la 9B</b>: il suo cartello, il suo itinerario, poi le sue strisce in ordine.</p></div>
     </section>
     <section class="tut-page" data-tasto=".photo-btn" hidden>
-      <svg class="tut-pic" viewBox="0 0 360 226" role="img" aria-label="In Casellino: scegli le foto, conferma il cartello, controlla e aggiungi al giro">
+      <svg class="tut-pic" viewBox="0 0 360 226" role="img" aria-label="Nel Casellario Digitale: scegli le foto, conferma il cartello, controlla e aggiungi al giro">
 <rect width="360" height="226" fill="#fdf6e3"/>
 <rect x="14" y="6" width="156" height="214" rx="18" fill="#2b1d12"/>
 <rect x="22" y="20" width="140" height="186" rx="6" fill="#fffdf2"/>
 <rect x="22" y="20" width="140" height="20" rx="6" fill="#2c6db3"/>
-<text x="92.0" y="34" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">Casellino</text>
+<text x="92.0" y="34" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">Casellario Digitale</text>
 <rect x="28" y="50" width="128" height="30" rx="8" fill="#2c6db3" stroke="#2b1d12" stroke-width="1.5"/>
 <text x="92" y="69" font-size="10.5" font-weight="700" text-anchor="middle" fill="#fff" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">Carica e leggi le foto</text>
 <rect x="26" y="92" width="38" height="34" rx="3" fill="#dfe3e6" stroke="#2b1d12" stroke-width="1.5"/><rect x="30" y="100" width="30" height="20" fill="#4b5560"/><rect x="30" y="105" width="30" height="3" fill="url(#tut-strip)"/><rect x="30" y="114" width="30" height="3" fill="url(#tut-strip)"/><circle cx="62" cy="94" r="7" fill="#e0442f" stroke="#2b1d12" stroke-width="1.5"/><text x="62" y="97.5" font-size="9" font-weight="700" text-anchor="middle" fill="#fff" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">1</text><rect x="70" y="92" width="38" height="34" rx="3" fill="#dfe3e6" stroke="#2b1d12" stroke-width="1.5"/><rect x="75" y="98" width="28" height="22" fill="#fffdf2" stroke="#f2c230" stroke-width="2"/><text x="89" y="115" font-size="11" font-weight="900" text-anchor="middle" fill="#c99a10" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">9A</text><circle cx="106" cy="94" r="7" fill="#e0442f" stroke="#2b1d12" stroke-width="1.5"/><text x="106" y="97.5" font-size="9" font-weight="700" text-anchor="middle" fill="#fff" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">2</text><rect x="114" y="92" width="38" height="34" rx="3" fill="#dfe3e6" stroke="#2b1d12" stroke-width="1.5"/><rect x="124" y="95" width="18" height="28" fill="#fff" stroke="#2b1d12" stroke-width="1"/><path d="M127 104h12M127 109h10M127 114h12" stroke="#9a8f80" stroke-width="1.5"/><circle cx="150" cy="94" r="7" fill="#e0442f" stroke="#2b1d12" stroke-width="1.5"/><text x="150" y="97.5" font-size="9" font-weight="700" text-anchor="middle" fill="#fff" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">3</text><rect x="26" y="136" width="38" height="34" rx="3" fill="#dfe3e6" stroke="#2b1d12" stroke-width="1.5"/><rect x="29" y="148" width="32" height="12" fill="#bfe6ff" stroke="#2b1d12" stroke-width="1"/><circle cx="62" cy="138" r="7" fill="#e0442f" stroke="#2b1d12" stroke-width="1.5"/><text x="62" y="141.5" font-size="9" font-weight="700" text-anchor="middle" fill="#fff" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">4</text><rect x="70" y="136" width="38" height="34" rx="3" fill="#dfe3e6" stroke="#2b1d12" stroke-width="1.5"/><rect x="73" y="148" width="32" height="12" fill="#bfe6ff" stroke="#2b1d12" stroke-width="1"/><circle cx="106" cy="138" r="7" fill="#e0442f" stroke="#2b1d12" stroke-width="1.5"/><text x="106" y="141.5" font-size="9" font-weight="700" text-anchor="middle" fill="#fff" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">5</text><rect x="114" y="136" width="38" height="34" rx="3" fill="#dfe3e6" stroke="#2b1d12" stroke-width="1.5"/><rect x="117" y="148" width="32" height="12" fill="#bfe6ff" stroke="#2b1d12" stroke-width="1"/><circle cx="150" cy="138" r="7" fill="#e0442f" stroke="#2b1d12" stroke-width="1.5"/><text x="150" y="141.5" font-size="9" font-weight="700" text-anchor="middle" fill="#fff" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">6</text>
@@ -920,7 +920,7 @@
 <rect x="190" y="6" width="156" height="214" rx="18" fill="#2b1d12"/>
 <rect x="198" y="20" width="140" height="186" rx="6" fill="#fffdf2"/>
 <rect x="198" y="20" width="140" height="20" rx="6" fill="#2c6db3"/>
-<text x="268.0" y="34" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">Casellino</text>
+<text x="268.0" y="34" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">Casellario Digitale</text>
 <rect x="202" y="48" width="132" height="58" rx="6" fill="#e6eef8" stroke="#2c6db3" stroke-width="2"/>
 <text x="268" y="64" font-size="11" font-weight="700" text-anchor="middle" fill="#2b1d12" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">Il cartello: 9A</text>
 <rect x="236" y="74" width="64" height="24" rx="12" fill="#2e9d4a" stroke="#2b1d12" stroke-width="1.5"/><text x="268" y="90" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">Va bene</text>
@@ -930,7 +930,7 @@
 <rect x="204" y="164" width="128" height="30" rx="15" fill="#2e9d4a" stroke="#2b1d12" stroke-width="1.5"/><text x="268" y="184" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">Aggiungi al giro</text>
 </svg>
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
-        <p class="tut-bubble"><b class="tut-title">9 · In Casellino</b>Tocca <b>«📷 Carica e leggi le foto delle strisce»</b> e scegli le foto <b>nell'ordine in cui le hai scattate</b>. Conferma il cartello (spunta «tutto il mobile» e l'itinerario), poi <b>«📚 Leggi tutte le foto»</b>. Controlla i «?» e premi <b>«Aggiungi al giro»</b>.</p></div>
+        <p class="tut-bubble"><b class="tut-title">9 · Nel Casellario Digitale</b>Tocca <b>«📷 Carica e leggi le foto delle strisce»</b> e scegli le foto <b>nell'ordine in cui le hai scattate</b>. Conferma il cartello (spunta «tutto il mobile» e l'itinerario), poi <b>«📚 Leggi tutte le foto»</b>. Controlla i «?» e premi <b>«Aggiungi al giro»</b>.</p></div>
     </section>
     <section class="tut-page" data-tasto=".colleague-btn" hidden>
       <svg class="tut-pic" viewBox="0 0 360 180" role="img" aria-label="Una striscia con il 7 sottolineato: lo consegna un collega">
@@ -1004,7 +1004,7 @@
 <text x="180" y="162" font-size="12" font-weight="700" text-anchor="middle" fill="#9a5200" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">⚠️ il 9 è fuori posto: sta tra il 5 e il 7</text>
 </svg>
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
-        <p class="tut-bubble"><b class="tut-title">12 · Controllo anomalie</b>Hai finito il giro? Premi <b>«🔎 Controllo anomalie»</b>: guarda l'ordine dei civici in ogni via e piazza e ti mostra <b>in giallo</b> quelli fuori posto, come il 9 in «1, 3, 5, 9, 7», e quelli <b>ripetuti</b>. <b>Non cambia niente</b>: se il disordine è voluto lo lasci, se no lo correggi tu. Restano caselle libere alla fine? <b>«➕ Completa il casello»</b> ti mostra le caselle con due civici da dividere.</p></div>
+        <p class="tut-bubble"><b class="tut-title">12 · Controllo anomalie</b>Hai finito il giro? Premi <b>«🔎 Controllo anomalie»</b>: guarda l'ordine dei civici in ogni via e piazza e ti mostra <b>in giallo</b> quelli fuori posto, come il 9 in «1, 3, 5, 9, 7», e quelli <b>ripetuti</b>. <b>Non cambia niente</b>: se il disordine è voluto lo lasci, se no lo correggi tu. Restano caselle libere alla fine? <b>«➕ Completa il casellario»</b> ti mostra le caselle con due civici da dividere.</p></div>
     </section>
     <section class="tut-page" data-tasto=".voice-btn" hidden>
       <svg class="tut-pic" viewBox="0 0 360 220" role="img" aria-label="Si detta il giro dal telefono: la striscia si costruisce mentre si parla">
@@ -1012,7 +1012,7 @@
 <rect x="20" y="6" width="150" height="214" rx="18" fill="#2b1d12"/>
 <rect x="28" y="20" width="134" height="186" rx="6" fill="#fffdf2"/>
 <rect x="28" y="20" width="134" height="20" rx="6" fill="#2c6db3"/>
-<text x="95.0" y="34" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">Casellino</text>
+<text x="95.0" y="34" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">Casellario Digitale</text>
 <rect x="36" y="56" width="118" height="44" rx="8" fill="#fffaf0" stroke="#2b1d12" stroke-width="1.5"/>
 <text x="95" y="74" font-size="10" font-weight="400" text-anchor="middle" fill="#2b1d12" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">«via Rossi 1 3 5,</text>
 <text x="95" y="90" font-size="10" font-weight="400" text-anchor="middle" fill="#2b1d12" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">41 due caselle»</text>
@@ -1034,7 +1034,7 @@
 <text x="276" y="166" font-size="10.5" font-weight="400" text-anchor="middle" fill="#2b1d12" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">sbrogliano le impappinature</text>
 </svg>
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
-        <p class="tut-bubble"><b class="tut-title">13 · Il dettato</b>🤫 <b>Prima un patto: si detta in silenzio</b>, non tra colleghi che scherzano o discutono, se no Casellino scrive anche le loro battute. Poi premi <b>«🎤 Detta il giro»</b> e dì la via e i civici: «via Rossi 1 3 5, 41 due caselle collega». Se il giro c'è già, scegli se <b>continuare dalla fine</b>, <b>aggiungere da un punto</b> o <b>cambiare una casella</b>. Niente cambia finché non premi «✔ Fatto». Tutte le frasi sono nel tutorial del dettato.</p></div>
+        <p class="tut-bubble"><b class="tut-title">13 · Il dettato</b>🤫 <b>Prima un patto: si detta in silenzio</b>, non tra colleghi che scherzano o discutono, se no il Casellario Digitale scrive anche le loro battute. Poi premi <b>«🎤 Detta il giro»</b> e dì la via e i civici: «via Rossi 1 3 5, 41 due caselle collega». Se il giro c'è già, scegli se <b>continuare dalla fine</b>, <b>aggiungere da un punto</b> o <b>cambiare una casella</b>. Niente cambia finché non premi «✔ Fatto». Tutte le frasi sono nel tutorial del dettato.</p></div>
       <p class="tut-more"><button type="button" id="tut-voice">🎤 Il tutorial del dettato</button></p>
     </section>
     <section class="tut-page" data-tasto=".cell.top" hidden>
@@ -1043,7 +1043,7 @@
 <rect x="20" y="6" width="150" height="214" rx="18" fill="#2b1d12"/>
 <rect x="28" y="20" width="134" height="186" rx="6" fill="#fffdf2"/>
 <rect x="28" y="20" width="134" height="20" rx="6" fill="#2c6db3"/>
-<text x="95.0" y="34" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">Casellino</text>
+<text x="95.0" y="34" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">Casellario Digitale</text>
 <rect x="42" y="70" width="106" height="30" rx="8" fill="#2c6db3" stroke="#2b1d12" stroke-width="1.5"/>
 <text x="95" y="89" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">📄 PDF</text>
 <circle cx="112" cy="96" r="16" fill="none" stroke="#e0442f" stroke-width="2.5" stroke-dasharray="4 3"/>
@@ -1060,7 +1060,7 @@
         <p class="tut-bubble"><b class="tut-title">14 · Tieni premuto</b>Non sai a che serve un tasto o una casella? <b>Tienilo premuto</b>: si apre una finestrina che ti dice che cos'è, a che serve e come funziona.</p></div>
     </section>
     <section class="tut-page" data-tasto=".menu:not(.print-menu) > summary" hidden>
-      <svg class="tut-pic" viewBox="0 0 360 176" role="img" aria-label="Le zone mandano il loro casello al centro; il caposquadra corregge e la correzione torna al postino">
+      <svg class="tut-pic" viewBox="0 0 360 176" role="img" aria-label="Le zone mandano il loro casellario al centro; il caposquadra corregge e la correzione torna al postino">
 <rect width="360" height="176" fill="#fdf6e3"/>
 <rect x="230" y="30" width="120" height="120" rx="8" fill="#e6eef8" stroke="#2b1d12" stroke-width="3"/>
 <text x="290" y="60" font-size="13" font-weight="900" text-anchor="middle" fill="#2b1d12" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">IL CENTRO</text>
@@ -1077,7 +1077,7 @@
 <path d="M300 150 L340 108 L350 118 L310 160 L296 164 Z" fill="#ffd23f" stroke="#2b1d12" stroke-width="2.5" stroke-linejoin="round"/>
 </svg>
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
-        <p class="tut-bubble"><b class="tut-title">15 · Il centro</b>Il casello è pronto da stampare? In «Altro» c'è <b>«🏢 Il centro»</b>: con il codice che ti dà il direttore o il caposquadra entri nel centro e premi <b>«📤 Manda al centro»</b>. I capi vedono chi l'ha mandato e chi no, e ti <b>chiedono</b> le modifiche con un messaggio: <b>decidi tu</b>, perché la zona la conosci tu. Se ti aiutano correggendo, guardi che cosa cambia e scegli se prenderlo. Sei appena arrivato in una zona? «Prendi questa zona».</p></div>
+        <p class="tut-bubble"><b class="tut-title">15 · Il centro</b>Il casellario è pronto da stampare? In «Altro» c'è <b>«🏢 Il centro»</b>: con il codice che ti dà il direttore o il caposquadra entri nel centro e premi <b>«📤 Manda al centro»</b>. I capi vedono chi l'ha mandato e chi no, e ti <b>chiedono</b> le modifiche con un messaggio: <b>decidi tu</b>, perché la zona la conosci tu. Se ti aiutano correggendo, guardi che cosa cambia e scegli se prenderlo. Sei appena arrivato in una zona? «Prendi questa zona».</p></div>
     </section>
     <section class="tut-page" data-tasto=".menu:not(.print-menu) > summary" hidden>
       <svg class="tut-pic" viewBox="0 0 360 176" role="img" aria-label="Il postino saluta: senza foto si scrive a mano, con «Come si scrive»">
@@ -1090,7 +1090,7 @@
 </svg>
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
         <p class="tut-bubble"><b class="tut-title">16 · Fatto</b>Ora hai il giro: controllalo e stampa le strisce. <b>Parti da zero, senza foto?</b> In «Altro» c'è <b>«Come si scrive»</b>: ti spiega come scrivere il giro a mano. Dopo ogni aggiornamento, in alto, <b>«🆕 Novità»</b> ti dice che cosa c'è di nuovo. E <b>mettilo nella Home</b> del telefono: si apre come un'app, con la sua icona. Le <b>condizioni d'uso</b> e l'informativa sulla privacy sono in «Altro»: le accetti una volta sola, con la spunta.</p></div>
-      <p class="tut-more"><button type="button" id="tut-help">📝 Come si scrive</button> <button type="button" id="tut-home" class="home-btn">📲 Metti Casellino nella Home</button></p>
+      <p class="tut-more"><button type="button" id="tut-help">📝 Come si scrive</button> <button type="button" id="tut-home" class="home-btn">📲 Metti l'app nella Home</button></p>
     </section>
     </div>
     <div class="tut-foot">
@@ -1107,7 +1107,7 @@
   <form method="dialog" class="dlg">
     <h2>Leggi le strisce dalle foto</h2>
     <p class="foto-brief"><button type="button" id="foto-guide">📖 Come fare le foto</button>
-      <span class="small">In breve: prima <b>tutto il mobile</b>, poi <b>una sottozona alla volta</b>: il <b>cartello</b> (e l'<b>itinerario</b>, anche in una foto a parte), poi le <b>strisce in ordine</b> dall'inizio alla fine del casello, <b>da vicino</b>; ogni foto riparte un po' prima di dove è finita l'altra.</span></p>
+      <span class="small">In breve: prima <b>tutto il mobile</b>, poi <b>una sottozona alla volta</b>: il <b>cartello</b> (e l'<b>itinerario</b>, anche in una foto a parte), poi le <b>strisce in ordine</b> dall'inizio alla fine del casellario, <b>da vicino</b>; ogni foto riparte un po' prima di dove è finita l'altra.</span></p>
     <p class="small">Il programma <b>trova da solo la striscia</b> (riquadro rosso): se prende troppo o troppo poco, trascina i quadratini per allargarlo o stringerlo, o trascinalo da dentro per spostarlo. Poi «Leggi tutte le foto».</p>
     <p class="small muted">Le foto scelte restano su questo dispositivo: mentre scrivi il giro le rivedi con «🖼 Guarda le foto». È gratis e la lettura la fa un programma che gira qui dentro, senza mandare le foto a nessuno. La prima volta lo scarica (qualche MB). Legge bene lo stampato visto da vicino; lo scritto a mano e i numeri piccoli (tutta la striscia in una foto) quasi per niente: è una bozza da controllare, i punti incerti hanno un «?». Se due foto mostrano lo stesso pezzo di striscia, quel pezzo si scrive una volta sola.</p>
     <p><input type="file" id="foto-files" accept="image/*" multiple> <span class="small muted">Dal telefono puoi scegliere dalla galleria o scattarle subito.</span></p>
@@ -1193,7 +1193,7 @@
 
 <dialog id="dlg-fill">
   <form method="dialog" class="dlg">
-    <h2>➕ Completa il casello</h2>
+    <h2>➕ Completa il casellario</h2>
     <p id="fill-intro"></p>
     <div id="fill-list"></div>
     <p id="fill-count" class="fill-count" role="status"></p>
@@ -1212,12 +1212,12 @@
       <ul>
         <li>Detta <b>in silenzio</b>, o con pochissimo rumore intorno.</li>
         <li><b>Non</b> durante le discussioni animate, quando i colleghi scherzano o vicino a chi sta dettando anche lui:
-          Casellino proverebbe a scrivere anche le loro battute, e quelle non sono civici.</li>
+          Il Casellario Digitale proverebbe a scrivere anche le loro battute, e quelle non sono civici.</li>
         <li>Parla con calma, un civico alla volta, come se lo dicessi a chi scrive.</li>
         <li>Alla fine guarda l'anteprima e premi «🔎 Controllo anomalie».</li>
       </ul>
       <p class="small muted">La voce la capisce il riconoscimento del telefono o del browser (su Chrome è quello di Google):
-        vie e civici passano da lì, non dal server di Casellino.</p>
+        vie e civici passano da lì, non dal server del Casellario Digitale.</p>
     </div>
     <menu>
       <button value="no">Non ora</button>
@@ -1295,10 +1295,10 @@
 
 <dialog id="dlg-share">
   <form method="dialog" class="dlg">
-    <h2>📤 Condividi Casellino</h2>
+    <h2>📤 Condividi il Casellario Digitale</h2>
     <p>Manda questo link ai colleghi: si apre dal telefono e dal computer, è sempre l'ultima versione ed è gratis.
       Dal telefono si può mettere sulla schermata Home, come un'app.</p>
-    <p class="share-row"><input type="text" id="share-link" readonly aria-label="Il link di Casellino">
+    <p class="share-row"><input type="text" id="share-link" readonly aria-label="Il link del Casellario Digitale">
       <button type="button" class="primary" id="share-copy">📋 Copia il link</button></p>
     <p class="small good" id="share-msg" aria-live="polite"></p>
     <p class="small muted">Oppure fallo inquadrare con la fotocamera del telefono:</p>
@@ -1330,7 +1330,7 @@
 <dialog id="dlg-bug">
   <form method="dialog" class="dlg">
     <h2>🐞 Segnala un problema</h2>
-    <p class="small muted">La segnalazione arriva a chi fa Casellino insieme alla versione del programma, al browser e agli ultimi errori che il programma ha visto: servono a capire il problema. Il tuo lavoro non viene mandato.</p>
+    <p class="small muted">La segnalazione arriva a chi fa il Casellario Digitale insieme alla versione del programma, al browser e agli ultimi errori che il programma ha visto: servono a capire il problema. Il tuo lavoro non viene mandato.</p>
     <label class="bug-field">Che cosa è successo? <span class="small muted">(se vuoi)</span>
       <textarea id="bug-text" rows="4" placeholder="es. ho scelto 20 foto e si è fermato alla prima"></textarea></label>
     <label class="bug-field">Screenshot del problema <span class="small muted">(se ce l'hai)</span>

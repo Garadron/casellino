@@ -1,5 +1,27 @@
 # Registro delle versioni
 
+## v0.57.0 · 2026-12-03 · Si chiama Casellario Digitale, e il mobile è il casellario
+
+Garadron, 3 dicembre 2026: «Non si può più chiamare casello, facciamo anche nella versione nostra, pubblica.
+Aggiorniamo la parola casello e casellino in casellario [...] il casello è un'altra cosa». Come si dice tra colleghi:
+«il casellario della 2A» è tutta la sottozona, ala compresa; «è nel casellario, non nell'ala» è il modulo grande da 91
+caselle per fila; «i casellari» sono la A e la B di una zona.
+- **Le parole**: in tutto quello che si legge (pagina, tutorial, «tieni premuto», Novità, strisce, Excel, PDF, email
+  del server, informativa, condizioni, README, licenza, documenti) «casello» diventa **casellario**, «caselli»
+  **casellari**, e il programma **Casellario Digitale** (sullo schermo Home: «Casellario»). «Completa il casello» è
+  **«➕ Completa il casellario»**; il tasto per la Home è **«📲 Metti l'app nella Home»**.
+- **Non cambia, per non rompere niente**: l'indirizzo (`garadron.github.io/casellino`), il repository, il server,
+  l'email del supporto, i nomi interni del codice e la parola `casello` dentro i lavori salvati. Il giro si può
+  scrivere con «casello» o con «casellario»: il programma li capisce tutti e due, e i lavori di prima si aprono uguali.
+- **Le icone** sul Desktop, nel menu Start e nella cartella si chiamano «Casellario Digitale» (quelle vecchie tolte);
+  quella fissata sulla barra resta fissata.
+- **La regola**: la parola «casellario» non è più vietata nei file pubblici (elenco privato e `CLAUDE.md` aggiornati);
+  il nome dell'azienda, le sue sigle e i suoi ruoli restano vietati.
+- `docs/COME-E-FATTO-IL-CASELLO.md` ora è `docs/COME-E-FATTO-IL-CASELLARIO.md`. Le versioni vecchie di questo registro
+  restano come erano state scritte.
+- File: `app/`, `server/src/worker.js`, `tools/tutorial.py`, `tools/collegamento.py`, `tools/codice_direttore.py`,
+  `tests/`, `README.md`, `LICENZA.md`, `docs/`, `PROMEMORIA.md`, `CLAUDE.md`.
+
 ## v0.56.2 · 2026-12-03 · Il tutorial spiega l'app; il corso è un'altra cosa
 
 Garadron, 3 dicembre 2026: «il corso è una cosa e il tutorial è un'altra [...] il tutorial non deve dire come è fatto il
@@ -1190,7 +1212,7 @@ Richieste di Garadron del 10 novembre 2026 (prove su Android, ColorOS 13, Oppo C
   dell'autore (`LICENSE`, `LICENZA.md`). Prova con data gratuita (OpenTimestamps) in `prove/`.
 - **Telefono**: il programma è online con GitHub Pages e si installa sulla schermata Home.
 - I file salvati con le versioni di prima si aprono ancora.
-- File: tutto `app/`, `Casellino.html` (prima con un altro nome), `sito/`, `tests/`, `tools/`, `docs/COME-E-FATTO-IL-CASELLO.md`,
+- File: tutto `app/`, `Casellino.html` (prima con un altro nome), `sito/`, `tests/`, `tools/`, `docs/COME-E-FATTO-IL-CASELLARIO.md`,
   `README.md`, `CLAUDE.md`, `PROMEMORIA.md`, `LICENSE`, `LICENZA.md`, `prove/`, `.github/workflows/pagine.yml`.
 
 ## v0.4.0 · 2026-11-04 · Il giro si scrive come si legge il casello, e c'è la versione per il telefono

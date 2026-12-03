@@ -10,7 +10,7 @@ Ogni punto resta qui finché Garadron non l'ha fatto o non ha risposto. I punti 
    male o quali parole preferisce, e le si aggiunge.
 0. **Un'idea da ricordare** (Garadron, 26 novembre 2026): «mi devo ricordare una cosa, mi sono dimenticato, che
    potremmo magari pure aggiungere». Chiedergliela alla prossima sessione.
-0. **Prima di proporre Casellino all'azienda: un parere sul contratto** (Archivista per Garadron, 24 novembre 2026).
+0. **Prima di proporre il Casellario Digitale all'azienda: un parere sul contratto** (Archivista per Garadron, 24 novembre 2026).
    Un programma fatto da un dipendente può essere del datore di lavoro (art. 12-bis legge 633/1941): le domande da
    fare a un avvocato o all'ufficio legale del sindacato sono nella cartella privata della proposta («Prima di
    proporlo - il contratto e i diritti.md»). Fino alla risposta si mostra, non si consegna.
@@ -43,5 +43,5 @@ Ogni punto resta qui finché Garadron non l'ha fatto o non ha risposto. I punti 
 1. Lettura delle foto (v0.40.0 all'83% sulle 6 strisce di prova, era al 59%): trovare la striscia anche senza rettangolo o con
    tanto mobile intorno, le caselle doppie con numeri piccoli, lo scritto a mano. Più strisce di prova con i numeri
    giusti (in `dati/prova-lettura/`) aiutano a misurare.
-2. Note dal telefono: il bot non le mette nel repository pubblico (giusto); se servono note solo per Casellino, un
+2. Note dal telefono: il bot non le mette nel repository pubblico (giusto); se servono note solo per Casellario Digitale, un
    repository privato apposta per le note.

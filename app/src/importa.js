@@ -250,7 +250,7 @@
       const lines = [];
       for (let i = 0; i < Core.ROWS_PER_MODULE; i++) {
         mods.forEach(function (m) {
-          lines.push('# ---- fila ' + (i + 1) + ', ' + (m.type === 'casello' ? 'Casello' : 'Ala') + ' ----');
+          lines.push('# ---- fila ' + (i + 1) + ', ' + (m.type === 'casello' ? 'Casellario' : 'Ala') + ' ----');
           stripLines(readStrip(sheet, m, i)).forEach(function (l) { lines.push(l); });
         });
       }

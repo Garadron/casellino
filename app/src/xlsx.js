@@ -448,7 +448,7 @@
             { size: 7, bold: true, h: 'left', shrink: true, color: '444444' });
           if (byFloor) { drawPiece(sb, project, p, row + 1, col); return; }
           // the floors of the block; "1 Fila"... in the column before it (A, or the free slot between two blocks)
-          const word = p.word === 'Casello' ? 'Fila' : 'Ala';
+          const word = p.word === 'Casellario' ? 'Fila' : 'Ala';
           p.floors.forEach(function (f, i) {
             const top = row + 1 + 2 * i;
             sb.block(top, col - 1, top + 1, col - 1, (i + 1) + ' ' + word, { size: 8, bold: true, color: 'FFFFFF', fill: '7F7F7F', rot: 90,

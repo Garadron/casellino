@@ -1,6 +1,6 @@
-# Casellino
+# Casellario Digitale
 
-Casellino aiuta chi smista la posta a scrivere il giro della sua zona e crea il file Excel delle **strisce da stampare**
+Il Casellario Digitale aiuta chi smista la posta a scrivere il giro della sua zona e crea il file Excel delle **strisce da stampare**
 e incollare sotto le caselle: civici sopra, nome della via sotto, un colore per via. È gratuito, funziona su PC e
 telefono, e i tuoi dati restano sul tuo dispositivo.
 
@@ -11,7 +11,7 @@ telefono, e i tuoi dati restano sul tuo dispositivo.
 1. **Sul telefono** apri il link qui sopra, poi su iPhone Condividi → «Aggiungi alla schermata Home», su Android ⋮ →
    «Installa app». Si apre come un'app, anche senza internet (la mappa no).
    **Sul PC** apri il link, oppure scarica `Casellino.html` e aprilo con un doppio clic.
-2. Scrivi la zona, le sottozone (per esempio A e B), il comune e i moduli, da sinistra a destra: ala A, **casello**
+2. Scrivi la zona, le sottozone (per esempio A e B), il comune e i moduli, da sinistra a destra: ala A, **casellario**
    (91 caselle per fila), ala B (33 caselle per fila), ognuno su 4 file.
 3. Scrivi **il giro** dall'inizio alla fine, una via per riga, per esempio `VIA DEI TIGLI: 1..15, 14..2`. Le caselle si
    leggono sempre come un libro, da sinistra a destra e dall'alto in basso: il programma riempie la fila 1 di ogni
@@ -29,7 +29,7 @@ telefono, e i tuoi dati restano sul tuo dispositivo.
 4. **Stampa**: il **PDF** (consigliato) o l'**Excel** riempiono il foglio A4 orizzontale. **Per moduli** (la scelta
    normale) è come il modello: le 4 file di un modulo una sotto l'altra, con «1 Fila… 4 Fila» a sinistra, 2 blocchi da
    22 caselle per foglio. **Per piani** mette una fila per riga, 10 righe per foglio. Ogni pezzo ha scritto sopra dove
-   va (per esempio «2A · Casello · caselle 1-22»). Le caselle hanno le misure del modello (1,2435 cm, righe di 1 cm e
+   va (per esempio «2A · Casellario · caselle 1-22»). Le caselle hanno le misure del modello (1,2435 cm, righe di 1 cm e
    0,7 cm). Si stampa a dimensioni reali (100%). C'è anche l'«Excel come il modello», un modulo per foglio come prima.
 5. **Si entra con l'account** (gratis: nome utente, email e password; senza accesso non si vede niente). I lavori si
    salvano da soli e li ritrovi da qualsiasi telefono o computer; dopo il primo accesso funziona anche senza internet.

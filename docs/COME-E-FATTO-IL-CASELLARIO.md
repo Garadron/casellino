@@ -1,22 +1,22 @@
-# Come è fatto il casello, e come è fatto l'Excel delle strisce
+# Come è fatto il casellario, e come è fatto l'Excel delle strisce
 
-Quello che abbiamo capito il 4 novembre 2026 guardando le foto di un casello vero e il modello Excel bianco con cui si
+Quello che abbiamo capito il 4 novembre 2026 guardando le foto di un casellario vero e il modello Excel bianco con cui si
 stampano le strisce. Le foto e il modello restano sul PC, in `dati/`. Qui sotto le vie e i civici sono inventati.
 
-## Il casello, nelle foto
+## Il casellario, nelle foto
 
-- Una zona ha di solito un **casello** (il modulo grande) e un'**ala** o **aletta** (il modulo piccolo), affiancati.
+- Una zona ha di solito un **casellario** (il modulo grande) e un'**ala** o **aletta** (il modulo piccolo), affiancati.
   Ogni modulo ha **4 file** (i ripiani): la 1 in alto, la 4 sulla scrivania. Ogni fila ha tante **caselle**, una
   accanto all'altra.
 - Sul bordo di ogni fila è incollata una **striscia di carta**: sopra ogni casella c'è il civico, sotto il nome della
   via, e ogni via ha un **colore** diverso dalla vicina (verde, giallo, azzurro, rosso…).
-- Il giro si legge **come un libro**: fila 1 da sinistra a destra (casello, poi ala), poi fila 2, e così via.
+- Il giro si legge **come un libro**: fila 1 da sinistra a destra (casellario, poi ala), poi fila 2, e così via.
 - Una zona grande può essere divisa in **due sottozone** (A e B), fatte a giorni alterni. La sottozona più grande può
-  finire nel casello dell'altra, sull'ultima fila.
+  finire nel casellario dell'altra, sull'ultima fila.
 
 ## Il modello Excel
 
-Il modello ha i moduli uno accanto all'altro: Ala A (33 caselle) · Fila del casello (91 caselle) · Ala B (33 caselle),
+Il modello ha i moduli uno accanto all'altro: Ala A (33 caselle) · Fila del casellario (91 caselle) · Ala B (33 caselle),
 ognuno con 4 file. Le misure sono quelle vere, così la striscia stampata combacia con le caselle:
 
 - **una colonna = una casella**, larga **1,244 cm**;
@@ -36,4 +36,4 @@ Che cosa può stare in una casella:
 - un civico con il nome di una ditta o di una persona, spesso su **2 caselle unite**;
 - una parola sola: un ufficio, una cascina, una ditta senza civico.
 
-La stessa via può comparire in più punti del casello.
+La stessa via può comparire in più punti del casellario.

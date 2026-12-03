@@ -1,6 +1,6 @@
 {
-  "name": "Casellino",
-  "short_name": "Casellino",
+  "name": "Casellario Digitale",
+  "short_name": "Casellario",
   "description": "Scrivi il giro con vie e civici e crea il file Excel delle strisce da stampare per le caselle.",
   "lang": "it",
   "start_url": "./",

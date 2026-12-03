@@ -101,11 +101,11 @@ const click = function (win, el) { el.dispatchEvent(new win.Event('click', { bub
   click(w2, d2.getElementById('btn-centre'));
   await until(function () { return /Le persone del centro/.test(d2.getElementById('centre-body').textContent); }, 10000, 'le persone');
   const body2 = d2.getElementById('centre-body').textContent;
-  assert.ok(/Paolo Postino/.test(body2) && /Zona 9/.test(body2) && /1 casello mandato/.test(body2), 'vede chi ha mandato: ' + body2.slice(0, 300));
+  assert.ok(/Paolo Postino/.test(body2) && /Zona 9/.test(body2) && /1 casellario mandato/.test(body2), 'vede chi ha mandato: ' + body2.slice(0, 300));
   assert.ok(button(d2, /Chiedi una modifica/), 'prima di tutto si chiede');
   click(w2, button(d2, /Correggi tu, per aiutarlo/));
   await until(function () { return d2.getElementById('centre-band'); }, 10000, 'la fascia della correzione');
-  assert.ok(/1\.\.9/.test(d2.querySelector('textarea.route-text').value), 'si apre il casello del postino');
+  assert.ok(/1\.\.9/.test(d2.querySelector('textarea.route-text').value), 'si apre il casellario del postino');
   const t2 = d2.querySelector('textarea.route-text');
   t2.value = 'VIA DEI TIGLI: 1..11';
   t2.dispatchEvent(new w2.Event('input'));
@@ -125,7 +125,7 @@ const click = function (win, el) { el.dispatchEvent(new win.Event('click', { bub
   assert.ok(/1\.\.11/.test(d1.querySelector('.centre-diff li.add').textContent) && /1\.\.9/.test(d1.querySelector('.centre-diff li.del').textContent), 'aggiunge e toglie');
   click(w1, button(d1, /Prendi la correzione/));
   await until(function () { return /Correzione presa/.test(d1.getElementById('centre-body').textContent); }, 10000, 'presa');
-  assert.ok(/1\.\.11/.test(d1.querySelector('textarea.route-text').value), 'è il casello aperto');
+  assert.ok(/1\.\.11/.test(d1.querySelector('textarea.route-text').value), 'è il casellario aperto');
   const back = await call('GET', '/api/centri/' + made.centro.id, undefined, capo.token);
   assert.ok(back.caselli[0].versione === 2 && !back.caselli[0].corretto, 'nel centro c\'è quello corretto, senza correzioni in attesa');
 

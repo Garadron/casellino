@@ -60,11 +60,11 @@ function caretAt(ta, needle, offset) {
   assert.ok(ta.value.indexOf('VIA DEI TIGLI') >= 0, 'esempio caricato');
   assert.strictEqual(doc.querySelectorAll('#strips .fila').length, 4, 'quattro file');
   assert.deepStrictEqual([...doc.querySelectorAll('#strips .strip-head b')].slice(0, 2).map(function (b) { return b.textContent; }),
-    ['Casello', 'Ala B'], 'in ogni fila prima il casello, poi l\'ala a destra');
+    ['Casellario', 'Ala B'], 'in ogni fila prima il casellario, poi l\'ala a destra');
 
   caretAt(ta, 'VIA DEL CANALE: 2/4, 6/8', 'VIA DEL CANALE: 2/4, '.length + 1);
   await wait(150);
-  assert.ok(/Sei qui: Fila 1 · Casello · casella 64 di 91/.test(text('.now-title')), text('.now-title'));
+  assert.ok(/Sei qui: Fila 1 · Casellario · casella 64 di 91/.test(text('.now-title')), text('.now-title'));
   // the pigeonhole "6/8": one cell split by a diagonal line, 6 upper-left and 8 lower-right
   assert.deepStrictEqual([...doc.querySelectorAll('.now .here-cell')].map(function (c) { return c.querySelector('.d1').textContent + '|' + c.querySelector('.d2').textContent; }), ['6|8'], 'casella segnata, divisa in obliquo');
 
@@ -378,9 +378,9 @@ function caretAt(ta, needle, offset) {
   await wait(50);
   assert.strictEqual(doc.querySelectorAll('.wall-chip').length, 2, 'due moduli nel disegno');
   assert.ok(doc.querySelector('#overview svg'), 'disegno fatto');
-  [...doc.querySelectorAll('#wall-tools button')].find(function (b) { return b.textContent === '+ Casello'; }).dispatchEvent(new win.Event('click'));
+  [...doc.querySelectorAll('#wall-tools button')].find(function (b) { return b.textContent === '+ Casellario'; }).dispatchEvent(new win.Event('click'));
   await wait(50);
-  assert.strictEqual(doc.querySelectorAll('.wall-chip').length, 3, 'tre moduli dopo + Casello');
+  assert.strictEqual(doc.querySelectorAll('.wall-chip').length, 3, 'tre moduli dopo + Casellario');
   assert.ok(/disegno del mobile/.test(text('#subzone')), 'i moduli ora si scelgono nel disegno');
   assert.ok([...doc.querySelectorAll('.pen')].length >= 2, 'matite e gomma');
 
@@ -471,7 +471,7 @@ function caretAt(ta, needle, offset) {
   // «Completa il casello»: free pigeonholes at the end, the streets with two numbers in a pigeonhole, split, undo
   await wait(600);
   const fillNote = doc.querySelector('.fill .fill-note');
-  assert.ok(fillNote && /Restano \d+ caselle libere nel casello\. \d+ vie hanno caselle con due civici/.test(fillNote.textContent), 'l\'avviso: ' + (fillNote && fillNote.textContent));
+  assert.ok(fillNote && /Restano \d+ caselle libere nel casellario. \d+ vie hanno caselle con due civici/.test(fillNote.textContent), 'l\'avviso: ' + (fillNote && fillNote.textContent));
   doc.querySelector('.fill-btn').dispatchEvent(new win.Event('click'));
   assert.ok(doc.getElementById('dlg-fill').open, 'la finestra si apre');
   assert.ok(doc.getElementById('fill-ok').disabled && /Nessuna spuntata/.test(text('#fill-count')), 'niente spuntato da sé');
@@ -496,7 +496,7 @@ function caretAt(ta, needle, offset) {
   assert.ok(!doc.querySelector('.fill .fill-note'), 'Non ora');
   // the course is the company's: the tutorial names it once, only in the preview
   const course = doc.querySelector('#dlg-tutorial .solo-anteprima');
-  assert.ok(course && /corso di formazione/.test(course.textContent) && win.getComputedStyle(course).display === 'none', 'nel Casellino pubblico la frase sul corso non si vede');
+  assert.ok(course && /corso di formazione/.test(course.textContent) && win.getComputedStyle(course).display === 'none', 'nel il Casellario Digitale pubblico la frase sul corso non si vede');
   doc.documentElement.setAttribute('data-anteprima', '');
   assert.notStrictEqual(win.getComputedStyle(course).display, 'none', 'visibile nella proposta');
   doc.documentElement.removeAttribute('data-anteprima');
