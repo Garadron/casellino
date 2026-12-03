@@ -24,12 +24,16 @@ Ogni punto resta qui finché Garadron non l'ha fatto o non ha risposto. I punti 
    (la conferma arriva da sola, gratis) e salvare.
 3. **Guida privata con le foto vere** pronta: `dati/Guida foto - zona 2 (privata).pdf`, da mandare ai colleghi (non
    pubblicarla: logo, indirizzo del centro, targa). Garadron dice se la guida pubblica resta con i disegni.
-4. **Proposta per l'azienda pronta** (17 novembre 2026, aggiornata il 24 con le novità della v0.40.0), nella cartella privata `Proposta per l'azienda/` (mai su
-   GitHub; elenco in `Leggimi.txt`): documentazione (PDF e Word), slide (PowerPoint e PDF), mappa concettuale, tutte
-   firmate, e l'anteprima dell'app. Garadron la rilegge, poi la presenta a PCL; decide che cosa del nome dell'azienda
-   va nel programma pubblico.
-5. **Regola Mondiale da applicare**: il tutorial che indica i tasti veri sullo schermo, con una prova automatica
-   (sole/luna e Condividi fatti nella v0.44.0).
+4. **La proposta all'azienda** (3 dicembre 2026): i testi per le caselle della piattaforma delle idee sono nella
+   cartella privata («Testi per la piattaforma delle idee.md»), da correggere insieme; si inviano solo dopo il parere
+   (punto qui sopra). Garadron dice il nome esatto del ruolo della qualità («MQ») e, se può, copia le caselle del
+   modulo. Documentazione, slide e mappa concettuale sono ancora alla v0.41.0: si rifanno con il centro, i
+   nominativi, il tutorial e le condizioni appena i testi sono decisi.
+5. **Il centro da provare** (v0.54.0): per creare un centro di prova, `python tools/codice_direttore.py "Nome
+   Cognome"` dà il codice da direttore; poi Altro → 🏢 Il centro. Garadron dice se i ruoli e le correzioni vanno bene.
+6. **Le foto di citofoni e cassette** (v0.55.0): bloccate finché l'azienda non dà il suo sì sulla privacy; i
+   nominativi scritti a mano restano solo sul dispositivo. Quando si sbloccano: le foto nello spazio del centro, la
+   lettura dei nominativi, la data dell'ultima foto, il ruolo della qualità.
 
 ## Più avanti (solo cose gratuite)
 
