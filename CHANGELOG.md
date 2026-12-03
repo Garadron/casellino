@@ -1,5 +1,16 @@
 # Registro delle versioni
 
+## v0.56.2 · 2026-12-03 · Il tutorial spiega l'app; il corso è un'altra cosa
+
+Garadron, 3 dicembre 2026: «il corso è una cosa e il tutorial è un'altra [...] il tutorial non deve dire come è fatto il
+corso [...] tutorial spiega l'app, il corso è una cosa che l'azienda ti fa fare quando c'è una cosa nuova [...] il corso
+uno lo fa e poi usa l'app». Il tutorial può citarlo una volta: «se hai fatto il corso dovresti già essere a metà
+dell'opera, ma se hai bisogno e hai dimenticato qualcosa, qui trovi tutte le risposte che cerchi».
+- **Tutorial**, primo passo: quella frase, una volta sola, **solo nell'anteprima per l'azienda** (il corso è loro: nel
+  Casellino pubblico non si vede). Il tutorial non spiega il corso.
+- **Prova**: in `tests/test_pagina.js` la frase c'è, nel Casellino pubblico è nascosta e nell'anteprima si vede.
+- File: `tools/tutorial.py`, `app/src/style.css`, `tests/test_pagina.js`.
+
 ## v0.56.1 · 2026-12-03 · Il «tieni premuto» del Tutorial è aggiornato
 
 Trovato preparando il corso di formazione.

@@ -789,3 +789,6 @@ dialog.home { width: min(560px, calc(100vw - 32px)); }
 .resident-names li { display: flex; align-items: center; gap: 4px; }
 .resident-add { display: flex; gap: 8px; margin: 4px 0; }
 .resident-add input { flex: 1 1 auto; min-width: 0; }
+
+/* Only in the company preview (the course is theirs): the public Casellino does not show it */
+:root:not([data-anteprima]) .solo-anteprima { display: none; }

@@ -18,7 +18,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>window.CASELLINO_VERSION = '0.56.1';
+<script>window.CASELLINO_VERSION = '0.56.2';
 // day or night chosen with the sun / moon button (kept on the device), before the page is drawn; otherwise it follows the device
 (function () { var t = ''; try { t = localStorage.getItem('casellino.tema') || ''; } catch (e) {}
   if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); })();</script>
@@ -814,6 +814,9 @@ dialog.home { width: min(560px, calc(100vw - 32px)); }
 .resident-names li { display: flex; align-items: center; gap: 4px; }
 .resident-add { display: flex; gap: 8px; margin: 4px 0; }
 .resident-add input { flex: 1 1 auto; min-width: 0; }
+
+/* Only in the company preview (the course is theirs): the public Casellino does not show it */
+:root:not([data-anteprima]) .solo-anteprima { display: none; }
 </style>
 </head>
 <body>
@@ -1241,7 +1244,7 @@ dialog.home { width: min(560px, calc(100vw - 32px)); }
 <text x="16" y="18.5" font-size="13" font-weight="900" text-anchor="middle" fill="#fff" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">1</text></g>
 </svg>
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
-        <p class="tut-bubble"><b class="tut-title">1 · Tutto il mobile</b>Ti faccio vedere come Casellino scrive il casello dalle tue foto. <b>Prima foto: tutto il mobile</b>, da un po' lontano: i caselli e le ali di tutte e due le sottozone. Non dimenticarla.</p></div>
+        <p class="tut-bubble"><b class="tut-title">1 · Tutto il mobile</b><span class="solo-anteprima">Se hai fatto il corso di formazione sei già a metà dell'opera; se hai dimenticato qualcosa, qui trovi le risposte che cerchi. </span>Ti faccio vedere come Casellino scrive il casello dalle tue foto. <b>Prima foto: tutto il mobile</b>, da un po' lontano: i caselli e le ali di tutte e due le sottozone. Non dimenticarla.</p></div>
     </section>
     <section class="tut-page" hidden>
       <svg class="tut-pic" viewBox="0 0 360 160" role="img" aria-label="Il cartello e l'itinerario: in una foto, o meglio in due">

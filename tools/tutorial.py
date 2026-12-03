@@ -375,6 +375,9 @@ def dictation():
 # ---------------------------------------------------------------- the pages: drawing + what the postman says
 PAGES = [
     (whole_mobile(), "1 · Tutto il mobile",
+     # the course is the company's (only in the preview): the tutorial names it once, and never says how it is made
+     "<span class=\"solo-anteprima\">Se hai fatto il corso di formazione sei già a metà dell'opera; se hai dimenticato "
+     "qualcosa, qui trovi le risposte che cerchi. </span>"
      "Ti faccio vedere come Casellino scrive il casello dalle tue foto. <b>Prima foto: tutto il mobile</b>, da un po' "
      "lontano: i caselli e le ali di tutte e due le sottozone. Non dimenticarla."),
     (signs(), "2 · Il cartello e l'itinerario",

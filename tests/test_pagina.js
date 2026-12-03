@@ -494,6 +494,12 @@ function caretAt(ta, needle, offset) {
   await wait(600);
   [...doc.querySelectorAll('.fill-note button')].find(function (b) { return b.textContent === 'Non ora'; }).dispatchEvent(new win.Event('click'));
   assert.ok(!doc.querySelector('.fill .fill-note'), 'Non ora');
+  // the course is the company's: the tutorial names it once, only in the preview
+  const course = doc.querySelector('#dlg-tutorial .solo-anteprima');
+  assert.ok(course && /corso di formazione/.test(course.textContent) && win.getComputedStyle(course).display === 'none', 'nel Casellino pubblico la frase sul corso non si vede');
+  doc.documentElement.setAttribute('data-anteprima', '');
+  assert.notStrictEqual(win.getComputedStyle(course).display, 'none', 'visibile nella proposta');
+  doc.documentElement.removeAttribute('data-anteprima');
   console.log('Pagina: tutte le prove superate');
   win.close();
 })().catch(function (e) { console.error('FAIL ' + e.message); process.exitCode = 1; win.close(); });
