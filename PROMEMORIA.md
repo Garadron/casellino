@@ -30,10 +30,15 @@ Ogni punto resta qui finché Garadron non l'ha fatto o non ha risposto. I punti 
    modulo. Documentazione, slide e mappa concettuale sono ancora alla v0.41.0: si rifanno con il centro, i
    nominativi, il tutorial e le condizioni appena i testi sono decisi.
 5. **Il centro da provare** (v0.54.0): per creare un centro di prova, `python tools/codice_direttore.py "Nome
-   Cognome"` dà il codice da direttore; poi Altro → 🏢 Il centro. Garadron dice se i ruoli e le correzioni vanno bene.
+   Cognome"` dà il codice da direttore; poi Altro → 🏢 Il centro. Garadron dice se i ruoli e le correzioni vanno bene:
+   li fa provare ai suoi capi. **Chi riceve i codici da caposquadra, direttore e qualità** si decide dopo, con
+   l'azienda: sono i suoi elenchi a dire chi ha quale ruolo (Garadron, 3 dicembre 2026). Fino ad allora i codici li dà
+   l'autore.
 6. **Il corso di formazione** (3 dicembre 2026), nella cartella privata della proposta: da leggere (con i quiz e il
    test finale), da ascoltare e video, 9 capitoli, 13 minuti più i quiz. Garadron lo guarda e dice che cosa cambiare;
-   si rifà con `fai_corso.py --da-capo` a ogni versione nuova che cambia qualcosa di visibile.
+   si rifà con `fai_corso.py --da-capo` a ogni versione nuova che cambia qualcosa di visibile. Nel corso gli esempi
+   sono inventati, come nei libri di scuola. Accanto, nella cartella privata, la sintesi del progetto in una pagina e
+   il video di due minuti (`fai_sintesi.py`, `fai_video_breve.py`).
 7. **Le foto di citofoni e cassette** (v0.55.0): bloccate finché l'azienda non dà il suo sì sulla privacy; i
    nominativi scritti a mano restano solo sul dispositivo. Quando si sbloccano: le foto nello spazio del centro, la
    lettura dei nominativi, la data dell'ultima foto, il ruolo della qualità.
