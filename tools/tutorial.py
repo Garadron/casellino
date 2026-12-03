@@ -424,8 +424,9 @@ PAGES = [
      "a che serve e come funziona."),
     (centre_pic(), "15 · Il centro",
      "Il casello è pronto da stampare? In «Altro» c'è <b>«🏢 Il centro»</b>: con il codice che ti dà il direttore o il "
-     "caposquadra entri nel centro e premi <b>«📤 Manda al centro»</b>. I capi vedono chi l'ha mandato e chi no, e se "
-     "correggono qualcosa ti arriva l'avviso: guardi <b>che cosa cambia</b> e scegli tu se prenderla o tenere il tuo."),
+     "caposquadra entri nel centro e premi <b>«📤 Manda al centro»</b>. I capi vedono chi l'ha mandato e chi no, e ti "
+     "<b>chiedono</b> le modifiche con un messaggio: <b>decidi tu</b>, perché la zona la conosci tu. Se ti aiutano "
+     "correggendo, guardi che cosa cambia e scegli se prenderlo. Sei appena arrivato in una zona? «Prendi questa zona»."),
     (the_end(), "16 · Fatto",
      "Ora hai il giro: controllalo e stampa le strisce. <b>Parti da zero, senza foto?</b> In «Altro» c'è <b>«Come si scrive»</b>: "
      "ti spiega come scrivere il giro a mano. Dopo ogni aggiornamento, in alto, <b>«🆕 Novità»</b> ti dice che cosa "

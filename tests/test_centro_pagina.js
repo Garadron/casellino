@@ -102,7 +102,8 @@ const click = function (win, el) { el.dispatchEvent(new win.Event('click', { bub
   await until(function () { return /Le persone del centro/.test(d2.getElementById('centre-body').textContent); }, 10000, 'le persone');
   const body2 = d2.getElementById('centre-body').textContent;
   assert.ok(/Paolo Postino/.test(body2) && /Zona 9/.test(body2) && /1 casello mandato/.test(body2), 'vede chi ha mandato: ' + body2.slice(0, 300));
-  click(w2, button(d2, /Apri e correggi/));
+  assert.ok(button(d2, /Chiedi una modifica/), 'prima di tutto si chiede');
+  click(w2, button(d2, /Correggi tu, per aiutarlo/));
   await until(function () { return d2.getElementById('centre-band'); }, 10000, 'la fascia della correzione');
   assert.ok(/1\.\.9/.test(d2.querySelector('textarea.route-text').value), 'si apre il casello del postino');
   const t2 = d2.querySelector('textarea.route-text');
@@ -127,6 +128,29 @@ const click = function (win, el) { el.dispatchEvent(new win.Event('click', { bub
   assert.ok(/1\.\.11/.test(d1.querySelector('textarea.route-text').value), 'è il casello aperto');
   const back = await call('GET', '/api/centri/' + made.centro.id, undefined, capo.token);
   assert.ok(back.caselli[0].versione === 2 && !back.caselli[0].corretto, 'nel centro c\'è quello corretto, senza correzioni in attesa');
+
+  // 3b. usually the boss asks, in words; the postman sees it and decides
+  click(w2, d2.getElementById('btn-centre'));
+  await until(function () { return button(d2, /Chiedi una modifica/); }, 10000, 'il tasto per chiedere');
+  click(w2, button(d2, /Chiedi una modifica/));
+  await until(function () { return /Richiesta mandata a Paolo Postino/.test(d2.getElementById('centre-body').textContent); }, 10000, 'richiesta mandata');
+  click(w1, d1.getElementById('btn-centre'));
+  await until(function () { return d1.querySelector('.centre-ask'); }, 10000, 'la richiesta arriva');
+  assert.ok(/Carlo Capo ti chiede/.test(d1.querySelector('.centre-ask').textContent) && /Decidi tu/.test(d1.querySelector('.centre-ask').textContent), 'decide il postino');
+  click(w1, button(d1, /Non serve/));
+  await until(function () { return /Richiesta chiusa/.test(d1.getElementById('centre-body').textContent); }, 10000, 'chiusa');
+
+  // 3c. a zone without a postman: the team leader prepares it, the postman takes it
+  click(w2, d2.getElementById('btn-centre'));
+  await until(function () { return button(d2, /zona da assegnare/); }, 10000, 'manda come zona da assegnare');
+  click(w2, button(d2, /zona da assegnare/));
+  await until(function () { return /Zone senza postino/.test(d2.getElementById('centre-body').textContent); }, 10000, 'la zona preparata');
+  click(w1, d1.getElementById('btn-centre'));
+  await until(function () { return button(d1, /Prendi questa zona/); }, 10000, 'il postino la vede');
+  click(w1, button(d1, /Prendi questa zona/));
+  await until(function () { return /ora è tua/.test(d1.getElementById('centre-body').textContent); }, 15000, 'presa');
+  assert.ok(/VIA DEL CAPO/.test(d1.querySelector('textarea.route-text').value), 'è il lavoro aperto');
+  assert.ok(!/Zone senza postino/.test(d1.getElementById('centre-body').textContent), 'non è più da assegnare');
 
   // 4. the team leader gives a code, only to postmen
   click(w2, d2.getElementById('btn-centre'));

@@ -92,6 +92,37 @@ const work = function (route) { return JSON.stringify({ zone: '9', subzones: [{ 
   r = await call('GET', '/api/centri/' + cid + '/caselli/lavoro-di-paolo-1', undefined, post.token);
   assert.ok(!r.data.correzione && /1\.\.11/.test(r.data.dati), 'la prende e la rimanda');
 
+  // 4b. usually the boss asks, in words: the postman decides (and sends again, which clears the request)
+  r = await call('PUT', '/api/centri/' + cid + '/caselli/lavoro-di-paolo-1/richiesta', { testo: 'in via dei Tigli c\'è il 13 nuovo' }, capo.token);
+  assert.strictEqual(r.status, 200);
+  r = await call('PUT', '/api/centri/' + cid + '/caselli/lavoro-di-paolo-1/richiesta', { testo: 'no' }, post.token);
+  assert.strictEqual(r.status, 403, 'il postino non chiede a se stesso');
+  r = await call('GET', '/api/centri', undefined, post.token);
+  assert.strictEqual(r.data.centri[0].correzioni, 1, 'la richiesta si conta come avviso');
+  r = await call('GET', '/api/centri/' + cid + '/caselli/lavoro-di-paolo-1', undefined, post.token);
+  assert.ok(/13 nuovo/.test(r.data.richiesta) && r.data.richiesto_da === 'Carlo Capo', 'la richiesta, con chi la fa');
+  await call('PUT', '/api/centri/' + cid + '/caselli/lavoro-di-paolo-1', { nome: 'Zona 9 (A)', dati: work('VIA DEI TIGLI: 1..13') }, post.token);
+  r = await call('GET', '/api/centri/' + cid + '/caselli/lavoro-di-paolo-1', undefined, post.token);
+  assert.ok(!r.data.richiesta && r.data.versione === 3, 'fatta: la richiesta si toglie');
+
+  // 4c. a zone without a postman: the boss prepares it, the postman who arrives takes it
+  r = await call('PUT', '/api/centri/' + cid + '/caselli/zona-vuota-0012', { nome: 'Zona 12', dati: work('VIA NUOVA: 1..5'), libera: true }, capo.token);
+  assert.strictEqual(r.status, 200);
+  r = await call('PUT', '/api/centri/' + cid + '/caselli/zona-furba-0001', { nome: 'X', dati: work(''), libera: true }, post.token);
+  r = await call('GET', '/api/centri/' + cid, undefined, post.token);
+  assert.deepStrictEqual(r.data.libere.map(function (z) { return z.nome; }), ['Zona 12'], 'il postino non fa zone da assegnare, le vede');
+  r = await call('GET', '/api/centri/' + cid + '/caselli/zona-vuota-0012', undefined, post.token);
+  assert.ok(/VIA NUOVA/.test(r.data.dati) && r.data.libera, 'la può aprire');
+  r = await call('POST', '/api/centri/' + cid + '/caselli/zona-vuota-0012/prendi', { nuovo: 'lavoro-di-paolo-12' }, post.token);
+  assert.strictEqual(r.status, 400, 'prima manda la sua copia');
+  await call('PUT', '/api/centri/' + cid + '/caselli/lavoro-di-paolo-12', { nome: 'Zona 12', dati: r.data && work('VIA NUOVA: 1..5') }, post.token);
+  r = await call('POST', '/api/centri/' + cid + '/caselli/zona-vuota-0012/prendi', { nuovo: 'lavoro-di-paolo-12' }, post.token);
+  assert.strictEqual(r.status, 200);
+  r = await call('GET', '/api/centri/' + cid, undefined, capo.token);
+  assert.ok(!r.data.libere.length && r.data.caselli.some(function (c) { return c.id === 'lavoro-di-paolo-12' && c.persona === 'Paolo Postino'; }), 'ora è sua');
+  await call('DELETE', '/api/centri/' + cid + '/caselli/zona-furba-0001', undefined, post.token);
+  await call('DELETE', '/api/centri/' + cid + '/caselli/lavoro-di-paolo-12', undefined, post.token);
+
   // 5. roles change only from above; the last director cannot step down
   r = await call('GET', '/api/centri/' + cid, undefined, dir.token);
   const capoId = r.data.membri.find(function (x) { return x.persona === 'Carlo Capo'; }).account_id;

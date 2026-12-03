@@ -70,8 +70,10 @@ tutti i postini, non solo alla zona di Garadron.
   vero lo dice in `TARGETS` (`tools/tutorial.py`); la prova in Edge è `tests/prova_tutorial_edge.py`.
 - **Il centro** (Garadron, 3 dicembre 2026, detto nella chat di Archivista), v0.54.0: i caselli finiti di tutte le
   zone si mandano al centro; ruoli postino, caposquadra, direttore, dati solo con un codice di chi sta sopra (il
-  direttore lo riceve dall'autore: `tools/codice_direttore.py`). Le correzioni dei capi arrivano come avviso e il
-  postino sceglie se prenderle: il suo lavoro non si sovrascrive mai da solo. La qualità (MQ) per ora resta fuori.
+  direttore lo riceve dall'autore: `tools/codice_direttore.py`). **Decide il postino** (Garadron, 3 dicembre 2026, v0.56.0):
+  i capi di solito chiedono le modifiche con un messaggio; correggono solo per aiutare (la correzione arriva come
+  avviso e il postino sceglie) o preparano una zona senza postino, che chi arriva prende. Il suo lavoro non si
+  sovrascrive mai da solo. La qualità (MQ) per ora resta fuori.
 - **Le icone** (v0.51.0, skill `unslop`): nell'interfaccia le emoji si scrivono come sempre, ma `app/src/icone.js` le
   disegna come icone a linea (Lucide). Un'emoji nuova senza disegno resta emoji: va aggiunta lì.
 - **La proposta all'azienda** (Garadron, 12 novembre 2026): un'anteprima privata con i colori, il logo, le parole e

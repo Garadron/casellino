@@ -533,7 +533,7 @@ async function directorCode(request, env) {
 async function myCentres(request, env, me) {
   const { results } = await env.DB.prepare(
     `SELECT c.id, c.nome, m.ruolo, m.persona,
-       (SELECT COUNT(*) FROM caselli k WHERE k.centro_id = c.id AND k.account_id = ?1 AND k.correzione IS NOT NULL) AS correzioni
+       (SELECT COUNT(*) FROM caselli k WHERE k.centro_id = c.id AND k.account_id = ?1 AND k.libera = 0 AND (k.correzione IS NOT NULL OR k.richiesta IS NOT NULL)) AS correzioni
      FROM membri m JOIN centri c ON c.id = m.centro_id WHERE m.account_id = ?1 ORDER BY c.nome`,
   ).bind(me.id).all();
   return json(request, { centri: results });
@@ -579,7 +579,8 @@ async function joinCentre(request, env, me) {
 async function centre(request, env, me, cid) {
   const m = await memberOf(env, cid, me);
   const out = { centro: { id: m.centro_id, nome: m.centro }, io: { ruolo: m.ruolo, persona: m.persona, account: me.id } };
-  const fields = 'id, account_id, persona, nome, versione, inviato_il, correzione IS NOT NULL AS corretto, nota, corretto_da, corretto_il';
+  const fields = 'id, account_id, persona, nome, versione, inviato_il, correzione IS NOT NULL AS corretto, nota, corretto_da, corretto_il, ' +
+    'richiesta, richiesto_da, richiesto_il, libera';
   if (isBoss(m)) {
     out.membri = (await env.DB.prepare(
       'SELECT m.account_id, a.utente, m.ruolo, m.persona, m.dal FROM membri m JOIN account a ON a.id = m.account_id WHERE m.centro_id = ? ORDER BY m.persona',
@@ -589,9 +590,12 @@ async function centre(request, env, me, cid) {
       'SELECT substr(impronta, 1, 12) AS id, ruolo, persona, scade_il FROM codici WHERE centro_id = ? AND scade_il > ? AND (? OR creato_da = ?) ORDER BY persona',
     ).bind(m.centro_id, Date.now(), m.ruolo === 'direttore' ? 1 : 0, me.id).all()).results;
   } else {
-    out.caselli = (await env.DB.prepare('SELECT ' + fields + ' FROM caselli WHERE centro_id = ? AND account_id = ? ORDER BY nome')
+    out.caselli = (await env.DB.prepare('SELECT ' + fields + ' FROM caselli WHERE centro_id = ? AND account_id = ? AND libera = 0 ORDER BY nome')
       .bind(m.centro_id, me.id).all()).results;
   }
+  // the zones without a postman (prepared by a boss, or left by who is gone): everybody sees them, to take one
+  out.libere = (await env.DB.prepare('SELECT id, persona, nome, inviato_il, account_id IS NULL AS lasciata FROM caselli WHERE centro_id = ? AND (libera = 1 OR account_id IS NULL) ORDER BY nome')
+    .bind(m.centro_id).all()).results;
   return json(request, out);
 }
 
@@ -676,33 +680,37 @@ async function sendCasello(request, env, me, cid, rawId) {
   const b = await body(request);
   const data = workData(b);
   const name = String(b.nome || 'Senza nome').slice(0, 120);
-  const row = await env.DB.prepare('SELECT account_id, versione FROM caselli WHERE centro_id = ? AND id = ?').bind(m.centro_id, id).first();
+  const free = b.libera && isBoss(m) ? 1 : 0;   // a zone prepared by a boss for who arrives
+  const row = await env.DB.prepare('SELECT account_id, versione, libera FROM caselli WHERE centro_id = ? AND id = ?').bind(m.centro_id, id).first();
   const now = Date.now();
   if (row) {
-    if (row.account_id && row.account_id !== me.id) throw new UserError(403, 'Questo casello l\'ha mandato un\'altra persona.');
-    await env.DB.prepare(`UPDATE caselli SET account_id = ?, persona = ?, nome = ?, dati = ?, versione = ?, inviato_il = ?,
-      correzione = NULL, nota = NULL, corretto_da = NULL, corretto_il = NULL WHERE centro_id = ? AND id = ?`)
-      .bind(me.id, m.persona, name, data, row.versione + 1, now, m.centro_id, id).run();
+    const prepared = (row.libera || !row.account_id) && isBoss(m);   // a zone without a postman: any boss can update it
+    if (row.account_id && row.account_id !== me.id && !prepared) throw new UserError(403, 'Questo casello l\'ha mandato un\'altra persona.');
+    await env.DB.prepare(`UPDATE caselli SET account_id = ?, persona = ?, nome = ?, dati = ?, versione = ?, inviato_il = ?, libera = ?,
+      correzione = NULL, nota = NULL, corretto_da = NULL, corretto_il = NULL, richiesta = NULL, richiesto_da = NULL, richiesto_il = NULL
+      WHERE centro_id = ? AND id = ?`)
+      .bind(me.id, m.persona, name, data, row.versione + 1, now, free, m.centro_id, id).run();
     return json(request, { id: id, versione: row.versione + 1, inviato_il: now });
   }
   const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM caselli WHERE centro_id = ?').bind(m.centro_id).first();
   if (n.n >= CENTRE.caselli) throw new UserError(409, 'Nel centro ci sono già ' + CENTRE.caselli + ' caselli.');
-  await env.DB.prepare('INSERT INTO caselli (centro_id, id, account_id, persona, nome, dati, versione, inviato_il) VALUES (?, ?, ?, ?, ?, ?, 1, ?)')
-    .bind(m.centro_id, id, me.id, m.persona, name, data, now).run();
+  await env.DB.prepare('INSERT INTO caselli (centro_id, id, account_id, persona, nome, dati, versione, inviato_il, libera) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)')
+    .bind(m.centro_id, id, me.id, m.persona, name, data, now, free).run();
   return json(request, { id: id, versione: 1, inviato_il: now });
 }
 
 async function caselloFor(env, me, cid, rawId) {
   const m = await memberOf(env, cid, me);
   const row = await env.DB.prepare('SELECT * FROM caselli WHERE centro_id = ? AND id = ?').bind(m.centro_id, workId(rawId)).first();
-  if (!row || (!isBoss(m) && row.account_id !== me.id)) throw new UserError(404, 'Questo casello non c\'è più nel centro.');
+  if (!row || (!isBoss(m) && row.account_id !== me.id && !row.libera && row.account_id !== null)) throw new UserError(404, 'Questo casello non c\'è più nel centro.');
   return { m: m, row: row };
 }
 
 async function getCasello(request, env, me, cid, id) {
   const r = (await caselloFor(env, me, cid, id)).row;
   return json(request, { id: r.id, persona: r.persona, nome: r.nome, dati: r.dati, versione: r.versione, inviato_il: r.inviato_il,
-    mio: r.account_id === me.id, correzione: r.correzione, nota: r.nota, corretto_da: r.corretto_da, corretto_il: r.corretto_il });
+    mio: r.account_id === me.id, correzione: r.correzione, nota: r.nota, corretto_da: r.corretto_da, corretto_il: r.corretto_il,
+    richiesta: r.richiesta, richiesto_da: r.richiesto_da, richiesto_il: r.richiesto_il, libera: !!r.libera, lasciata: r.account_id === null });
 }
 
 // A director or team leader corrects a casello: it waits for the postman, who sees what changed and chooses.
@@ -717,12 +725,34 @@ async function correctCasello(request, env, me, cid, id) {
   return json(request, { ok: true, corretto_il: now });
 }
 
-// The postman keeps his own (or the boss takes his correction back).
+// The postman keeps his own, correction and request (or the boss takes them back).
 async function dropCorrection(request, env, me, cid, id) {
   const { m, row } = await caselloFor(env, me, cid, id);
   if (row.account_id !== me.id && !isBoss(m)) throw new UserError(403, 'Non puoi farlo.');
-  await env.DB.prepare('UPDATE caselli SET correzione = NULL, nota = NULL, corretto_da = NULL, corretto_il = NULL WHERE centro_id = ? AND id = ?')
-    .bind(m.centro_id, row.id).run();
+  await env.DB.prepare(`UPDATE caselli SET correzione = NULL, nota = NULL, corretto_da = NULL, corretto_il = NULL,
+    richiesta = NULL, richiesto_da = NULL, richiesto_il = NULL WHERE centro_id = ? AND id = ?`).bind(m.centro_id, row.id).run();
+  return json(request, { ok: true });
+}
+
+// A boss asks the postman for a change, in words: the postman decides and makes it (or not). Empty text: asked no more.
+async function askChange(request, env, me, cid, id) {
+  const { m, row } = await caselloFor(env, me, cid, id);
+  if (!isBoss(m)) throw new UserError(403, 'Solo il direttore e i capisquadra chiedono le modifiche.');
+  const b = await body(request);
+  const text = String(b.testo || '').trim().slice(0, 1000);
+  await env.DB.prepare('UPDATE caselli SET richiesta = ?, richiesto_da = ?, richiesto_il = ? WHERE centro_id = ? AND id = ?')
+    .bind(text || null, text ? m.persona : null, text ? Date.now() : null, m.centro_id, row.id).run();
+  return json(request, { ok: true });
+}
+
+// The postman who arrives takes a zone without a postman: he has already sent it as his own (`nuovo`), and the old one goes.
+async function takeZone(request, env, me, cid, id) {
+  const { m, row } = await caselloFor(env, me, cid, id);
+  if (!row.libera && row.account_id !== null) throw new UserError(409, 'Questa zona ha già il suo postino.');
+  const b = await body(request);
+  const mine = await env.DB.prepare('SELECT 1 FROM caselli WHERE centro_id = ? AND id = ? AND account_id = ?').bind(m.centro_id, workId(b.nuovo), me.id).first();
+  if (!mine) throw new UserError(400, 'Prima manda al centro la tua copia della zona.');
+  await env.DB.prepare('DELETE FROM caselli WHERE centro_id = ? AND id = ?').bind(m.centro_id, row.id).run();
   return json(request, { ok: true });
 }
 
@@ -736,7 +766,7 @@ async function removeCasello(request, env, me, cid, id) {
 async function centreRoutes(request, env, me, path, m) {
   if (path === '/api/centri' && m === 'GET') return myCentres(request, env, me);
   if (path === '/api/centri/entra' && m === 'POST') return joinCentre(request, env, me);
-  const r = /^\/api\/centri\/([^/]+)(?:\/(codici|membri|caselli)(?:\/([^/]+)(?:\/(correzione))?)?)?$/.exec(path);
+  const r = /^\/api\/centri\/([^/]+)(?:\/(codici|membri|caselli)(?:\/([^/]+)(?:\/(correzione|richiesta|prendi))?)?)?$/.exec(path);
   if (!r) return null;
   const [, cid, what, a, sub] = r;
   if (!what && m === 'GET') return centre(request, env, me, cid);
@@ -748,8 +778,10 @@ async function centreRoutes(request, env, me, path, m) {
   if (what === 'caselli' && a && !sub && m === 'PUT') return sendCasello(request, env, me, cid, a);
   if (what === 'caselli' && a && !sub && m === 'GET') return getCasello(request, env, me, cid, a);
   if (what === 'caselli' && a && !sub && m === 'DELETE') return removeCasello(request, env, me, cid, a);
-  if (what === 'caselli' && a && sub && m === 'PUT') return correctCasello(request, env, me, cid, a);
-  if (what === 'caselli' && a && sub && m === 'DELETE') return dropCorrection(request, env, me, cid, a);
+  if (sub === 'correzione' && m === 'PUT') return correctCasello(request, env, me, cid, a);
+  if (sub === 'correzione' && m === 'DELETE') return dropCorrection(request, env, me, cid, a);
+  if (sub === 'richiesta' && m === 'PUT') return askChange(request, env, me, cid, a);
+  if (sub === 'prendi' && m === 'POST') return takeZone(request, env, me, cid, a);
   return null;
 }
 

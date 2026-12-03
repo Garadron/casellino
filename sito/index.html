@@ -18,7 +18,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>window.CASELLINO_VERSION = '0.55.0';
+<script>window.CASELLINO_VERSION = '0.56.0';
 // day or night chosen with the sun / moon button (kept on the device), before the page is drawn; otherwise it follows the device
 (function () { var t = ''; try { t = localStorage.getItem('casellino.tema') || ''; } catch (e) {}
   if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); })();</script>
@@ -1869,7 +1869,7 @@ dialog.home { width: min(560px, calc(100vw - 32px)); }
 <path d="M300 150 L340 108 L350 118 L310 160 L296 164 Z" fill="#ffd23f" stroke="#2b1d12" stroke-width="2.5" stroke-linejoin="round"/>
 </svg>
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
-        <p class="tut-bubble"><b class="tut-title">15 · Il centro</b>Il casello è pronto da stampare? In «Altro» c'è <b>«🏢 Il centro»</b>: con il codice che ti dà il direttore o il caposquadra entri nel centro e premi <b>«📤 Manda al centro»</b>. I capi vedono chi l'ha mandato e chi no, e se correggono qualcosa ti arriva l'avviso: guardi <b>che cosa cambia</b> e scegli tu se prenderla o tenere il tuo.</p></div>
+        <p class="tut-bubble"><b class="tut-title">15 · Il centro</b>Il casello è pronto da stampare? In «Altro» c'è <b>«🏢 Il centro»</b>: con il codice che ti dà il direttore o il caposquadra entri nel centro e premi <b>«📤 Manda al centro»</b>. I capi vedono chi l'ha mandato e chi no, e ti <b>chiedono</b> le modifiche con un messaggio: <b>decidi tu</b>, perché la zona la conosci tu. Se ti aiutano correggendo, guardi che cosa cambia e scegli se prenderlo. Sei appena arrivato in una zona? «Prendi questa zona».</p></div>
     </section>
     <section class="tut-page" data-tasto=".menu:not(.print-menu) > summary" hidden>
       <svg class="tut-pic" viewBox="0 0 360 176" role="img" aria-label="Il postino saluta: senza foto si scrive a mano, con «Come si scrive»">
@@ -12383,6 +12383,8 @@ var qrcode = function() {
   // Only the essentials of each version, newest first. Shown once by itself, on entering or signing in after an
   // update; always there from «🆕 Novità». A version with nothing new to see adds nothing here.
   const NEWS = [
+    { v: '0.56.0', data: '3 dicembre 2026', cose: [
+      'Nel centro decide il postino: il caposquadra e il direttore ti chiedono le modifiche con un messaggio, e correggono solo per aiutarti. Le zone senza postino le preparano loro, e chi arriva le prende.'] },
     { v: '0.55.0', data: '3 dicembre 2026', cose: [
       'Chi abita al civico: tocca una casella e scrivi nome e cognome, se c\'è il citofono e la cassetta, con la data dell\'ultimo controllo. Restano solo sul tuo dispositivo.'] },
     { v: '0.54.0', data: '3 dicembre 2026', cose: [
@@ -13195,7 +13197,7 @@ var qrcode = function() {
   // Everybody: the casello open now, sent or to send, and the corrections waiting.
   function centreMine(box, d) {
     const p = state.project;
-    const sent = d.caselli.filter(function (c) { return c.account_id === d.io.account; });
+    const sent = d.caselli.filter(function (c) { return c.account_id === d.io.account && !c.libera; });
     const here = p.cloud && sent.find(function (c) { return c.id === p.cloud.id; });
     const sec = h('section', { class: 'centre-sec' }, h('h3', null, 'I tuoi caselli nel centro'));
     if (centreEdit) sec.append(h('p', { class: 'small muted' }, 'Stai correggendo un casello: prima mandalo o chiudilo.'));
@@ -13203,6 +13205,8 @@ var qrcode = function() {
     else sec.append(h('p', null, h('button', { type: 'button', class: 'primary centre-send', onclick: function () { sendToCentre(d); } },
       here ? '📤 Rimanda al centro «' + workName(p) + '»' : '📤 Manda al centro «' + workName(p) + '»'),
     h('span', { class: 'small muted' }, here ? ' L\'ultima volta l\'hai mandato il ' + dateText(here.inviato_il) + '.' : ' Quando il casello è pronto da stampare.')));
+    if (!centreEdit && !isEmptyProject() && d.membri) sec.append(h('p', { class: 'small' }, h('button', { type: 'button', class: 'centre-free', onclick: function () { sendToCentre(d, true); } },
+      '📦 Mandalo come zona da assegnare'), ' Per una zona senza postino: la prepari tu, e chi arriva la prende.'));
     if (!sent.length) sec.append(h('p', { class: 'small muted' }, 'Non hai ancora mandato niente.'));
     sent.forEach(function (c) {
       const li = h('div', { class: 'centre-item' + (c.corretto ? ' waiting' : '') },
@@ -13213,18 +13217,63 @@ var qrcode = function() {
           } }, 'Togli dal centro')));
       if (c.corretto) li.append(h('p', { class: 'centre-fix' }, '✏️ ' + c.corretto_da + ' l\'ha corretto il ' + dateText(c.corretto_il) +
         (c.nota ? ': «' + c.nota + '»' : '.') + ' ', h('button', { type: 'button', class: 'primary', onclick: function () { showCorrection(d, c); } }, 'Guarda che cosa cambia')));
+      if (c.richiesta) li.append(h('p', { class: 'centre-fix centre-ask' }, '✉️ ' + c.richiesto_da + ' ti chiede, il ' + dateText(c.richiesto_il) + ': «' + c.richiesta + '». ' +
+        'Decidi tu: se la fai, rimanda il casello e la richiesta si chiude. ',
+        h('button', { type: 'button', class: 'link-btn', onclick: async function () {
+          if (!confirm('Lasci il casello com\'è? La richiesta di ' + c.richiesto_da + ' si chiude.')) return;
+          try { await api('DELETE', '/api/centri/' + d.centro.id + '/caselli/' + c.id + '/correzione'); renderCentre('Richiesta chiusa: il casello resta com\'è.'); } catch (e) { toast(e.message); }
+        } }, 'Non serve')));
       sec.append(li);
+    });
+    box.append(sec);
+    centreFree(box, d);
+  }
+
+  async function sendToCentre(d, free) {
+    if (!state.project.cloud) await cloudSave(false);
+    const p = state.project;
+    if (!p.cloud) { toast('Prima il casello si deve salvare nel tuo account: controlla la connessione.'); return; }
+    if (free && !confirm('Mando «' + workName(p) + '» al centro come zona da assegnare? Chi arriva in quella zona la prende e diventa sua.')) return;
+    try {
+      await api('PUT', '/api/centri/' + d.centro.id + '/caselli/' + p.cloud.id, { nome: workName(p), dati: workCopy(p), libera: !!free });
+      renderCentre(free ? 'Mandato come zona da assegnare.' : 'Mandato al centro «' + d.centro.nome + '».');
+    } catch (e) { toast(e.message); }
+  }
+
+  // The zones without a postman (prepared by a boss, or left by who is gone): the postman who arrives takes one.
+  function centreFree(box, d) {
+    if (!d.libere || !d.libere.length) return;
+    const sec = h('section', { class: 'centre-sec' }, h('h3', null, 'Zone senza postino'),
+      h('p', { class: 'small muted' }, d.membri ? 'Le hai preparate voi capi, o le ha lasciate chi non c\'è più: chi arriva le prende.' : 'Sei appena arrivato in una di queste zone? Prendila: diventa un tuo lavoro.'));
+    d.libere.forEach(function (z) {
+      sec.append(h('div', { class: 'centre-item centre-casello' }, h('span', null, '📦 ' + z.nome, h('span', { class: 'small muted' },
+        z.lasciata ? ' · di chi non c\'è più' : ' · preparata da ' + z.persona + ', il ' + dateText(z.inviato_il))),
+        h('span', { class: 'actions-inline' },
+          d.membri ? h('button', { type: 'button', onclick: function () { correctCasello(d, { id: z.id }); } }, 'Apri e prepara') : null,
+          h('button', { type: 'button', class: d.membri ? '' : 'primary', onclick: function () { takeFree(d, z); } }, 'Prendi questa zona'))));
     });
     box.append(sec);
   }
 
-  async function sendToCentre(d) {
-    if (!state.project.cloud) await cloudSave(false);
-    const p = state.project;
-    if (!p.cloud) { toast('Prima il casello si deve salvare nel tuo account: controlla la connessione.'); return; }
+  async function takeFree(d, z) {
+    if (centreEdit) { toast('Stai correggendo un casello: prima mandalo o chiudilo.'); return; }
+    if (!confirm('Prendi «' + z.nome + '»? Si apre come tuo lavoro nuovo e nel centro diventa tua. Il lavoro aperto adesso resta nel tuo account.')) return;
+    let r;
+    try { r = await api('GET', '/api/centri/' + d.centro.id + '/caselli/' + z.id); } catch (e) { toast(e.message); return; }
+    if (state.project.cloud && !isEmptyProject()) await cloudSave(false);
+    const p = C.sanitizeProject(JSON.parse(r.dati));
+    p.cloud = null;
+    state.project = p;
+    state.current = 0; state.selected = null; state.caret = null;
+    C.assignColors(p);
+    renderAll();
+    storeSave.now();
+    await cloudSave(false);
+    if (!state.project.cloud) { toast('Non riesco a salvarla nel tuo account: controlla la connessione e riprova.'); return; }
     try {
       await api('PUT', '/api/centri/' + d.centro.id + '/caselli/' + p.cloud.id, { nome: workName(p), dati: workCopy(p) });
-      renderCentre('Mandato al centro «' + d.centro.nome + '».');
+      await api('POST', '/api/centri/' + d.centro.id + '/caselli/' + z.id + '/prendi', { nuovo: p.cloud.id });
+      renderCentre('«' + z.nome + '» ora è tua: è il lavoro aperto.');
     } catch (e) { toast(e.message); }
   }
 
@@ -13293,9 +13342,10 @@ var qrcode = function() {
   function centrePeople(box, d) {
     const sec = h('section', { class: 'centre-sec' }, h('h3', null, 'Le persone del centro'));
     const byPerson = {};
-    d.caselli.forEach(function (c) { (byPerson[c.account_id || ''] = byPerson[c.account_id || ''] || []).push(c); });
+    d.caselli.forEach(function (c) { if (!c.libera && c.account_id) (byPerson[c.account_id] = byPerson[c.account_id] || []).push(c); });
     const missing = d.membri.filter(function (m) { return m.ruolo === 'postino' && !byPerson[m.account_id]; }).length;
-    sec.append(h('p', { class: 'small' }, d.caselli.length + (d.caselli.length === 1 ? ' casello mandato' : ' caselli mandati') +
+    const own = d.caselli.filter(function (c) { return !c.libera && c.account_id; }).length;
+    sec.append(h('p', { class: 'small' }, own + (own === 1 ? ' casello mandato' : ' caselli mandati') +
       (missing ? ' · ' + missing + (missing === 1 ? ' postino non ha' : ' postini non hanno') + ' ancora mandato il suo' : '')));
     d.membri.forEach(function (m) {
       const mine = byPerson[m.account_id] || [];
@@ -13318,19 +13368,23 @@ var qrcode = function() {
       if (acts.childNodes.length) row.append(acts);
       sec.append(row);
     });
-    const gone = byPerson[''] || [];
-    if (gone.length) {
-      sec.append(h('h4', null, 'Caselli di chi non c\'è più'), h('p', { class: 'small muted' }, 'Restano qui: sono il file della zona, per chi la prende dopo.'));
-      gone.forEach(function (c) { sec.append(h('div', { class: 'centre-item' }, caselloRow(d, c))); });
-    }
     box.append(sec);
   }
 
+  // The postman decides (Garadron, 3 December 2026): the boss asks for a change in words; he corrects by himself
+  // only to help, and even then the postman chooses whether to take it.
   function caselloRow(d, c) {
     return h('div', { class: 'centre-casello' },
       h('span', null, '📦 ' + c.nome, h('span', { class: 'small muted' }, ' · mandato il ' + dateText(c.inviato_il) +
-        (c.corretto ? ' · corretto da ' + c.corretto_da + ', aspetta la risposta' : ''))),
-      h('button', { type: 'button', onclick: function () { correctCasello(d, c); } }, 'Apri e correggi'));
+        (c.corretto ? ' · corretto da ' + c.corretto_da + ', aspetta la risposta' : '') +
+        (c.richiesta ? ' · ' + c.richiesto_da + ' ha chiesto: «' + c.richiesta + '»' : ''))),
+      h('span', { class: 'actions-inline' },
+        h('button', { type: 'button', class: 'primary centre-ask-btn', onclick: async function () {
+          const text = prompt('Che cosa chiedi a ' + c.persona + ' per «' + c.nome + '»? Decide lui se e come farlo.', c.richiesta || '');
+          if (text === null) return;
+          try { await api('PUT', '/api/centri/' + d.centro.id + '/caselli/' + c.id + '/richiesta', { testo: text }); renderCentre(text.trim() ? 'Richiesta mandata a ' + c.persona + '.' : 'Richiesta tolta.'); } catch (e) { toast(e.message); }
+        } }, c.richiesta ? '✉️ Cambia la richiesta' : '✉️ Chiedi una modifica'),
+        h('button', { type: 'button', onclick: function () { correctCasello(d, c); } }, 'Correggi tu, per aiutarlo')));
   }
 
   // A boss opens a casello: it takes the place of his own work until he sends the correction or closes it.
@@ -13342,7 +13396,7 @@ var qrcode = function() {
     storeSave.now();
     const p = C.sanitizeProject(JSON.parse(r.correzione || r.dati));
     p.cloud = null;
-    centreEdit = { cid: d.centro.id, centro: d.centro.nome, id: r.id, persona: r.persona, nome: r.nome, own: state.project };
+    centreEdit = { cid: d.centro.id, centro: d.centro.nome, id: r.id, persona: r.persona, nome: r.nome, own: state.project, free: !!(r.libera || r.lasciata) };
     state.project = p;
     state.current = 0; state.selected = null; state.caret = null;
     C.assignColors(p);
@@ -13360,9 +13414,11 @@ var qrcode = function() {
       document.querySelector('header.bar').after(band);
     }
     band.textContent = '';
-    band.append(h('span', null, '✏️ Stai correggendo il casello di ', h('b', null, centreEdit.persona), ' · ' + centreEdit.nome + '. Il tuo lavoro è al sicuro.'),
+    band.append(centreEdit.free
+      ? h('span', null, '📦 Stai preparando la zona da assegnare ', h('b', null, centreEdit.nome), '. Il tuo lavoro è al sicuro.')
+      : h('span', null, '✏️ Stai correggendo il casello di ', h('b', null, centreEdit.persona), ' · ' + centreEdit.nome + '. Il tuo lavoro è al sicuro.'),
       h('span', { class: 'actions-inline' },
-        h('button', { type: 'button', class: 'primary', onclick: sendCorrection }, '📤 Manda la correzione'),
+        h('button', { type: 'button', class: 'primary', onclick: sendCorrection }, centreEdit.free ? '📤 Manda la zona aggiornata' : '📤 Manda la correzione'),
         h('button', { type: 'button', onclick: function () {
           if (!confirm('Chiudo senza mandare? Le modifiche a questo casello si perdono.')) return;
           closeCorrection('Chiuso senza mandare.');
@@ -13371,6 +13427,13 @@ var qrcode = function() {
 
   async function sendCorrection() {
     const e = centreEdit;
+    if (e.free) {   // a zone without a postman: the prepared copy is updated as it is
+      try {
+        await api('PUT', '/api/centri/' + e.cid + '/caselli/' + e.id, { nome: workName(state.project), dati: workCopy(state.project), libera: true });
+        closeCorrection('Zona da assegnare aggiornata.');
+      } catch (err) { toast(err.message); }
+      return;
+    }
     const nota = prompt('Una nota per ' + e.persona + ': che cosa hai cambiato? (puoi lasciarla vuota)', '');
     if (nota === null) return;
     try {
@@ -13434,7 +13497,7 @@ var qrcode = function() {
     try {
       const list = (await api('GET', '/api/centri')).centri;
       const fix = list.find(function (c) { return c.correzioni > 0; });
-      if (fix) toast('✏️ Nel centro «' + fix.nome + '» c\'è una correzione al tuo casello: Altro → 🏢 Il centro.');
+      if (fix) toast('✏️ Nel centro «' + fix.nome + '» c\'è una richiesta o una correzione per il tuo casello: Altro → 🏢 Il centro.');
     } catch (e) { /* only a notice */ }
   }
 
@@ -14158,7 +14221,7 @@ var qrcode = function() {
     [/^🔗 Lega/, '🔗 Lega a un\'altra casella', 'Dà lo stesso simbolino (cerchio, stella, luna…) a due o più caselle, anche di vie diverse.', 'Quando la posta di chi abita lì la porti in un altro posto: per esempio i padroni di un bar, a cui la porti al bar.', 'Premi il tasto e poi tocca l\'altra casella nella striscia. Il simbolino ha un colore che si vede bene sulle vie di tutte e due. In «Stampa» scegli se averli dentro le strisce o su carta adesiva.'],
     [/^✖ Togli il simbolino/, '✖ Togli il simbolino', 'Toglie il simbolino da questa casella.', 'Quando qualcuno cambia casa e la posta torna a casa sua.', 'Se restava una casella sola con quel simbolino, lo toglie anche da lì.'],
     [/^🔎 Controllo anomalie/, '🔎 Controllo anomalie', 'Controlla l\'ordine dei civici in ogni via e piazza di tutto il casello, e i civici ripetuti.', 'Per trovare i numeri scritti fuori posto (per fretta, o aggiunti dopo), come 1, 3, 5, 9, 7, e quelli scritti più volte.', 'Mostra in giallo i civici fuori posto, riga per riga, con «Vai alla riga». Non cambia niente: un disordine voluto lo lasci, uno sbagliato lo correggi tu nel giro.'],
-    ['#btn-centre', '🏢 Il centro', 'Il posto comune dove si raccolgono i caselli finiti di tutte le zone.', 'Quando il casello è pronto da stampare, o quando sei caposquadra o direttore.', 'Entri con il codice che ti dà chi sta sopra di te: il ruolo arriva con il codice. Il postino manda il suo casello; il direttore e i capisquadra vedono chi l\'ha mandato e chi no, e correggono quello che non va. La correzione arriva al postino, che guarda che cosa cambia e sceglie se prenderla.'],
+    ['#btn-centre', '🏢 Il centro', 'Il posto comune dove si raccolgono i caselli finiti di tutte le zone.', 'Quando il casello è pronto da stampare, o quando sei caposquadra o direttore.', 'Entri con il codice che ti dà chi sta sopra di te: il ruolo arriva con il codice. Il postino manda il suo casello; il direttore e i capisquadra vedono chi l\'ha mandato e chi no, e chiedono le modifiche con un messaggio: decide il postino. Correggono solo per aiutarlo (e lui sceglie se prendere la correzione) o per preparare una zona senza postino.'],
     ['#btn-fill, .fill-btn', '➕ Completa il casello', 'Le caselle con due civici (per esempio 1/3) che si possono dividere in due.', 'Quando alla fine del casello restano caselle libere, per completarlo.', 'Dice quante caselle restano libere e quali vie hanno caselle con due civici. Spunti quelle da dividere: il contatore dice quante ne restano libere, e non ti lascia andare oltre il casello. «Rimetti com\'era» torna indietro.'],
     [/^🔒 Blocca/, '🔒 Blocca il giro controllato', 'Blocca vie e civici di questa sottozona.', 'Così non si cambiano per sbaglio dopo averli controllati.', 'Si sblocca quando vuoi con «Sblocca».'],
     ['.cell.top', 'Una casella', 'Una casella del casello, con il suo civico.', 'Qui vedi come uscirà la striscia stampata.', 'Toccala per vedere via e civico e per i tasti: collega 👥, simbolino 🔗, mappa. Riga spessa sotto il numero: la porta un collega. Simbolino nell\'angolo: è legata ad altre caselle con lo stesso simbolino.'],

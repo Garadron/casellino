@@ -1,5 +1,24 @@
 # Registro delle versioni
 
+## v0.56.0 · 2026-12-03 · Nel centro decide il postino
+
+Garadron, 3 dicembre 2026: «per le modifiche al [casello], comunque anche direttore e caposquadra le possono chiedere,
+perché comunque è il [postino] quello che decide e che sa che cosa succede [...] Loro possono magari intervenire se
+proprio c'è la necessità di aiutare il [postino] [...] o magari quella zona è vuota e non c'è nessuno [...] O la
+preparano per chi deve arrivare».
+- **«✉️ Chiedi una modifica»** è il primo tasto del caposquadra e del direttore su ogni casello: un messaggio, che il
+  postino vede nel centro («Carlo ti chiede…: decidi tu»). Se la fa, rimanda il casello e la richiesta si chiude da
+  sola; se non serve, «Non serve». L'avviso all'entrata conta anche le richieste.
+- **«Correggi tu, per aiutarlo»**: la correzione diretta resta, ma per aiutare; arriva come prima e il postino sceglie.
+- **Le zone senza postino**: un capo manda il casello aperto con «📦 Mandalo come zona da assegnare»; le zone
+  preparate e quelle lasciate da chi non c'è più stanno in «Zone senza postino». I capi le aprono e le aggiornano
+  («Apri e prepara»); il postino che arriva preme **«Prendi questa zona»**: diventa un suo lavoro e nel centro è sua.
+- **Server**: migrazione `0007_richieste.sql` (solo colonne nuove) e le strade `…/richiesta` e `…/prendi`.
+- **Tutorial** (passo 15), «tieni premuto», Novità aggiornati. **Prove**: `tests/test_centro.js` e
+  `tests/test_centro_pagina.js` con richieste e zone da assegnare.
+- File: `server/migrations/0007_richieste.sql`, `server/src/worker.js`, `app/src/ui.js`, `tools/tutorial.py`, `tests/`,
+  `CLAUDE.md`.
+
 ## v0.55.0 · 2026-12-03 · Chi abita al civico: i nominativi scritti a mano
 
 Richiesta di Garadron del 3 dicembre 2026 (detta nella chat di Archivista): per ogni civico le foto di citofono e
