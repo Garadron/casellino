@@ -101,7 +101,9 @@
     } catch (e) { return null; }
   }
 
+  let centreEdit = null;   // { cid, id, persona, nome, own }: a boss correcting a casello of the centre (see «Il centro»)
   const storeSave = debounce(function () {
+    if (centreEdit) return;   // correcting somebody else's casello: this device keeps its own work
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(state.project));
       const d = new Date();
@@ -116,7 +118,7 @@
     if (account.token && state.project.cloud) state.project.cloud.pending = true;
     account.edits = (account.edits || 0) + 1;
     storeSave();
-    if (typeof cloudSaveLater === 'function' && account.token) cloudSaveLater();
+    if (typeof cloudSaveLater === 'function' && account.token && !centreEdit) cloudSaveLater();
   }
 
   // ------------------------------------------------------------ top fields and tabs
@@ -3158,6 +3160,8 @@
   // Only the essentials of each version, newest first. Shown once by itself, on entering or signing in after an
   // update; always there from «🆕 Novità». A version with nothing new to see adds nothing here.
   const NEWS = [
+    { v: '0.54.0', data: '3 dicembre 2026', cose: [
+      'Il centro (in «Altro»): con il codice del direttore o del caposquadra mandi il tuo casello finito al centro. I capi vedono chi l\'ha mandato e chi no, e se correggono qualcosa scegli tu se prenderlo.'] },
     { v: '0.53.0', data: '1 dicembre 2026', cose: [
       'Completa il casello: se alla fine restano caselle libere, Casellino te lo dice e ti mostra le vie con due civici nella stessa casella. Spunti quelle da dividere, finché il casello è pieno.'] },
     { v: '0.52.0', data: '30 novembre 2026', cose: [
@@ -3440,7 +3444,7 @@
 
   // Saves the open work in the account (empty works are not saved). One save at a time.
   async function cloudSave(force, leaving) {
-    if (!account.token || isEmptyProject()) return;
+    if (!account.token || isEmptyProject() || centreEdit) return;
     if (account.saving) { account.again = true; return; }
     account.saving = true;
     const p = state.project;
@@ -3671,6 +3675,7 @@
       await cloudSave(false);
       if (state.project.cloud) toast('Il lavoro aperto ora è salvato anche nel tuo account.');
     } else if (state.project.cloud) syncFromAccount();
+    setTimeout(centreNotice, 3000);
     if (!fromGate) {
       if (mode === 'registrati') tutorialAfterAccount = true;
       renderAccountDialog({ done: mode === 'registrati' ? 'Account creato.' : (mode === 'recupera' ? 'Password cambiata: gli altri dispositivi sono usciti.' : '') });
@@ -3802,6 +3807,333 @@
   function openAccount() {
     renderAccountDialog();
     $('dlg-account').showModal();
+  }
+
+  // ------------------------------------------------------------ the centre (Garadron, 3 December 2026)
+
+  /*
+   * «Il centro»: when the casello of a zone is ready, the postman sends it to the centre, where the director and the
+   * team leaders see who sent it and who did not, and correct what is wrong. The correction waits for the postman: he
+   * sees what changed and takes it or keeps his own. Roles come only with a code from who is above (server: /api/centri).
+   */
+  const ROLE_NAMES = { direttore: 'direttore', caposquadra: 'caposquadra', postino: 'postino' };
+  const centreState = { list: null, current: '' };
+  const dateText = function (t) { return new Date(t).toLocaleString('it-IT', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+  const workCopy = function (p) { return JSON.stringify(Object.assign({}, p, { cloud: null })); };
+
+  async function openCentre(cid) {
+    document.querySelectorAll('.menu').forEach(function (m) { m.open = false; });
+    if (!account.token) { toast('Il centro si usa con l\'account: entra prima.'); return; }
+    if (cid) centreState.current = cid;
+    if (!$('dlg-centre').open) $('dlg-centre').showModal();
+    await renderCentre();
+  }
+
+  async function renderCentre(note) {
+    const box = $('centre-body');
+    box.textContent = '';
+    if (note) box.append(h('p', { class: 'done-note' }, note));
+    box.append(h('p', { class: 'muted' }, 'Carico…'));
+    let list;
+    try { list = (await api('GET', '/api/centri')).centri; } catch (e) { box.lastChild.textContent = e.message; return; }
+    centreState.list = list;
+    box.lastChild.remove();
+    if (!list.length) { centreJoin(box, true); return; }
+    if (!list.some(function (c) { return c.id === centreState.current; })) centreState.current = list[0].id;
+    if (list.length > 1) {
+      const pick = h('select', { 'aria-label': 'Il centro', onchange: function () { centreState.current = pick.value; renderCentre(); } });
+      list.forEach(function (c) { pick.append(h('option', { value: c.id, selected: c.id === centreState.current }, c.nome + ' · ' + ROLE_NAMES[c.ruolo])); });
+      box.append(h('p', null, pick));
+    }
+    let d;
+    try { d = await api('GET', '/api/centri/' + centreState.current); } catch (e) { box.append(h('p', { class: 'bad' }, e.message)); return; }
+    $('centre-title').textContent = '🏢 ' + d.centro.nome;
+    box.append(h('p', { class: 'small muted' }, 'Sei ' + d.io.persona + ', ' + ROLE_NAMES[d.io.ruolo] + '.'));
+    centreMine(box, d);
+    if (d.membri) { centrePeople(box, d); centreCodes(box, d); }
+    const bottom = h('p', { class: 'actions-inline account-end' });
+    bottom.append(h('button', { type: 'button', class: 'link-btn', onclick: function () { box.textContent = ''; centreJoin(box, false); } }, 'Ho un codice per un altro centro o un altro ruolo'));
+    bottom.append(h('button', { type: 'button', onclick: async function () {
+      if (!confirm('Esci dal centro «' + d.centro.nome + '»? I caselli che hai mandato restano lì. Per rientrare ti serve un codice nuovo.')) return;
+      try { await api('DELETE', '/api/centri/' + d.centro.id + '/membri/' + d.io.account); renderCentre('Sei uscito dal centro.'); } catch (e) { toast(e.message); }
+    } }, 'Esci dal centro'));
+    if (d.io.ruolo === 'direttore') bottom.append(h('button', { type: 'button', class: 'danger', onclick: async function () {
+      if (!confirm('Elimino il centro «' + d.centro.nome + '», con tutti i caselli che gli hanno mandato? Ognuno tiene il suo nel suo account. Non si torna indietro.')) return;
+      try { await api('DELETE', '/api/centri/' + d.centro.id); centreState.current = ''; renderCentre('Centro eliminato.'); } catch (e) { toast(e.message); }
+    } }, 'Elimina il centro'));
+    box.append(bottom);
+  }
+
+  // No centre yet (or one more): the code from who is above. A director's first code also asks the name of the centre.
+  function centreJoin(box, first) {
+    $('centre-title').textContent = '🏢 Il centro';
+    if (first) box.append(h('p', null, 'Il centro raccoglie i caselli finiti di tutte le zone. Il direttore e i capisquadra vedono chi ha ' +
+      'mandato il suo e chi no, e possono correggere quello che non va: la correzione arriva a te, e scegli tu se prenderla.'),
+    h('p', null, 'Per entrare ti serve il codice che ti dà il direttore o il caposquadra. Il ruolo arriva con il codice.'));
+    const code = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'characters', placeholder: 'XXXX-XXXX', 'aria-label': 'Il codice', maxlength: '12' });
+    const name = h('input', { type: 'text', placeholder: 'Per esempio: Centro di Borgo Nuovo', 'aria-label': 'Il nome del centro', maxlength: '80' });
+    const nameRow = h('label', { class: 'field', hidden: true }, 'Come si chiama il tuo centro? ', name);
+    const out = h('p', { class: 'small', role: 'status' });
+    const form = h('form', { class: 'centre-join', onsubmit: async function (e) {
+      e.preventDefault();
+      out.textContent = '';
+      try {
+        const r = await api('POST', '/api/centri/entra', { codice: code.value, nome: name.value });
+        centreState.current = r.centro.id;
+        renderCentre('Sei nel centro «' + r.centro.nome + '» come ' + ROLE_NAMES[r.ruolo] + '.');
+      } catch (err) {
+        if (err.data && err.data.motivo === 'serve_nome') { nameRow.hidden = false; name.focus(); out.textContent = 'È un codice da direttore: scrivi il nome del centro che crei.'; return; }
+        out.textContent = err.message;
+      }
+    } }, h('label', { class: 'field' }, 'Il tuo codice ', code), nameRow, h('p', null, h('button', { type: 'submit', class: 'primary' }, 'Entra')), out);
+    box.append(form);
+    if (!first) box.append(h('p', null, h('button', { type: 'button', class: 'link-btn', onclick: function () { renderCentre(); } }, '◀ Torna al centro')));
+  }
+
+  // Everybody: the casello open now, sent or to send, and the corrections waiting.
+  function centreMine(box, d) {
+    const p = state.project;
+    const sent = d.caselli.filter(function (c) { return c.account_id === d.io.account; });
+    const here = p.cloud && sent.find(function (c) { return c.id === p.cloud.id; });
+    const sec = h('section', { class: 'centre-sec' }, h('h3', null, 'I tuoi caselli nel centro'));
+    if (centreEdit) sec.append(h('p', { class: 'small muted' }, 'Stai correggendo un casello: prima mandalo o chiudilo.'));
+    else if (isEmptyProject()) sec.append(h('p', { class: 'small muted' }, 'Apri il casello della tua zona per mandarlo al centro.'));
+    else sec.append(h('p', null, h('button', { type: 'button', class: 'primary centre-send', onclick: function () { sendToCentre(d); } },
+      here ? '📤 Rimanda al centro «' + workName(p) + '»' : '📤 Manda al centro «' + workName(p) + '»'),
+    h('span', { class: 'small muted' }, here ? ' L\'ultima volta l\'hai mandato il ' + dateText(here.inviato_il) + '.' : ' Quando il casello è pronto da stampare.')));
+    if (!sent.length) sec.append(h('p', { class: 'small muted' }, 'Non hai ancora mandato niente.'));
+    sent.forEach(function (c) {
+      const li = h('div', { class: 'centre-item' + (c.corretto ? ' waiting' : '') },
+        h('div', { class: 'centre-casello' }, h('span', null, h('b', null, c.nome), h('span', { class: 'small muted' }, ' · mandato il ' + dateText(c.inviato_il))),
+          h('button', { type: 'button', class: 'link-btn', onclick: async function () {
+            if (!confirm('Tolgo «' + c.nome + '» dal centro? Nel tuo account resta. Lo puoi rimandare quando vuoi.')) return;
+            try { await api('DELETE', '/api/centri/' + d.centro.id + '/caselli/' + c.id); renderCentre('Tolto dal centro.'); } catch (e) { toast(e.message); }
+          } }, 'Togli dal centro')));
+      if (c.corretto) li.append(h('p', { class: 'centre-fix' }, '✏️ ' + c.corretto_da + ' l\'ha corretto il ' + dateText(c.corretto_il) +
+        (c.nota ? ': «' + c.nota + '»' : '.') + ' ', h('button', { type: 'button', class: 'primary', onclick: function () { showCorrection(d, c); } }, 'Guarda che cosa cambia')));
+      sec.append(li);
+    });
+    box.append(sec);
+  }
+
+  async function sendToCentre(d) {
+    if (!state.project.cloud) await cloudSave(false);
+    const p = state.project;
+    if (!p.cloud) { toast('Prima il casello si deve salvare nel tuo account: controlla la connessione.'); return; }
+    try {
+      await api('PUT', '/api/centri/' + d.centro.id + '/caselli/' + p.cloud.id, { nome: workName(p), dati: workCopy(p) });
+      renderCentre('Mandato al centro «' + d.centro.nome + '».');
+    } catch (e) { toast(e.message); }
+  }
+
+  // The lines of the route that a correction removes and adds, sub-zone by sub-zone.
+  function routeChanges(before, after) {
+    const out = [];
+    const subs = after.subzones.map(function (s, i) { return { name: s.name || String(i + 1), a: (before.subzones[i] || { route: '' }).route, b: s.route }; });
+    before.subzones.slice(after.subzones.length).forEach(function (s, i) { subs.push({ name: s.name || String(after.subzones.length + i + 1), a: s.route, b: '' }); });
+    subs.forEach(function (s) {
+      const x = s.a.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+      const y = s.b.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+      const n = x.length, m = y.length;
+      const L = Array.from({ length: n + 1 }, function () { return new Array(m + 1).fill(0); });
+      for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = x[i] === y[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+      let i = 0, j = 0;
+      while (i < n || j < m) {
+        if (i < n && j < m && x[i] === y[j]) { i++; j++; } else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) out.push({ sub: s.name, add: true, text: y[j++] });
+        else out.push({ sub: s.name, add: false, text: x[i++] });
+      }
+    });
+    return out;
+  }
+
+  async function showCorrection(d, c) {
+    let r;
+    try { r = await api('GET', '/api/centri/' + d.centro.id + '/caselli/' + c.id); } catch (e) { toast(e.message); return; }
+    if (!r.correzione) { renderCentre(); return; }
+    const mine = C.sanitizeProject(JSON.parse(r.dati)), fixed = C.sanitizeProject(JSON.parse(r.correzione));
+    const box = $('centre-body');
+    box.textContent = '';
+    box.append(h('h3', null, '✏️ La correzione di ' + r.corretto_da), h('p', null, 'Al casello «' + r.nome + '», il ' + dateText(r.corretto_il) + '.'));
+    if (r.nota) box.append(h('p', { class: 'centre-fix' }, '«' + r.nota + '»'));
+    const changes = routeChanges(mine, fixed);
+    const list = h('ul', { class: 'centre-diff' });
+    changes.forEach(function (x) { list.append(h('li', { class: x.add ? 'add' : 'del' }, (x.add ? '+ ' : '− ') + 'sottozona ' + x.sub + ': ' + x.text)); });
+    if (!changes.length) list.append(h('li', { class: 'muted' }, 'Il giro è uguale: cambiano solo altre cose (i colori, i nomi, il mobile).'));
+    box.append(h('p', { class: 'small muted' }, 'In verde le righe del giro che aggiunge, in rosso quelle che toglie.'), list,
+      h('p', { class: 'actions-inline' },
+        h('button', { type: 'button', class: 'primary', onclick: function () { takeCorrection(d, r, fixed); } }, '✔ Prendi la correzione'),
+        h('button', { type: 'button', onclick: async function () {
+          if (!confirm('Tieni il tuo casello com\'è? La correzione di ' + r.corretto_da + ' si toglie.')) return;
+          try { await api('DELETE', '/api/centri/' + d.centro.id + '/caselli/' + c.id + '/correzione'); renderCentre('Hai tenuto il tuo.'); } catch (e) { toast(e.message); }
+        } }, 'Tieni il mio'),
+        h('button', { type: 'button', class: 'link-btn', onclick: function () { renderCentre(); } }, '◀ Indietro')));
+  }
+
+  // The correction becomes the postman's work (same work in his account) and goes back to the centre.
+  async function takeCorrection(d, r, fixed) {
+    let cloud = { id: r.id, versione: 0, aggiornato_il: 0 };
+    try { const w = await api('GET', '/api/lavori/' + r.id); cloud = { id: w.id, versione: w.versione, aggiornato_il: w.aggiornato_il }; } catch (e) { /* gone from the account: saved again as new */ }
+    if (state.project.cloud && state.project.cloud.id !== r.id && !isEmptyProject()) await cloudSave(false);
+    fixed.cloud = cloud;
+    state.project = fixed;
+    state.current = 0; state.selected = null; state.caret = null;
+    C.assignColors(fixed);
+    renderAll();
+    storeSave.now();
+    await cloudSave(true);
+    try {
+      await api('PUT', '/api/centri/' + d.centro.id + '/caselli/' + r.id, { nome: workName(fixed), dati: workCopy(fixed) });
+      renderCentre('Correzione presa: è il casello aperto, ed è di nuovo nel centro.');
+    } catch (e) { toast(e.message); }
+  }
+
+  // The director and the team leaders: who sent his casello and who did not, and what to open.
+  function centrePeople(box, d) {
+    const sec = h('section', { class: 'centre-sec' }, h('h3', null, 'Le persone del centro'));
+    const byPerson = {};
+    d.caselli.forEach(function (c) { (byPerson[c.account_id || ''] = byPerson[c.account_id || ''] || []).push(c); });
+    const missing = d.membri.filter(function (m) { return m.ruolo === 'postino' && !byPerson[m.account_id]; }).length;
+    sec.append(h('p', { class: 'small' }, d.caselli.length + (d.caselli.length === 1 ? ' casello mandato' : ' caselli mandati') +
+      (missing ? ' · ' + missing + (missing === 1 ? ' postino non ha' : ' postini non hanno') + ' ancora mandato il suo' : '')));
+    d.membri.forEach(function (m) {
+      const mine = byPerson[m.account_id] || [];
+      const row = h('div', { class: 'centre-item' + (m.ruolo === 'postino' && !mine.length ? ' missing' : '') },
+        h('div', null, h('b', null, m.persona), h('span', { class: 'small muted' }, ' · ' + ROLE_NAMES[m.ruolo] + ' · ' + m.utente)));
+      if (m.ruolo === 'postino' && !mine.length) row.append(h('p', { class: 'small' }, 'Non ha ancora mandato il casello.'));
+      mine.forEach(function (c) { row.append(caselloRow(d, c)); });
+      const acts = h('p', { class: 'actions-inline small' });
+      if (d.io.ruolo === 'direttore' && m.account_id !== d.io.account) {
+        const pick = h('select', { 'aria-label': 'Il ruolo di ' + m.persona, onchange: async function () {
+          try { await api('PUT', '/api/centri/' + d.centro.id + '/membri/' + m.account_id, { ruolo: pick.value }); renderCentre(m.persona + ' ora è ' + ROLE_NAMES[pick.value] + '.'); } catch (e) { toast(e.message); renderCentre(); }
+        } });
+        ['direttore', 'caposquadra', 'postino'].forEach(function (k) { pick.append(h('option', { value: k, selected: k === m.ruolo }, ROLE_NAMES[k])); });
+        acts.append(pick);
+      }
+      if (m.account_id !== d.io.account && (d.io.ruolo === 'direttore' || m.ruolo === 'postino')) acts.append(h('button', { type: 'button', class: 'danger', onclick: async function () {
+        if (!confirm('Tolgo ' + m.persona + ' dal centro? I caselli che ha mandato restano. Per rientrare gli servirà un codice nuovo.')) return;
+        try { await api('DELETE', '/api/centri/' + d.centro.id + '/membri/' + m.account_id); renderCentre(m.persona + ' non è più nel centro.'); } catch (e) { toast(e.message); }
+      } }, 'Togli dal centro'));
+      if (acts.childNodes.length) row.append(acts);
+      sec.append(row);
+    });
+    const gone = byPerson[''] || [];
+    if (gone.length) {
+      sec.append(h('h4', null, 'Caselli di chi non c\'è più'), h('p', { class: 'small muted' }, 'Restano qui: sono il file della zona, per chi la prende dopo.'));
+      gone.forEach(function (c) { sec.append(h('div', { class: 'centre-item' }, caselloRow(d, c))); });
+    }
+    box.append(sec);
+  }
+
+  function caselloRow(d, c) {
+    return h('div', { class: 'centre-casello' },
+      h('span', null, '📦 ' + c.nome, h('span', { class: 'small muted' }, ' · mandato il ' + dateText(c.inviato_il) +
+        (c.corretto ? ' · corretto da ' + c.corretto_da + ', aspetta la risposta' : ''))),
+      h('button', { type: 'button', onclick: function () { correctCasello(d, c); } }, 'Apri e correggi'));
+  }
+
+  // A boss opens a casello: it takes the place of his own work until he sends the correction or closes it.
+  async function correctCasello(d, c) {
+    if (centreEdit) { toast('Stai già correggendo un casello: prima mandalo o chiudilo.'); return; }
+    let r;
+    try { r = await api('GET', '/api/centri/' + d.centro.id + '/caselli/' + c.id); } catch (e) { toast(e.message); return; }
+    if (state.project.cloud && !isEmptyProject()) await cloudSave(false);
+    storeSave.now();
+    const p = C.sanitizeProject(JSON.parse(r.correzione || r.dati));
+    p.cloud = null;
+    centreEdit = { cid: d.centro.id, centro: d.centro.nome, id: r.id, persona: r.persona, nome: r.nome, own: state.project };
+    state.project = p;
+    state.current = 0; state.selected = null; state.caret = null;
+    C.assignColors(p);
+    $('dlg-centre').close();
+    renderAll();
+    renderCentreBand();
+    toast('Aperto il casello di ' + r.persona + (r.correzione ? ', con la correzione di ' + r.corretto_da + ' che aspetta la risposta' : '') + '.');
+  }
+
+  function renderCentreBand() {
+    let band = $('centre-band');
+    if (!centreEdit) { if (band) band.remove(); return; }
+    if (!band) {
+      band = h('div', { id: 'centre-band', class: 'centre-band', role: 'status' });
+      document.querySelector('header.bar').after(band);
+    }
+    band.textContent = '';
+    band.append(h('span', null, '✏️ Stai correggendo il casello di ', h('b', null, centreEdit.persona), ' · ' + centreEdit.nome + '. Il tuo lavoro è al sicuro.'),
+      h('span', { class: 'actions-inline' },
+        h('button', { type: 'button', class: 'primary', onclick: sendCorrection }, '📤 Manda la correzione'),
+        h('button', { type: 'button', onclick: function () {
+          if (!confirm('Chiudo senza mandare? Le modifiche a questo casello si perdono.')) return;
+          closeCorrection('Chiuso senza mandare.');
+        } }, 'Chiudi')));
+  }
+
+  async function sendCorrection() {
+    const e = centreEdit;
+    const nota = prompt('Una nota per ' + e.persona + ': che cosa hai cambiato? (puoi lasciarla vuota)', '');
+    if (nota === null) return;
+    try {
+      await api('PUT', '/api/centri/' + e.cid + '/caselli/' + e.id + '/correzione', { dati: workCopy(state.project), nota: nota });
+      closeCorrection('Correzione mandata: ' + e.persona + ' la vede e sceglie se prenderla.');
+    } catch (err) { toast(err.message); }
+  }
+
+  function closeCorrection(note) {
+    const e = centreEdit;
+    centreEdit = null;
+    state.project = e.own;
+    state.current = 0; state.selected = null; state.caret = null;
+    C.assignColors(state.project);
+    renderAll();
+    renderCentreBand();
+    toast(note);
+  }
+
+  // The codes: the director gives them to team leaders and postmen (and another director), a team leader to postmen.
+  function centreCodes(box, d) {
+    const sec = h('section', { class: 'centre-sec' }, h('h3', null, 'Dai un codice'),
+      h('p', { class: 'small muted' }, 'Il codice è personale: vale una volta sola, per 7 giorni, e dà il ruolo che scegli. ' +
+        'Se una persona cambia ruolo lo cambi qui sopra, e il ruolo di prima non le resta.'));
+    const who = h('input', { type: 'text', placeholder: 'Nome e cognome', 'aria-label': 'Nome e cognome', maxlength: '60' });
+    const role = h('select', { 'aria-label': 'Il ruolo' });
+    (d.io.ruolo === 'direttore' ? ['postino', 'caposquadra', 'direttore'] : ['postino']).forEach(function (k) { role.append(h('option', { value: k }, ROLE_NAMES[k])); });
+    const out = h('div', { role: 'status' });
+    sec.append(h('form', { class: 'centre-code', onsubmit: async function (e) {
+      e.preventDefault();
+      out.textContent = '';
+      try {
+        const r = await api('POST', '/api/centri/' + d.centro.id + '/codici', { persona: who.value, ruolo: role.value });
+        const text = 'Ciao ' + r.persona + ', entra nel centro «' + d.centro.nome + '» di Casellino come ' + ROLE_NAMES[r.ruolo] +
+          ': apri https://garadron.github.io/casellino/ , poi Altro → 🏢 Il centro, e scrivi il codice ' + r.codice + ' (vale 7 giorni).';
+        out.append(h('p', { class: 'centre-newcode' }, h('b', null, r.codice)),
+          h('p', { class: 'small' }, 'Per ' + r.persona + ', ' + ROLE_NAMES[r.ruolo] + '. Daglielo a voce o mandaglielo:'),
+          h('p', { class: 'actions-inline' }, h('button', { type: 'button', onclick: function () {
+            if (navigator.share) navigator.share({ text: text }).catch(function () { /* closed */ });
+            else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast('Messaggio copiato: incollalo dove vuoi.'); });
+          } }, navigator.share ? '📤 Manda il codice' : '📋 Copia il messaggio')));
+        who.value = '';
+      } catch (err) { out.append(h('p', { class: 'bad' }, err.message)); }
+    } }, h('label', { class: 'field' }, 'A chi ', who), h('label', { class: 'field' }, 'Come ', role),
+    h('p', null, h('button', { type: 'submit', class: 'primary' }, 'Crea il codice'))), out);
+    if (d.codici.length) {
+      sec.append(h('h4', null, 'Codici non ancora usati'));
+      d.codici.forEach(function (c) {
+        sec.append(h('div', { class: 'centre-item' }, h('span', null, c.persona + ' · ' + ROLE_NAMES[c.ruolo], h('span', { class: 'small muted' }, ' · scade il ' + dateText(c.scade_il))),
+          h('button', { type: 'button', class: 'link-btn', onclick: async function () {
+            try { await api('DELETE', '/api/centri/' + d.centro.id + '/codici/' + c.id); renderCentre('Codice annullato.'); } catch (e) { toast(e.message); }
+          } }, 'Annulla')));
+      });
+    }
+    box.append(sec);
+  }
+
+  // After signing in and when the app opens: a correction waiting for this person is said once.
+  async function centreNotice() {
+    if (!account.token) return;
+    try {
+      const list = (await api('GET', '/api/centri')).centri;
+      const fix = list.find(function (c) { return c.correzioni > 0; });
+      if (fix) toast('✏️ Nel centro «' + fix.nome + '» c\'è una correzione al tuo casello: Altro → 🏢 Il centro.');
+    } catch (e) { /* only a notice */ }
   }
 
   // ------------------------------------------------------------ official street lists
@@ -4524,6 +4856,7 @@
     [/^🔗 Lega/, '🔗 Lega a un\'altra casella', 'Dà lo stesso simbolino (cerchio, stella, luna…) a due o più caselle, anche di vie diverse.', 'Quando la posta di chi abita lì la porti in un altro posto: per esempio i padroni di un bar, a cui la porti al bar.', 'Premi il tasto e poi tocca l\'altra casella nella striscia. Il simbolino ha un colore che si vede bene sulle vie di tutte e due. In «Stampa» scegli se averli dentro le strisce o su carta adesiva.'],
     [/^✖ Togli il simbolino/, '✖ Togli il simbolino', 'Toglie il simbolino da questa casella.', 'Quando qualcuno cambia casa e la posta torna a casa sua.', 'Se restava una casella sola con quel simbolino, lo toglie anche da lì.'],
     [/^🔎 Controllo anomalie/, '🔎 Controllo anomalie', 'Controlla l\'ordine dei civici in ogni via e piazza di tutto il casello, e i civici ripetuti.', 'Per trovare i numeri scritti fuori posto (per fretta, o aggiunti dopo), come 1, 3, 5, 9, 7, e quelli scritti più volte.', 'Mostra in giallo i civici fuori posto, riga per riga, con «Vai alla riga». Non cambia niente: un disordine voluto lo lasci, uno sbagliato lo correggi tu nel giro.'],
+    ['#btn-centre', '🏢 Il centro', 'Il posto comune dove si raccolgono i caselli finiti di tutte le zone.', 'Quando il casello è pronto da stampare, o quando sei caposquadra o direttore.', 'Entri con il codice che ti dà chi sta sopra di te: il ruolo arriva con il codice. Il postino manda il suo casello; il direttore e i capisquadra vedono chi l\'ha mandato e chi no, e correggono quello che non va. La correzione arriva al postino, che guarda che cosa cambia e sceglie se prenderla.'],
     ['#btn-fill, .fill-btn', '➕ Completa il casello', 'Le caselle con due civici (per esempio 1/3) che si possono dividere in due.', 'Quando alla fine del casello restano caselle libere, per completarlo.', 'Dice quante caselle restano libere e quali vie hanno caselle con due civici. Spunti quelle da dividere: il contatore dice quante ne restano libere, e non ti lascia andare oltre il casello. «Rimetti com\'era» torna indietro.'],
     [/^🔒 Blocca/, '🔒 Blocca il giro controllato', 'Blocca vie e civici di questa sottozona.', 'Così non si cambiano per sbaglio dopo averli controllati.', 'Si sblocca quando vuoi con «Sblocca».'],
     ['.cell.top', 'Una casella', 'Una casella del casello, con il suo civico.', 'Qui vedi come uscirà la striscia stampata.', 'Toccala per vedere via e civico e per i tasti: collega 👥, simbolino 🔗, mappa. Riga spessa sotto il numero: la porta un collega. Simbolino nell\'angolo: è legata ad altre caselle con lo stesso simbolino.'],
@@ -4677,6 +5010,7 @@
     wireLinkPrint();
     $('btn-anomalies-menu').addEventListener('click', checkAnomalies);
     $('btn-fill').addEventListener('click', openFill);
+    $('btn-centre').addEventListener('click', function () { openCentre(); });
     wireHints();
     wireVoice();
     $('btn-share').addEventListener('click', share);
@@ -4828,6 +5162,7 @@
     const enter = function () {
       if (gated()) setGate(false);
       if (stored && p === stored) syncFromAccount();   // the account may have a newer copy (saved on another device)
+      if (!window.CASELLINO_ANTEPRIMA) setTimeout(centreNotice, 3000);
       if (!window.CASELLINO_ANTEPRIMA) showNews(false);
     };
     if (!account.token && !window.CASELLINO_ANTEPRIMA) setGate(true);   // first the sign-in, then the work

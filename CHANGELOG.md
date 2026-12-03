@@ -1,5 +1,40 @@
 # Registro delle versioni
 
+## v0.54.0 · 2026-12-03 · Il centro: i caselli di tutte le zone, con i ruoli
+
+Richiesta di Garadron del 3 dicembre 2026 (detta nella chat di Archivista, con le sue parole): quando il casello di una
+zona è pronto da stampare, chi lo ha fatto lo manda al **centro**, uno spazio comune collegato agli account che
+raccoglie tutte le zone; i ruoli sono postino, caposquadra e direttore; direttore e caposquadra vedono chi ha mandato e
+chi no, se ci sono state modifiche, e possono intervenire sui caselli che non vanno; il ruolo si prende con un codice
+personale, e chi cambia ruolo non resta legato a quello di prima. Le scelte, sue lo stesso giorno: il direttore riceve
+il suo codice dall'autore, crea il centro e dà i codici; le correzioni dei capi **arrivano come avviso** e il postino
+sceglie se prenderle.
+- **«🏢 Il centro»** in «Altro»: si entra con il codice `XXXX-XXXX` (una volta sola, 7 giorni, senza lettere che si
+  confondono); il ruolo arriva con il codice. Un codice da direttore senza centro chiede il nome e lo crea.
+- **Il postino** manda (e rimanda) il casello aperto; vede i suoi caselli nel centro e le correzioni: «Guarda che cosa
+  cambia» mostra, sottozona per sottozona, le righe del giro aggiunte (verde) e tolte (rosso), con la nota del capo;
+  poi «Prendi la correzione» (diventa il suo lavoro, nell'account e nel centro) o «Tieni il mio». Il suo lavoro non si
+  sovrascrive mai da solo. Può togliere un suo casello dal centro.
+- **Il caposquadra e il direttore** vedono le persone del centro, chi ha mandato il casello e chi no (in rosso), e
+  «Apri e correggi»: il casello si apre al posto del loro lavoro, con una fascia in alto («📤 Manda la correzione» o
+  «Chiudi»); il loro lavoro resta al sicuro sul dispositivo e nell'account.
+- **I codici**: il direttore li dà a postini, capisquadra e altri direttori, il caposquadra solo ai postini. I codici
+  non usati si vedono e si annullano. Solo il direttore cambia i ruoli e toglie le persone (il caposquadra solo i
+  postini); l'unico direttore non può lasciare il ruolo finché non lo dà a un altro. Chi elimina l'account esce dai
+  centri; i caselli che ha mandato restano («Caselli di chi non c'è più»: sono il file della zona per chi la prende dopo).
+- **Il codice da direttore** lo fa l'autore: `python tools/codice_direttore.py "Nome Cognome"` (con `--centro <id>` per
+  un centro rimasto senza direttore).
+- **Server**: migrazione `0006_centri.sql` (solo tabelle nuove: `centri`, `membri`, `codici`, `caselli`) e le strade
+  `/api/centri…` e `/api/codice-direttore`.
+- **Privacy**: l'informativa dice chi vede un casello mandato al centro e che cosa resta quando si elimina l'account
+  (aggiornata, con la data).
+- **Tutorial**: il passo nuovo «15 · Il centro» (ora 16 passi); il «tieni premuto» spiega il tasto; una riga nelle Novità.
+- **Prove**: `tests/test_centro.js` (il server: codici, ruoli, correzioni, uscite) e `tests/test_centro_pagina.js`
+  (la pagina: un postino entra e manda, il caposquadra corregge, il postino prende la correzione).
+- File: `server/migrations/0006_centri.sql`, `server/src/worker.js`, `app/src/ui.js`, `app/src/style.css`,
+  `app/src/icone.js` (icone del centro e del pacco), `app/index.src.html`, `app/privacy.html`, `tools/tutorial.py`,
+  `tools/codice_direttore.py`, `tests/`.
+
 ## v0.53.4 · 2026-12-03 · Revisione: frasi più chiare e prove sistemate
 
 Prima parte della revisione chiesta da Garadron il 3 dicembre 2026 (nella chat di Archivista): «cercare i bug» nell'app

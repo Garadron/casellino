@@ -407,6 +407,10 @@ async function deleteAccount(request, env, me) {
     env.DB.prepare('DELETE FROM lavori WHERE account_id = ?').bind(me.id),
     env.DB.prepare('DELETE FROM sessioni WHERE account_id = ?').bind(me.id),
     env.DB.prepare('DELETE FROM email_inviate WHERE account_id = ?').bind(me.id),
+    // the caselli sent to a centre stay there (they are the file of the zone), without the account
+    env.DB.prepare('UPDATE caselli SET account_id = NULL WHERE account_id = ?').bind(me.id),
+    env.DB.prepare('DELETE FROM membri WHERE account_id = ?').bind(me.id),
+    env.DB.prepare('DELETE FROM codici WHERE creato_da = ?').bind(me.id),
     env.DB.prepare('DELETE FROM account WHERE id = ?').bind(me.id),
   ]);
   return json(request, { ok: true });
@@ -464,6 +468,289 @@ async function putWork(request, env, me, rawId) {
 async function deleteWork(request, env, me, id) {
   await env.DB.prepare('DELETE FROM lavori WHERE id = ? AND account_id = ?').bind(workId(id), me.id).run();
   return json(request, { ok: true });
+}
+
+// ---------------------------------------------------------------- the centre (Garadron, 3 December 2026)
+
+/*
+ * A centre collects the finished caselli of its zones. Three roles: the director creates it and gives codes to team
+ * leaders and postmen; a team leader gives codes to postmen; both see who sent his casello and who did not, and can
+ * correct one: the correction waits for the postman, who takes it or keeps his own (never overwritten by itself).
+ * The role is never chosen: it comes with a code XXXX-XXXX tied to a person, used once, valid 7 days. The code to
+ * create a centre comes from the author of Casellino (with the key ADMIN). A changed role or a removal is done by who
+ * is above, and the old role does not stay with the account.
+ */
+const ROLES = ['direttore', 'caposquadra', 'postino'];
+const CENTRE = { perAccount: 5, members: 500, codes: 200, caselli: 1000, codeDays: 7, triesPerIp: 5 };
+const centreCodeText = function (c) { return 'centro:' + String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); };
+const isBoss = function (m) { return m.ruolo === 'direttore' || m.ruolo === 'caposquadra'; };
+const canGive = function (m, role) { return m.ruolo === 'direttore' ? ROLES.indexOf(role) >= 0 : m.ruolo === 'caposquadra' && role === 'postino'; };
+
+// 8 letters and digits without the ones that look alike (no O/0, I/1/L), as XXXX-XXXX.
+function newCentreCode() {
+  const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  let s = '';
+  bytes.forEach(function (b, i) { s += (i === 4 ? '-' : '') + alphabet[b % alphabet.length]; });
+  return s;
+}
+
+function centreId(raw) {
+  const id = String(raw || '');
+  if (!/^[A-Za-z0-9_-]{8,40}$/.test(id)) throw new UserError(400, 'Centro non valido.');
+  return id;
+}
+
+function personName(raw) {
+  const p = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (p.length < 2 || p.length > 60) throw new UserError(400, 'Scrivi il nome della persona (da 2 a 60 caratteri).');
+  return p;
+}
+
+async function memberOf(env, cid, me) {
+  const m = await env.DB.prepare('SELECT m.*, c.nome AS centro FROM membri m JOIN centri c ON c.id = m.centro_id WHERE m.centro_id = ? AND m.account_id = ?')
+    .bind(centreId(cid), me.id).first();
+  if (!m) throw new UserError(404, 'Non fai parte di questo centro.');
+  return m;
+}
+
+async function storeCode(env, cid, role, person, by) {
+  const code = newCentreCode();
+  const now = Date.now();
+  await env.DB.prepare('INSERT INTO codici (impronta, centro_id, ruolo, persona, creato_da, creato_il, scade_il) VALUES (?, ?, ?, ?, ?, ?, ?)')
+    .bind(await fingerprint(env, centreCodeText(code)), cid, role, person, by, now, now + CENTRE.codeDays * DAY).run();
+  return { codice: code, ruolo: role, persona: person, scade_il: now + CENTRE.codeDays * DAY };
+}
+
+// The author gives a director the code to create his centre (or to take over a centre left without a director).
+async function directorCode(request, env) {
+  const b = await body(request);
+  const cid = b.centro ? centreId(b.centro) : null;
+  if (cid && !(await env.DB.prepare('SELECT 1 FROM centri WHERE id = ?').bind(cid).first())) throw new UserError(404, 'Centro non trovato.');
+  return json(request, await storeCode(env, cid, 'direttore', personName(b.persona), 'autore'));
+}
+
+async function myCentres(request, env, me) {
+  const { results } = await env.DB.prepare(
+    `SELECT c.id, c.nome, m.ruolo, m.persona,
+       (SELECT COUNT(*) FROM caselli k WHERE k.centro_id = c.id AND k.account_id = ?1 AND k.correzione IS NOT NULL) AS correzioni
+     FROM membri m JOIN centri c ON c.id = m.centro_id WHERE m.account_id = ?1 ORDER BY c.nome`,
+  ).bind(me.id).all();
+  return json(request, { centri: results });
+}
+
+// A code from who is above: the person joins the centre with that role (or gets the new role, if already in).
+// A director's code without a centre creates one, with the name written.
+async function joinCentre(request, env, me) {
+  const ip = 'centro:' + ipOf(request);
+  await checkAttempts(env, ip, CENTRE.triesPerIp, 15 * MINUTE);
+  const b = await body(request);
+  const print = await fingerprint(env, centreCodeText(b.codice));
+  const code = await env.DB.prepare('SELECT * FROM codici WHERE impronta = ?').bind(print).first();
+  if (!code || code.scade_il < Date.now()) {
+    await countAttempt(env, ip, 15 * MINUTE);
+    throw new UserError(404, 'Questo codice non va: è sbagliato, è già stato usato o è scaduto. Chiedine uno nuovo a chi te l\'ha dato.');
+  }
+  const now = Date.now();
+  let cid = code.centro_id;
+  const steps = [env.DB.prepare('DELETE FROM codici WHERE impronta = ?').bind(print)];
+  if (!cid) {
+    const name = String(b.nome || '').replace(/\s+/g, ' ').trim();
+    if (name.length < 2 || name.length > 80) throw new UserError(400, 'Scrivi il nome del centro (da 2 a 80 caratteri).', 'serve_nome');
+    const mine = await env.DB.prepare('SELECT COUNT(*) AS n FROM membri WHERE account_id = ?').bind(me.id).first();
+    if (mine.n >= CENTRE.perAccount) throw new UserError(409, 'Fai già parte di ' + CENTRE.perAccount + ' centri: esci da uno prima.');
+    cid = randomId(12);
+    steps.push(env.DB.prepare('INSERT INTO centri (id, nome, creato_da, creato_il) VALUES (?, ?, ?, ?)').bind(cid, name, me.id, now));
+  } else {
+    const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM membri WHERE centro_id = ?').bind(cid).first();
+    if (n.n >= CENTRE.members) throw new UserError(409, 'Questo centro è pieno.');
+  }
+  steps.push(env.DB.prepare(
+    `INSERT INTO membri (centro_id, account_id, ruolo, persona, dal) VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(centro_id, account_id) DO UPDATE SET ruolo = excluded.ruolo, persona = excluded.persona`,
+  ).bind(cid, me.id, code.ruolo, code.persona, now));
+  await env.DB.batch(steps);
+  await clearAttempts(env, ip);
+  const c = await env.DB.prepare('SELECT nome FROM centri WHERE id = ?').bind(cid).first();
+  return json(request, { centro: { id: cid, nome: c.nome }, ruolo: code.ruolo, persona: code.persona });
+}
+
+// What one sees of a centre: everybody his own caselli; the bosses also the people, their caselli and the codes.
+async function centre(request, env, me, cid) {
+  const m = await memberOf(env, cid, me);
+  const out = { centro: { id: m.centro_id, nome: m.centro }, io: { ruolo: m.ruolo, persona: m.persona, account: me.id } };
+  const fields = 'id, account_id, persona, nome, versione, inviato_il, correzione IS NOT NULL AS corretto, nota, corretto_da, corretto_il';
+  if (isBoss(m)) {
+    out.membri = (await env.DB.prepare(
+      'SELECT m.account_id, a.utente, m.ruolo, m.persona, m.dal FROM membri m JOIN account a ON a.id = m.account_id WHERE m.centro_id = ? ORDER BY m.persona',
+    ).bind(m.centro_id).all()).results;
+    out.caselli = (await env.DB.prepare('SELECT ' + fields + ' FROM caselli WHERE centro_id = ? ORDER BY nome').bind(m.centro_id).all()).results;
+    out.codici = (await env.DB.prepare(
+      'SELECT substr(impronta, 1, 12) AS id, ruolo, persona, scade_il FROM codici WHERE centro_id = ? AND scade_il > ? AND (? OR creato_da = ?) ORDER BY persona',
+    ).bind(m.centro_id, Date.now(), m.ruolo === 'direttore' ? 1 : 0, me.id).all()).results;
+  } else {
+    out.caselli = (await env.DB.prepare('SELECT ' + fields + ' FROM caselli WHERE centro_id = ? AND account_id = ? ORDER BY nome')
+      .bind(m.centro_id, me.id).all()).results;
+  }
+  return json(request, out);
+}
+
+async function giveCode(request, env, me, cid) {
+  const m = await memberOf(env, cid, me);
+  const b = await body(request);
+  if (!canGive(m, b.ruolo)) throw new UserError(403, m.ruolo === 'caposquadra' ? 'Il caposquadra dà i codici solo ai postini.' : 'Solo il direttore e i capisquadra danno i codici.');
+  const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM codici WHERE centro_id = ? AND scade_il > ?').bind(m.centro_id, Date.now()).first();
+  if (n.n >= CENTRE.codes) throw new UserError(409, 'Ci sono già tanti codici in attesa: annullane qualcuno.');
+  const person = personName(b.persona);
+  await env.DB.prepare('DELETE FROM codici WHERE centro_id = ? AND persona = ? AND ruolo = ?').bind(m.centro_id, person, b.ruolo).run();   // a new code replaces the old one
+  return json(request, await storeCode(env, m.centro_id, b.ruolo, person, me.id));
+}
+
+async function cancelCode(request, env, me, cid, id) {
+  const m = await memberOf(env, cid, me);
+  if (!isBoss(m)) throw new UserError(403, 'Solo il direttore e i capisquadra annullano i codici.');
+  await env.DB.prepare('DELETE FROM codici WHERE centro_id = ? AND substr(impronta, 1, 12) = ? AND (? OR creato_da = ?)')
+    .bind(m.centro_id, String(id), m.ruolo === 'direttore' ? 1 : 0, me.id).run();
+  return json(request, { ok: true });
+}
+
+async function directors(env, cid) {
+  return (await env.DB.prepare("SELECT COUNT(*) AS n FROM membri WHERE centro_id = ? AND ruolo = 'direttore'").bind(cid).first()).n;
+}
+
+// Only the director changes a role. The last director cannot step down: first he gives the role to somebody else.
+async function changeRole(request, env, me, cid, who) {
+  const m = await memberOf(env, cid, me);
+  if (m.ruolo !== 'direttore') throw new UserError(403, 'Solo il direttore cambia i ruoli.');
+  const b = await body(request);
+  if (ROLES.indexOf(b.ruolo) < 0) throw new UserError(400, 'Ruolo non valido.');
+  const other = await env.DB.prepare('SELECT ruolo FROM membri WHERE centro_id = ? AND account_id = ?').bind(m.centro_id, String(who)).first();
+  if (!other) throw new UserError(404, 'Questa persona non è più nel centro.');
+  if (other.ruolo === 'direttore' && b.ruolo !== 'direttore' && (await directors(env, m.centro_id)) <= 1) {
+    throw new UserError(409, 'È l\'unico direttore: prima dai il ruolo di direttore a un\'altra persona.');
+  }
+  await env.DB.prepare('UPDATE membri SET ruolo = ? WHERE centro_id = ? AND account_id = ?').bind(b.ruolo, m.centro_id, String(who)).run();
+  return json(request, { ok: true });
+}
+
+// Removed by who is above (the team leader only postmen), or leaving by oneself. His caselli stay in the centre.
+async function removeMember(request, env, me, cid, who) {
+  const m = await memberOf(env, cid, me);
+  const other = await env.DB.prepare('SELECT ruolo FROM membri WHERE centro_id = ? AND account_id = ?').bind(m.centro_id, String(who)).first();
+  if (!other) return json(request, { ok: true });
+  const self = String(who) === me.id;
+  if (!self && !(m.ruolo === 'direttore' || (m.ruolo === 'caposquadra' && other.ruolo === 'postino'))) {
+    throw new UserError(403, 'Non puoi togliere questa persona dal centro.');
+  }
+  if (other.ruolo === 'direttore' && (await directors(env, m.centro_id)) <= 1) {
+    throw new UserError(409, 'È l\'unico direttore: prima dai il ruolo di direttore a un\'altra persona, o elimina il centro.');
+  }
+  await env.DB.prepare('DELETE FROM membri WHERE centro_id = ? AND account_id = ?').bind(m.centro_id, String(who)).run();
+  return json(request, { ok: true });
+}
+
+async function deleteCentre(request, env, me, cid) {
+  const m = await memberOf(env, cid, me);
+  if (m.ruolo !== 'direttore') throw new UserError(403, 'Solo il direttore elimina il centro.');
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM caselli WHERE centro_id = ?').bind(m.centro_id),
+    env.DB.prepare('DELETE FROM codici WHERE centro_id = ?').bind(m.centro_id),
+    env.DB.prepare('DELETE FROM membri WHERE centro_id = ?').bind(m.centro_id),
+    env.DB.prepare('DELETE FROM centri WHERE id = ?').bind(m.centro_id),
+  ]);
+  return json(request, { ok: true });
+}
+
+function workData(b) {
+  const data = typeof b.dati === 'string' ? b.dati : JSON.stringify(b.dati);
+  if (ENC.encode(data).length > LIMITS.bytes) throw new UserError(413, 'Il casello è troppo grande.');
+  try { JSON.parse(data); } catch (e) { throw new UserError(400, 'Il casello non è valido.'); }
+  return data;
+}
+
+// The postman sends (again) the casello of his zone: the copy in the centre is replaced, and a correction waiting is
+// set aside (he has chosen).
+async function sendCasello(request, env, me, cid, rawId) {
+  const m = await memberOf(env, cid, me);
+  const id = workId(rawId);
+  const b = await body(request);
+  const data = workData(b);
+  const name = String(b.nome || 'Senza nome').slice(0, 120);
+  const row = await env.DB.prepare('SELECT account_id, versione FROM caselli WHERE centro_id = ? AND id = ?').bind(m.centro_id, id).first();
+  const now = Date.now();
+  if (row) {
+    if (row.account_id && row.account_id !== me.id) throw new UserError(403, 'Questo casello l\'ha mandato un\'altra persona.');
+    await env.DB.prepare(`UPDATE caselli SET account_id = ?, persona = ?, nome = ?, dati = ?, versione = ?, inviato_il = ?,
+      correzione = NULL, nota = NULL, corretto_da = NULL, corretto_il = NULL WHERE centro_id = ? AND id = ?`)
+      .bind(me.id, m.persona, name, data, row.versione + 1, now, m.centro_id, id).run();
+    return json(request, { id: id, versione: row.versione + 1, inviato_il: now });
+  }
+  const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM caselli WHERE centro_id = ?').bind(m.centro_id).first();
+  if (n.n >= CENTRE.caselli) throw new UserError(409, 'Nel centro ci sono già ' + CENTRE.caselli + ' caselli.');
+  await env.DB.prepare('INSERT INTO caselli (centro_id, id, account_id, persona, nome, dati, versione, inviato_il) VALUES (?, ?, ?, ?, ?, ?, 1, ?)')
+    .bind(m.centro_id, id, me.id, m.persona, name, data, now).run();
+  return json(request, { id: id, versione: 1, inviato_il: now });
+}
+
+async function caselloFor(env, me, cid, rawId) {
+  const m = await memberOf(env, cid, me);
+  const row = await env.DB.prepare('SELECT * FROM caselli WHERE centro_id = ? AND id = ?').bind(m.centro_id, workId(rawId)).first();
+  if (!row || (!isBoss(m) && row.account_id !== me.id)) throw new UserError(404, 'Questo casello non c\'è più nel centro.');
+  return { m: m, row: row };
+}
+
+async function getCasello(request, env, me, cid, id) {
+  const r = (await caselloFor(env, me, cid, id)).row;
+  return json(request, { id: r.id, persona: r.persona, nome: r.nome, dati: r.dati, versione: r.versione, inviato_il: r.inviato_il,
+    mio: r.account_id === me.id, correzione: r.correzione, nota: r.nota, corretto_da: r.corretto_da, corretto_il: r.corretto_il });
+}
+
+// A director or team leader corrects a casello: it waits for the postman, who sees what changed and chooses.
+async function correctCasello(request, env, me, cid, id) {
+  const { m, row } = await caselloFor(env, me, cid, id);
+  if (!isBoss(m)) throw new UserError(403, 'Solo il direttore e i capisquadra correggono i caselli degli altri.');
+  const b = await body(request);
+  const data = workData(b);
+  const now = Date.now();
+  await env.DB.prepare('UPDATE caselli SET correzione = ?, nota = ?, corretto_da = ?, corretto_il = ? WHERE centro_id = ? AND id = ?')
+    .bind(data, String(b.nota || '').trim().slice(0, 500), m.persona, now, m.centro_id, row.id).run();
+  return json(request, { ok: true, corretto_il: now });
+}
+
+// The postman keeps his own (or the boss takes his correction back).
+async function dropCorrection(request, env, me, cid, id) {
+  const { m, row } = await caselloFor(env, me, cid, id);
+  if (row.account_id !== me.id && !isBoss(m)) throw new UserError(403, 'Non puoi farlo.');
+  await env.DB.prepare('UPDATE caselli SET correzione = NULL, nota = NULL, corretto_da = NULL, corretto_il = NULL WHERE centro_id = ? AND id = ?')
+    .bind(m.centro_id, row.id).run();
+  return json(request, { ok: true });
+}
+
+async function removeCasello(request, env, me, cid, id) {
+  const { m, row } = await caselloFor(env, me, cid, id);
+  if (row.account_id !== me.id && m.ruolo !== 'direttore') throw new UserError(403, 'Solo chi l\'ha mandato o il direttore lo tolgono dal centro.');
+  await env.DB.prepare('DELETE FROM caselli WHERE centro_id = ? AND id = ?').bind(m.centro_id, row.id).run();
+  return json(request, { ok: true });
+}
+
+async function centreRoutes(request, env, me, path, m) {
+  if (path === '/api/centri' && m === 'GET') return myCentres(request, env, me);
+  if (path === '/api/centri/entra' && m === 'POST') return joinCentre(request, env, me);
+  const r = /^\/api\/centri\/([^/]+)(?:\/(codici|membri|caselli)(?:\/([^/]+)(?:\/(correzione))?)?)?$/.exec(path);
+  if (!r) return null;
+  const [, cid, what, a, sub] = r;
+  if (!what && m === 'GET') return centre(request, env, me, cid);
+  if (!what && m === 'DELETE') return deleteCentre(request, env, me, cid);
+  if (what === 'codici' && !a && m === 'POST') return giveCode(request, env, me, cid);
+  if (what === 'codici' && a && m === 'DELETE') return cancelCode(request, env, me, cid, a);
+  if (what === 'membri' && a && m === 'PUT') return changeRole(request, env, me, cid, a);
+  if (what === 'membri' && a && m === 'DELETE') return removeMember(request, env, me, cid, a);
+  if (what === 'caselli' && a && !sub && m === 'PUT') return sendCasello(request, env, me, cid, a);
+  if (what === 'caselli' && a && !sub && m === 'GET') return getCasello(request, env, me, cid, a);
+  if (what === 'caselli' && a && !sub && m === 'DELETE') return removeCasello(request, env, me, cid, a);
+  if (what === 'caselli' && a && sub && m === 'PUT') return correctCasello(request, env, me, cid, a);
+  if (what === 'caselli' && a && sub && m === 'DELETE') return dropCorrection(request, env, me, cid, a);
+  return null;
 }
 
 // ---------------------------------------------------------------- problems reported from the page
@@ -555,6 +842,7 @@ async function route(request, env) {
       return json(request, { ok: true });
     }
   }
+  if (path === '/api/codice-direttore' && m === 'POST' && isAdmin(request, env)) return directorCode(request, env);
   const me = await signedIn(request, env);
   if (path === '/api/segnala' && m === 'POST') return report(request, env, me);
   if (path === '/api/io' && m === 'GET') return aboutMe(request, env, me);
@@ -568,6 +856,10 @@ async function route(request, env) {
   if (w && m === 'GET') return getWork(request, env, me, w[1]);
   if (w && m === 'PUT') return putWork(request, env, me, w[1]);
   if (w && m === 'DELETE') return deleteWork(request, env, me, w[1]);
+  if (path.indexOf('/api/centri') === 0) {
+    const done = await centreRoutes(request, env, me, path, m);
+    if (done) return done;
+  }
   throw new UserError(404, 'Indirizzo sconosciuto.');
 }
 

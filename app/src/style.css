@@ -762,3 +762,22 @@ dialog.home { width: min(560px, calc(100vw - 32px)); }
 .terms .terms-tick { display: flex; gap: 12px; align-items: flex-start; margin: 12px 0 4px; padding: 12px; font-weight: 500;
   color: var(--text); border: 1px solid var(--line); border-radius: 10px; background: var(--accent-soft); cursor: pointer; }
 .terms .terms-tick input { flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; accent-color: var(--accent); }
+
+/* «Il centro»: the caselli of all the zones, who sent and who did not, the corrections and the codes */
+.centre-sec { margin: 0 0 16px; }
+.centre-sec h3 { margin: 12px 0 8px; }
+.centre-sec h4 { margin: 12px 0 4px; }
+.centre-item { border: 1px solid var(--line, #ccc); border-radius: 8px; padding: 8px 12px; margin: 0 0 8px; }
+.centre-item.missing { border-color: var(--bad); }
+.centre-item.waiting { border-color: var(--accent); }
+.centre-item p { margin: 4px 0 0; }
+.centre-casello { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
+.centre-fix { background: var(--accent-soft); border-radius: 8px; padding: 6px 10px; }
+.centre-diff { list-style: none; padding: 0; margin: 8px 0; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+.centre-diff li { padding: 2px 8px; border-radius: 4px; margin: 0 0 2px; overflow-wrap: anywhere; }
+.centre-diff li.add { background: color-mix(in srgb, var(--good, #2e7d32) 16%, transparent); }
+.centre-diff li.del { background: color-mix(in srgb, var(--bad) 16%, transparent); text-decoration: line-through; }
+.centre-newcode { font-size: 28px; letter-spacing: 2px; font-variant-numeric: tabular-nums; margin: 8px 0 0; }
+.centre-join .field, .centre-code .field { display: block; margin: 0 0 8px; }
+.centre-band { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 16px;
+  background: var(--accent-soft); border-bottom: 2px solid var(--accent); position: sticky; top: 0; z-index: 5; }

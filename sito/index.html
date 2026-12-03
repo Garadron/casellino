@@ -18,7 +18,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>window.CASELLINO_VERSION = '0.53.4';
+<script>window.CASELLINO_VERSION = '0.54.0';
 // day or night chosen with the sun / moon button (kept on the device), before the page is drawn; otherwise it follows the device
 (function () { var t = ''; try { t = localStorage.getItem('casellino.tema') || ''; } catch (e) {}
   if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); })();</script>
@@ -787,6 +787,25 @@ dialog.home { width: min(560px, calc(100vw - 32px)); }
 .terms .terms-tick { display: flex; gap: 12px; align-items: flex-start; margin: 12px 0 4px; padding: 12px; font-weight: 500;
   color: var(--text); border: 1px solid var(--line); border-radius: 10px; background: var(--accent-soft); cursor: pointer; }
 .terms .terms-tick input { flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; accent-color: var(--accent); }
+
+/* «Il centro»: the caselli of all the zones, who sent and who did not, the corrections and the codes */
+.centre-sec { margin: 0 0 16px; }
+.centre-sec h3 { margin: 12px 0 8px; }
+.centre-sec h4 { margin: 12px 0 4px; }
+.centre-item { border: 1px solid var(--line, #ccc); border-radius: 8px; padding: 8px 12px; margin: 0 0 8px; }
+.centre-item.missing { border-color: var(--bad); }
+.centre-item.waiting { border-color: var(--accent); }
+.centre-item p { margin: 4px 0 0; }
+.centre-casello { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
+.centre-fix { background: var(--accent-soft); border-radius: 8px; padding: 6px 10px; }
+.centre-diff { list-style: none; padding: 0; margin: 8px 0; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+.centre-diff li { padding: 2px 8px; border-radius: 4px; margin: 0 0 2px; overflow-wrap: anywhere; }
+.centre-diff li.add { background: color-mix(in srgb, var(--good, #2e7d32) 16%, transparent); }
+.centre-diff li.del { background: color-mix(in srgb, var(--bad) 16%, transparent); text-decoration: line-through; }
+.centre-newcode { font-size: 28px; letter-spacing: 2px; font-variant-numeric: tabular-nums; margin: 8px 0 0; }
+.centre-join .field, .centre-code .field { display: block; margin: 0 0 8px; }
+.centre-band { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 16px;
+  background: var(--accent-soft); border-bottom: 2px solid var(--accent); position: sticky; top: 0; z-index: 5; }
 </style>
 </head>
 <body>
@@ -837,6 +856,7 @@ dialog.home { width: min(560px, calc(100vw - 32px)); }
         <button type="button" id="btn-example">Carica l'esempio</button>
         <button type="button" id="btn-anomalies-menu">🔎 Controllo anomalie</button>
         <button type="button" id="btn-fill">➕ Completa il casello</button>
+        <button type="button" id="btn-centre">🏢 Il centro</button>
         <button type="button" id="btn-voice-menu">🎤 Detta il giro</button>
         <button type="button" id="btn-voice-tut">❔ Tutorial del dettato</button>
         <button type="button" id="btn-help">Come si scrive</button>
@@ -1824,6 +1844,26 @@ dialog.home { width: min(560px, calc(100vw - 32px)); }
         <p class="tut-bubble"><b class="tut-title">14 · Tieni premuto</b>Non sai a che serve un tasto o una casella? <b>Tienilo premuto</b>: si apre una finestrina che ti dice che cos'è, a che serve e come funziona.</p></div>
     </section>
     <section class="tut-page" data-tasto=".menu:not(.print-menu) > summary" hidden>
+      <svg class="tut-pic" viewBox="0 0 360 176" role="img" aria-label="Le zone mandano il loro casello al centro; il caposquadra corregge e la correzione torna al postino">
+<rect width="360" height="176" fill="#fdf6e3"/>
+<rect x="230" y="30" width="120" height="120" rx="8" fill="#e6eef8" stroke="#2b1d12" stroke-width="3"/>
+<text x="290" y="60" font-size="13" font-weight="900" text-anchor="middle" fill="#2b1d12" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">IL CENTRO</text>
+<path d="M250 80h80M250 100h80M250 120h60" stroke="#9fb6d4" stroke-width="6" stroke-linecap="round"/>
+<rect x="24" y="28" width="110" height="34" rx="5" fill="#ffe37a" stroke="#2b1d12" stroke-width="2.5"/>
+<text x="79" y="50" font-size="12" font-weight="700" text-anchor="middle" fill="#2b1d12" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">Zona 9</text>
+<path d="M140 45 L222 60" stroke="#2b1d12" stroke-width="2.5"/>
+<rect x="24" y="74" width="110" height="34" rx="5" fill="#a6e28a" stroke="#2b1d12" stroke-width="2.5"/>
+<text x="79" y="96" font-size="12" font-weight="700" text-anchor="middle" fill="#2b1d12" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">Zona 12</text>
+<path d="M140 91 L222 90" stroke="#2b1d12" stroke-width="2.5"/>
+<rect x="24" y="120" width="110" height="34" rx="5" fill="#8fd3ff" stroke="#2b1d12" stroke-width="2.5"/>
+<text x="79" y="142" font-size="12" font-weight="700" text-anchor="middle" fill="#2b1d12" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">Zona 15</text>
+<path d="M140 137 L222 120" stroke="#2b1d12" stroke-width="2.5"/>
+<path d="M300 150 L340 108 L350 118 L310 160 L296 164 Z" fill="#ffd23f" stroke="#2b1d12" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>
+      <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
+        <p class="tut-bubble"><b class="tut-title">15 · Il centro</b>Il casello è pronto da stampare? In «Altro» c'è <b>«🏢 Il centro»</b>: con il codice che ti dà il direttore o il caposquadra entri nel centro e premi <b>«📤 Manda al centro»</b>. I capi vedono chi l'ha mandato e chi no, e se correggono qualcosa ti arriva l'avviso: guardi <b>che cosa cambia</b> e scegli tu se prenderla o tenere il tuo.</p></div>
+    </section>
+    <section class="tut-page" data-tasto=".menu:not(.print-menu) > summary" hidden>
       <svg class="tut-pic" viewBox="0 0 360 176" role="img" aria-label="Il postino saluta: senza foto si scrive a mano, con «Come si scrive»">
 <rect width="360" height="176" fill="#fdf6e3"/>
 <use href="#tut-postino" x="26" y="14" width="120" height="156"/>
@@ -1833,7 +1873,7 @@ dialog.home { width: min(560px, calc(100vw - 32px)); }
 <circle cx="160" cy="20" r="4" fill="#ff8a8a"/><circle cx="20" cy="40" r="5" fill="#8fd3ff"/><circle cx="150" cy="160" r="4" fill="#a6e28a"/><circle cx="345" cy="30" r="5" fill="#ffe37a"/>
 </svg>
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
-        <p class="tut-bubble"><b class="tut-title">15 · Fatto</b>Ora hai il giro: controllalo e stampa le strisce. <b>Parti da zero, senza foto?</b> In «Altro» c'è <b>«Come si scrive»</b>: ti spiega come scrivere il giro a mano. Dopo ogni aggiornamento, in alto, <b>«🆕 Novità»</b> ti dice che cosa c'è di nuovo. E <b>mettilo nella Home</b> del telefono: si apre come un'app, con la sua icona. Le <b>condizioni d'uso</b> e l'informativa sulla privacy sono in «Altro»: le accetti una volta sola, con la spunta.</p></div>
+        <p class="tut-bubble"><b class="tut-title">16 · Fatto</b>Ora hai il giro: controllalo e stampa le strisce. <b>Parti da zero, senza foto?</b> In «Altro» c'è <b>«Come si scrive»</b>: ti spiega come scrivere il giro a mano. Dopo ogni aggiornamento, in alto, <b>«🆕 Novità»</b> ti dice che cosa c'è di nuovo. E <b>mettilo nella Home</b> del telefono: si apre come un'app, con la sua icona. Le <b>condizioni d'uso</b> e l'informativa sulla privacy sono in «Altro»: le accetti una volta sola, con la spunta.</p></div>
       <p class="tut-more"><button type="button" id="tut-help">📝 Come si scrive</button> <button type="button" id="tut-home" class="home-btn">📲 Metti Casellino nella Home</button></p>
     </section>
     </div>
@@ -1924,6 +1964,14 @@ dialog.home { width: min(560px, calc(100vw - 32px)); }
     <menu>
       <button value="cancel" class="primary">Chiudi</button>
     </menu>
+  </form>
+</dialog>
+
+<dialog id="dlg-centre">
+  <form method="dialog" class="dlg">
+    <h2 id="centre-title">🏢 Il centro</h2>
+    <div id="centre-body"></div>
+    <menu><button value="cancel" formnovalidate>Chiudi</button></menu>
   </form>
 </dialog>
 
@@ -9090,8 +9138,8 @@ var qrcode = function() {
  */
 (function (root) {
   'use strict';
-  const EMOJI = {"🎤": "mic", "🔗": "link", "🔎": "search", "🔍": "search", "📲": "smartphone", "📷": "camera", "🤫": "volume-x", "📤": "share", "🆕": "megaphone", "❔": "circle-help", "❓": "circle-help", "✉": "mail", "👥": "users", "🔖": "bookmark", "📖": "book-open", "📄": "file-text", "📊": "sheet", "🐞": "bug", "👇": "arrow-down", "✏": "pencil", "📋": "copy", "📚": "files", "☀": "sun", "🌙": "moon", "📥": "file-down", "🔒": "lock", "🔓": "lock-open", "🗺": "map", "📡": "locate-fixed", "⚡": "route", "🎉": "party-popper", "⚠": "triangle-alert", "📝": "notebook-pen", "🖼": "images", "🗑": "trash-2", "➕": "plus", "📍": "map-pin", "✅": "circle-check", "👤": "user", "✔": "check", "✓": "check", "✖": "x", "✕": "x"};
-  const PATHS = {"mic": "<path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"/><line x1=\"12\" x2=\"12\" y1=\"19\" y2=\"22\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>", "smartphone": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>", "camera": "<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>", "volume-x": "<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"/><line x1=\"22\" x2=\"16\" y1=\"9\" y2=\"15\"/><line x1=\"16\" x2=\"22\" y1=\"9\" y2=\"15\"/>", "share": "<path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/><polyline points=\"16 6 12 2 8 6\"/><line x1=\"12\" x2=\"12\" y1=\"2\" y2=\"15\"/>", "megaphone": "<path d=\"m3 11 18-5v12L3 14v-3z\"/><path d=\"M11.6 16.8a3 3 0 1 1-5.8-1.6\"/>", "circle-help": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>", "mail": "<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/><path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\"/>", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>", "bookmark": "<path d=\"m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z\"/>", "book-open": "<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>", "file-text": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>", "sheet": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><line x1=\"3\" x2=\"21\" y1=\"9\" y2=\"9\"/><line x1=\"3\" x2=\"21\" y1=\"15\" y2=\"15\"/><line x1=\"9\" x2=\"9\" y1=\"9\" y2=\"21\"/><line x1=\"15\" x2=\"15\" y1=\"9\" y2=\"21\"/>", "bug": "<path d=\"m8 2 1.88 1.88\"/><path d=\"M14.12 3.88 16 2\"/><path d=\"M9 7.13v-1a3.003 3.003 0 1 1 6 0v1\"/><path d=\"M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6\"/><path d=\"M12 20v-9\"/><path d=\"M6.53 9C4.6 8.8 3 7.1 3 5\"/><path d=\"M6 13H2\"/><path d=\"M3 21c0-2.1 1.7-3.9 3.8-4\"/><path d=\"M20.97 5c0 2.1-1.6 3.8-3.5 4\"/><path d=\"M22 13h-4\"/><path d=\"M17.2 17c2.1.1 3.8 1.9 3.8 4\"/>", "arrow-down": "<path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/>", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>", "files": "<path d=\"M20 7h-3a2 2 0 0 1-2-2V2\"/><path d=\"M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z\"/><path d=\"M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>", "moon": "<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>", "file-down": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M12 18v-6\"/><path d=\"m9 15 3 3 3-3\"/>", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>", "lock-open": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 9.9-1\"/>", "map": "<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\"/><path d=\"M15 5.764v15\"/><path d=\"M9 3.236v15\"/>", "locate-fixed": "<line x1=\"2\" x2=\"5\" y1=\"12\" y2=\"12\"/><line x1=\"19\" x2=\"22\" y1=\"12\" y2=\"12\"/><line x1=\"12\" x2=\"12\" y1=\"2\" y2=\"5\"/><line x1=\"12\" x2=\"12\" y1=\"19\" y2=\"22\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "route": "<circle cx=\"6\" cy=\"19\" r=\"3\"/><path d=\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\"/><circle cx=\"18\" cy=\"5\" r=\"3\"/>", "party-popper": "<path d=\"M5.8 11.3 2 22l10.7-3.79\"/><path d=\"M4 3h.01\"/><path d=\"M22 8h.01\"/><path d=\"M15 2h.01\"/><path d=\"M22 20h.01\"/><path d=\"m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10\"/><path d=\"m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17\"/><path d=\"m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7\"/><path d=\"M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z\"/>", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>", "notebook-pen": "<path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\"/><path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/>", "images": "<path d=\"M18 22H4a2 2 0 0 1-2-2V6\"/><path d=\"m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18\"/><circle cx=\"12\" cy=\"8\" r=\"2\"/><rect width=\"16\" height=\"16\" x=\"6\" y=\"2\" rx=\"2\"/>", "trash-2": "<path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/>", "plus": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>", "map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>"};
+  const EMOJI = {"🎤": "mic", "🔗": "link", "🔎": "search", "🔍": "search", "📲": "smartphone", "📷": "camera", "🤫": "volume-x", "📤": "share", "🆕": "megaphone", "❔": "circle-help", "❓": "circle-help", "✉": "mail", "👥": "users", "🔖": "bookmark", "📖": "book-open", "📄": "file-text", "📊": "sheet", "🐞": "bug", "👇": "arrow-down", "✏": "pencil", "📋": "copy", "📚": "files", "☀": "sun", "🌙": "moon", "📥": "file-down", "🔒": "lock", "🔓": "lock-open", "🗺": "map", "📡": "locate-fixed", "⚡": "route", "🎉": "party-popper", "⚠": "triangle-alert", "📝": "notebook-pen", "🖼": "images", "🗑": "trash-2", "➕": "plus", "📍": "map-pin", "✅": "circle-check", "👤": "user", "✔": "check", "✓": "check", "✖": "x", "✕": "x", "🏢": "building-2", "📦": "package"};
+  const PATHS = {"mic": "<path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"/><line x1=\"12\" x2=\"12\" y1=\"19\" y2=\"22\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>", "smartphone": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>", "camera": "<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>", "volume-x": "<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"/><line x1=\"22\" x2=\"16\" y1=\"9\" y2=\"15\"/><line x1=\"16\" x2=\"22\" y1=\"9\" y2=\"15\"/>", "share": "<path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/><polyline points=\"16 6 12 2 8 6\"/><line x1=\"12\" x2=\"12\" y1=\"2\" y2=\"15\"/>", "megaphone": "<path d=\"m3 11 18-5v12L3 14v-3z\"/><path d=\"M11.6 16.8a3 3 0 1 1-5.8-1.6\"/>", "circle-help": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>", "mail": "<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/><path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\"/>", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>", "bookmark": "<path d=\"m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z\"/>", "book-open": "<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>", "file-text": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>", "sheet": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><line x1=\"3\" x2=\"21\" y1=\"9\" y2=\"9\"/><line x1=\"3\" x2=\"21\" y1=\"15\" y2=\"15\"/><line x1=\"9\" x2=\"9\" y1=\"9\" y2=\"21\"/><line x1=\"15\" x2=\"15\" y1=\"9\" y2=\"21\"/>", "bug": "<path d=\"m8 2 1.88 1.88\"/><path d=\"M14.12 3.88 16 2\"/><path d=\"M9 7.13v-1a3.003 3.003 0 1 1 6 0v1\"/><path d=\"M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6\"/><path d=\"M12 20v-9\"/><path d=\"M6.53 9C4.6 8.8 3 7.1 3 5\"/><path d=\"M6 13H2\"/><path d=\"M3 21c0-2.1 1.7-3.9 3.8-4\"/><path d=\"M20.97 5c0 2.1-1.6 3.8-3.5 4\"/><path d=\"M22 13h-4\"/><path d=\"M17.2 17c2.1.1 3.8 1.9 3.8 4\"/>", "arrow-down": "<path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/>", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>", "files": "<path d=\"M20 7h-3a2 2 0 0 1-2-2V2\"/><path d=\"M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z\"/><path d=\"M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>", "moon": "<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>", "file-down": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M12 18v-6\"/><path d=\"m9 15 3 3 3-3\"/>", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>", "lock-open": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 9.9-1\"/>", "map": "<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\"/><path d=\"M15 5.764v15\"/><path d=\"M9 3.236v15\"/>", "locate-fixed": "<line x1=\"2\" x2=\"5\" y1=\"12\" y2=\"12\"/><line x1=\"19\" x2=\"22\" y1=\"12\" y2=\"12\"/><line x1=\"12\" x2=\"12\" y1=\"2\" y2=\"5\"/><line x1=\"12\" x2=\"12\" y1=\"19\" y2=\"22\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "route": "<circle cx=\"6\" cy=\"19\" r=\"3\"/><path d=\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\"/><circle cx=\"18\" cy=\"5\" r=\"3\"/>", "party-popper": "<path d=\"M5.8 11.3 2 22l10.7-3.79\"/><path d=\"M4 3h.01\"/><path d=\"M22 8h.01\"/><path d=\"M15 2h.01\"/><path d=\"M22 20h.01\"/><path d=\"m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10\"/><path d=\"m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17\"/><path d=\"m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7\"/><path d=\"M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z\"/>", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>", "notebook-pen": "<path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\"/><path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/>", "images": "<path d=\"M18 22H4a2 2 0 0 1-2-2V6\"/><path d=\"m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18\"/><circle cx=\"12\" cy=\"8\" r=\"2\"/><rect width=\"16\" height=\"16\" x=\"6\" y=\"2\" rx=\"2\"/>", "trash-2": "<path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/>", "plus": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>", "map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>", "building-2": "<path d=\"M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z\"/><path d=\"M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2\"/><path d=\"M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2\"/><path d=\"M10 6h4\"/><path d=\"M10 10h4\"/><path d=\"M10 14h4\"/><path d=\"M10 18h4\"/>", "package": "<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><path d=\"m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7\"/><path d=\"m7.5 4.27 9 5.15\"/>"};
   const FIND = new RegExp('(' + Object.keys(EMOJI).join('|') + ')\uFE0F?', 'g');
   const SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, OPTION: 1, SELECT: 1, TITLE: 1, svg: 1, SVG: 1 };
   const NS = 'http://www.w3.org/2000/svg';
@@ -9266,7 +9314,9 @@ var qrcode = function() {
     } catch (e) { return null; }
   }
 
+  let centreEdit = null;   // { cid, id, persona, nome, own }: a boss correcting a casello of the centre (see «Il centro»)
   const storeSave = debounce(function () {
+    if (centreEdit) return;   // correcting somebody else's casello: this device keeps its own work
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(state.project));
       const d = new Date();
@@ -9281,7 +9331,7 @@ var qrcode = function() {
     if (account.token && state.project.cloud) state.project.cloud.pending = true;
     account.edits = (account.edits || 0) + 1;
     storeSave();
-    if (typeof cloudSaveLater === 'function' && account.token) cloudSaveLater();
+    if (typeof cloudSaveLater === 'function' && account.token && !centreEdit) cloudSaveLater();
   }
 
   // ------------------------------------------------------------ top fields and tabs
@@ -12323,6 +12373,8 @@ var qrcode = function() {
   // Only the essentials of each version, newest first. Shown once by itself, on entering or signing in after an
   // update; always there from «🆕 Novità». A version with nothing new to see adds nothing here.
   const NEWS = [
+    { v: '0.54.0', data: '3 dicembre 2026', cose: [
+      'Il centro (in «Altro»): con il codice del direttore o del caposquadra mandi il tuo casello finito al centro. I capi vedono chi l\'ha mandato e chi no, e se correggono qualcosa scegli tu se prenderlo.'] },
     { v: '0.53.0', data: '1 dicembre 2026', cose: [
       'Completa il casello: se alla fine restano caselle libere, Casellino te lo dice e ti mostra le vie con due civici nella stessa casella. Spunti quelle da dividere, finché il casello è pieno.'] },
     { v: '0.52.0', data: '30 novembre 2026', cose: [
@@ -12605,7 +12657,7 @@ var qrcode = function() {
 
   // Saves the open work in the account (empty works are not saved). One save at a time.
   async function cloudSave(force, leaving) {
-    if (!account.token || isEmptyProject()) return;
+    if (!account.token || isEmptyProject() || centreEdit) return;
     if (account.saving) { account.again = true; return; }
     account.saving = true;
     const p = state.project;
@@ -12836,6 +12888,7 @@ var qrcode = function() {
       await cloudSave(false);
       if (state.project.cloud) toast('Il lavoro aperto ora è salvato anche nel tuo account.');
     } else if (state.project.cloud) syncFromAccount();
+    setTimeout(centreNotice, 3000);
     if (!fromGate) {
       if (mode === 'registrati') tutorialAfterAccount = true;
       renderAccountDialog({ done: mode === 'registrati' ? 'Account creato.' : (mode === 'recupera' ? 'Password cambiata: gli altri dispositivi sono usciti.' : '') });
@@ -12967,6 +13020,333 @@ var qrcode = function() {
   function openAccount() {
     renderAccountDialog();
     $('dlg-account').showModal();
+  }
+
+  // ------------------------------------------------------------ the centre (Garadron, 3 December 2026)
+
+  /*
+   * «Il centro»: when the casello of a zone is ready, the postman sends it to the centre, where the director and the
+   * team leaders see who sent it and who did not, and correct what is wrong. The correction waits for the postman: he
+   * sees what changed and takes it or keeps his own. Roles come only with a code from who is above (server: /api/centri).
+   */
+  const ROLE_NAMES = { direttore: 'direttore', caposquadra: 'caposquadra', postino: 'postino' };
+  const centreState = { list: null, current: '' };
+  const dateText = function (t) { return new Date(t).toLocaleString('it-IT', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+  const workCopy = function (p) { return JSON.stringify(Object.assign({}, p, { cloud: null })); };
+
+  async function openCentre(cid) {
+    document.querySelectorAll('.menu').forEach(function (m) { m.open = false; });
+    if (!account.token) { toast('Il centro si usa con l\'account: entra prima.'); return; }
+    if (cid) centreState.current = cid;
+    if (!$('dlg-centre').open) $('dlg-centre').showModal();
+    await renderCentre();
+  }
+
+  async function renderCentre(note) {
+    const box = $('centre-body');
+    box.textContent = '';
+    if (note) box.append(h('p', { class: 'done-note' }, note));
+    box.append(h('p', { class: 'muted' }, 'Carico…'));
+    let list;
+    try { list = (await api('GET', '/api/centri')).centri; } catch (e) { box.lastChild.textContent = e.message; return; }
+    centreState.list = list;
+    box.lastChild.remove();
+    if (!list.length) { centreJoin(box, true); return; }
+    if (!list.some(function (c) { return c.id === centreState.current; })) centreState.current = list[0].id;
+    if (list.length > 1) {
+      const pick = h('select', { 'aria-label': 'Il centro', onchange: function () { centreState.current = pick.value; renderCentre(); } });
+      list.forEach(function (c) { pick.append(h('option', { value: c.id, selected: c.id === centreState.current }, c.nome + ' · ' + ROLE_NAMES[c.ruolo])); });
+      box.append(h('p', null, pick));
+    }
+    let d;
+    try { d = await api('GET', '/api/centri/' + centreState.current); } catch (e) { box.append(h('p', { class: 'bad' }, e.message)); return; }
+    $('centre-title').textContent = '🏢 ' + d.centro.nome;
+    box.append(h('p', { class: 'small muted' }, 'Sei ' + d.io.persona + ', ' + ROLE_NAMES[d.io.ruolo] + '.'));
+    centreMine(box, d);
+    if (d.membri) { centrePeople(box, d); centreCodes(box, d); }
+    const bottom = h('p', { class: 'actions-inline account-end' });
+    bottom.append(h('button', { type: 'button', class: 'link-btn', onclick: function () { box.textContent = ''; centreJoin(box, false); } }, 'Ho un codice per un altro centro o un altro ruolo'));
+    bottom.append(h('button', { type: 'button', onclick: async function () {
+      if (!confirm('Esci dal centro «' + d.centro.nome + '»? I caselli che hai mandato restano lì. Per rientrare ti serve un codice nuovo.')) return;
+      try { await api('DELETE', '/api/centri/' + d.centro.id + '/membri/' + d.io.account); renderCentre('Sei uscito dal centro.'); } catch (e) { toast(e.message); }
+    } }, 'Esci dal centro'));
+    if (d.io.ruolo === 'direttore') bottom.append(h('button', { type: 'button', class: 'danger', onclick: async function () {
+      if (!confirm('Elimino il centro «' + d.centro.nome + '», con tutti i caselli che gli hanno mandato? Ognuno tiene il suo nel suo account. Non si torna indietro.')) return;
+      try { await api('DELETE', '/api/centri/' + d.centro.id); centreState.current = ''; renderCentre('Centro eliminato.'); } catch (e) { toast(e.message); }
+    } }, 'Elimina il centro'));
+    box.append(bottom);
+  }
+
+  // No centre yet (or one more): the code from who is above. A director's first code also asks the name of the centre.
+  function centreJoin(box, first) {
+    $('centre-title').textContent = '🏢 Il centro';
+    if (first) box.append(h('p', null, 'Il centro raccoglie i caselli finiti di tutte le zone. Il direttore e i capisquadra vedono chi ha ' +
+      'mandato il suo e chi no, e possono correggere quello che non va: la correzione arriva a te, e scegli tu se prenderla.'),
+    h('p', null, 'Per entrare ti serve il codice che ti dà il direttore o il caposquadra. Il ruolo arriva con il codice.'));
+    const code = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'characters', placeholder: 'XXXX-XXXX', 'aria-label': 'Il codice', maxlength: '12' });
+    const name = h('input', { type: 'text', placeholder: 'Per esempio: Centro di Borgo Nuovo', 'aria-label': 'Il nome del centro', maxlength: '80' });
+    const nameRow = h('label', { class: 'field', hidden: true }, 'Come si chiama il tuo centro? ', name);
+    const out = h('p', { class: 'small', role: 'status' });
+    const form = h('form', { class: 'centre-join', onsubmit: async function (e) {
+      e.preventDefault();
+      out.textContent = '';
+      try {
+        const r = await api('POST', '/api/centri/entra', { codice: code.value, nome: name.value });
+        centreState.current = r.centro.id;
+        renderCentre('Sei nel centro «' + r.centro.nome + '» come ' + ROLE_NAMES[r.ruolo] + '.');
+      } catch (err) {
+        if (err.data && err.data.motivo === 'serve_nome') { nameRow.hidden = false; name.focus(); out.textContent = 'È un codice da direttore: scrivi il nome del centro che crei.'; return; }
+        out.textContent = err.message;
+      }
+    } }, h('label', { class: 'field' }, 'Il tuo codice ', code), nameRow, h('p', null, h('button', { type: 'submit', class: 'primary' }, 'Entra')), out);
+    box.append(form);
+    if (!first) box.append(h('p', null, h('button', { type: 'button', class: 'link-btn', onclick: function () { renderCentre(); } }, '◀ Torna al centro')));
+  }
+
+  // Everybody: the casello open now, sent or to send, and the corrections waiting.
+  function centreMine(box, d) {
+    const p = state.project;
+    const sent = d.caselli.filter(function (c) { return c.account_id === d.io.account; });
+    const here = p.cloud && sent.find(function (c) { return c.id === p.cloud.id; });
+    const sec = h('section', { class: 'centre-sec' }, h('h3', null, 'I tuoi caselli nel centro'));
+    if (centreEdit) sec.append(h('p', { class: 'small muted' }, 'Stai correggendo un casello: prima mandalo o chiudilo.'));
+    else if (isEmptyProject()) sec.append(h('p', { class: 'small muted' }, 'Apri il casello della tua zona per mandarlo al centro.'));
+    else sec.append(h('p', null, h('button', { type: 'button', class: 'primary centre-send', onclick: function () { sendToCentre(d); } },
+      here ? '📤 Rimanda al centro «' + workName(p) + '»' : '📤 Manda al centro «' + workName(p) + '»'),
+    h('span', { class: 'small muted' }, here ? ' L\'ultima volta l\'hai mandato il ' + dateText(here.inviato_il) + '.' : ' Quando il casello è pronto da stampare.')));
+    if (!sent.length) sec.append(h('p', { class: 'small muted' }, 'Non hai ancora mandato niente.'));
+    sent.forEach(function (c) {
+      const li = h('div', { class: 'centre-item' + (c.corretto ? ' waiting' : '') },
+        h('div', { class: 'centre-casello' }, h('span', null, h('b', null, c.nome), h('span', { class: 'small muted' }, ' · mandato il ' + dateText(c.inviato_il))),
+          h('button', { type: 'button', class: 'link-btn', onclick: async function () {
+            if (!confirm('Tolgo «' + c.nome + '» dal centro? Nel tuo account resta. Lo puoi rimandare quando vuoi.')) return;
+            try { await api('DELETE', '/api/centri/' + d.centro.id + '/caselli/' + c.id); renderCentre('Tolto dal centro.'); } catch (e) { toast(e.message); }
+          } }, 'Togli dal centro')));
+      if (c.corretto) li.append(h('p', { class: 'centre-fix' }, '✏️ ' + c.corretto_da + ' l\'ha corretto il ' + dateText(c.corretto_il) +
+        (c.nota ? ': «' + c.nota + '»' : '.') + ' ', h('button', { type: 'button', class: 'primary', onclick: function () { showCorrection(d, c); } }, 'Guarda che cosa cambia')));
+      sec.append(li);
+    });
+    box.append(sec);
+  }
+
+  async function sendToCentre(d) {
+    if (!state.project.cloud) await cloudSave(false);
+    const p = state.project;
+    if (!p.cloud) { toast('Prima il casello si deve salvare nel tuo account: controlla la connessione.'); return; }
+    try {
+      await api('PUT', '/api/centri/' + d.centro.id + '/caselli/' + p.cloud.id, { nome: workName(p), dati: workCopy(p) });
+      renderCentre('Mandato al centro «' + d.centro.nome + '».');
+    } catch (e) { toast(e.message); }
+  }
+
+  // The lines of the route that a correction removes and adds, sub-zone by sub-zone.
+  function routeChanges(before, after) {
+    const out = [];
+    const subs = after.subzones.map(function (s, i) { return { name: s.name || String(i + 1), a: (before.subzones[i] || { route: '' }).route, b: s.route }; });
+    before.subzones.slice(after.subzones.length).forEach(function (s, i) { subs.push({ name: s.name || String(after.subzones.length + i + 1), a: s.route, b: '' }); });
+    subs.forEach(function (s) {
+      const x = s.a.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+      const y = s.b.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+      const n = x.length, m = y.length;
+      const L = Array.from({ length: n + 1 }, function () { return new Array(m + 1).fill(0); });
+      for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = x[i] === y[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+      let i = 0, j = 0;
+      while (i < n || j < m) {
+        if (i < n && j < m && x[i] === y[j]) { i++; j++; } else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) out.push({ sub: s.name, add: true, text: y[j++] });
+        else out.push({ sub: s.name, add: false, text: x[i++] });
+      }
+    });
+    return out;
+  }
+
+  async function showCorrection(d, c) {
+    let r;
+    try { r = await api('GET', '/api/centri/' + d.centro.id + '/caselli/' + c.id); } catch (e) { toast(e.message); return; }
+    if (!r.correzione) { renderCentre(); return; }
+    const mine = C.sanitizeProject(JSON.parse(r.dati)), fixed = C.sanitizeProject(JSON.parse(r.correzione));
+    const box = $('centre-body');
+    box.textContent = '';
+    box.append(h('h3', null, '✏️ La correzione di ' + r.corretto_da), h('p', null, 'Al casello «' + r.nome + '», il ' + dateText(r.corretto_il) + '.'));
+    if (r.nota) box.append(h('p', { class: 'centre-fix' }, '«' + r.nota + '»'));
+    const changes = routeChanges(mine, fixed);
+    const list = h('ul', { class: 'centre-diff' });
+    changes.forEach(function (x) { list.append(h('li', { class: x.add ? 'add' : 'del' }, (x.add ? '+ ' : '− ') + 'sottozona ' + x.sub + ': ' + x.text)); });
+    if (!changes.length) list.append(h('li', { class: 'muted' }, 'Il giro è uguale: cambiano solo altre cose (i colori, i nomi, il mobile).'));
+    box.append(h('p', { class: 'small muted' }, 'In verde le righe del giro che aggiunge, in rosso quelle che toglie.'), list,
+      h('p', { class: 'actions-inline' },
+        h('button', { type: 'button', class: 'primary', onclick: function () { takeCorrection(d, r, fixed); } }, '✔ Prendi la correzione'),
+        h('button', { type: 'button', onclick: async function () {
+          if (!confirm('Tieni il tuo casello com\'è? La correzione di ' + r.corretto_da + ' si toglie.')) return;
+          try { await api('DELETE', '/api/centri/' + d.centro.id + '/caselli/' + c.id + '/correzione'); renderCentre('Hai tenuto il tuo.'); } catch (e) { toast(e.message); }
+        } }, 'Tieni il mio'),
+        h('button', { type: 'button', class: 'link-btn', onclick: function () { renderCentre(); } }, '◀ Indietro')));
+  }
+
+  // The correction becomes the postman's work (same work in his account) and goes back to the centre.
+  async function takeCorrection(d, r, fixed) {
+    let cloud = { id: r.id, versione: 0, aggiornato_il: 0 };
+    try { const w = await api('GET', '/api/lavori/' + r.id); cloud = { id: w.id, versione: w.versione, aggiornato_il: w.aggiornato_il }; } catch (e) { /* gone from the account: saved again as new */ }
+    if (state.project.cloud && state.project.cloud.id !== r.id && !isEmptyProject()) await cloudSave(false);
+    fixed.cloud = cloud;
+    state.project = fixed;
+    state.current = 0; state.selected = null; state.caret = null;
+    C.assignColors(fixed);
+    renderAll();
+    storeSave.now();
+    await cloudSave(true);
+    try {
+      await api('PUT', '/api/centri/' + d.centro.id + '/caselli/' + r.id, { nome: workName(fixed), dati: workCopy(fixed) });
+      renderCentre('Correzione presa: è il casello aperto, ed è di nuovo nel centro.');
+    } catch (e) { toast(e.message); }
+  }
+
+  // The director and the team leaders: who sent his casello and who did not, and what to open.
+  function centrePeople(box, d) {
+    const sec = h('section', { class: 'centre-sec' }, h('h3', null, 'Le persone del centro'));
+    const byPerson = {};
+    d.caselli.forEach(function (c) { (byPerson[c.account_id || ''] = byPerson[c.account_id || ''] || []).push(c); });
+    const missing = d.membri.filter(function (m) { return m.ruolo === 'postino' && !byPerson[m.account_id]; }).length;
+    sec.append(h('p', { class: 'small' }, d.caselli.length + (d.caselli.length === 1 ? ' casello mandato' : ' caselli mandati') +
+      (missing ? ' · ' + missing + (missing === 1 ? ' postino non ha' : ' postini non hanno') + ' ancora mandato il suo' : '')));
+    d.membri.forEach(function (m) {
+      const mine = byPerson[m.account_id] || [];
+      const row = h('div', { class: 'centre-item' + (m.ruolo === 'postino' && !mine.length ? ' missing' : '') },
+        h('div', null, h('b', null, m.persona), h('span', { class: 'small muted' }, ' · ' + ROLE_NAMES[m.ruolo] + ' · ' + m.utente)));
+      if (m.ruolo === 'postino' && !mine.length) row.append(h('p', { class: 'small' }, 'Non ha ancora mandato il casello.'));
+      mine.forEach(function (c) { row.append(caselloRow(d, c)); });
+      const acts = h('p', { class: 'actions-inline small' });
+      if (d.io.ruolo === 'direttore' && m.account_id !== d.io.account) {
+        const pick = h('select', { 'aria-label': 'Il ruolo di ' + m.persona, onchange: async function () {
+          try { await api('PUT', '/api/centri/' + d.centro.id + '/membri/' + m.account_id, { ruolo: pick.value }); renderCentre(m.persona + ' ora è ' + ROLE_NAMES[pick.value] + '.'); } catch (e) { toast(e.message); renderCentre(); }
+        } });
+        ['direttore', 'caposquadra', 'postino'].forEach(function (k) { pick.append(h('option', { value: k, selected: k === m.ruolo }, ROLE_NAMES[k])); });
+        acts.append(pick);
+      }
+      if (m.account_id !== d.io.account && (d.io.ruolo === 'direttore' || m.ruolo === 'postino')) acts.append(h('button', { type: 'button', class: 'danger', onclick: async function () {
+        if (!confirm('Tolgo ' + m.persona + ' dal centro? I caselli che ha mandato restano. Per rientrare gli servirà un codice nuovo.')) return;
+        try { await api('DELETE', '/api/centri/' + d.centro.id + '/membri/' + m.account_id); renderCentre(m.persona + ' non è più nel centro.'); } catch (e) { toast(e.message); }
+      } }, 'Togli dal centro'));
+      if (acts.childNodes.length) row.append(acts);
+      sec.append(row);
+    });
+    const gone = byPerson[''] || [];
+    if (gone.length) {
+      sec.append(h('h4', null, 'Caselli di chi non c\'è più'), h('p', { class: 'small muted' }, 'Restano qui: sono il file della zona, per chi la prende dopo.'));
+      gone.forEach(function (c) { sec.append(h('div', { class: 'centre-item' }, caselloRow(d, c))); });
+    }
+    box.append(sec);
+  }
+
+  function caselloRow(d, c) {
+    return h('div', { class: 'centre-casello' },
+      h('span', null, '📦 ' + c.nome, h('span', { class: 'small muted' }, ' · mandato il ' + dateText(c.inviato_il) +
+        (c.corretto ? ' · corretto da ' + c.corretto_da + ', aspetta la risposta' : ''))),
+      h('button', { type: 'button', onclick: function () { correctCasello(d, c); } }, 'Apri e correggi'));
+  }
+
+  // A boss opens a casello: it takes the place of his own work until he sends the correction or closes it.
+  async function correctCasello(d, c) {
+    if (centreEdit) { toast('Stai già correggendo un casello: prima mandalo o chiudilo.'); return; }
+    let r;
+    try { r = await api('GET', '/api/centri/' + d.centro.id + '/caselli/' + c.id); } catch (e) { toast(e.message); return; }
+    if (state.project.cloud && !isEmptyProject()) await cloudSave(false);
+    storeSave.now();
+    const p = C.sanitizeProject(JSON.parse(r.correzione || r.dati));
+    p.cloud = null;
+    centreEdit = { cid: d.centro.id, centro: d.centro.nome, id: r.id, persona: r.persona, nome: r.nome, own: state.project };
+    state.project = p;
+    state.current = 0; state.selected = null; state.caret = null;
+    C.assignColors(p);
+    $('dlg-centre').close();
+    renderAll();
+    renderCentreBand();
+    toast('Aperto il casello di ' + r.persona + (r.correzione ? ', con la correzione di ' + r.corretto_da + ' che aspetta la risposta' : '') + '.');
+  }
+
+  function renderCentreBand() {
+    let band = $('centre-band');
+    if (!centreEdit) { if (band) band.remove(); return; }
+    if (!band) {
+      band = h('div', { id: 'centre-band', class: 'centre-band', role: 'status' });
+      document.querySelector('header.bar').after(band);
+    }
+    band.textContent = '';
+    band.append(h('span', null, '✏️ Stai correggendo il casello di ', h('b', null, centreEdit.persona), ' · ' + centreEdit.nome + '. Il tuo lavoro è al sicuro.'),
+      h('span', { class: 'actions-inline' },
+        h('button', { type: 'button', class: 'primary', onclick: sendCorrection }, '📤 Manda la correzione'),
+        h('button', { type: 'button', onclick: function () {
+          if (!confirm('Chiudo senza mandare? Le modifiche a questo casello si perdono.')) return;
+          closeCorrection('Chiuso senza mandare.');
+        } }, 'Chiudi')));
+  }
+
+  async function sendCorrection() {
+    const e = centreEdit;
+    const nota = prompt('Una nota per ' + e.persona + ': che cosa hai cambiato? (puoi lasciarla vuota)', '');
+    if (nota === null) return;
+    try {
+      await api('PUT', '/api/centri/' + e.cid + '/caselli/' + e.id + '/correzione', { dati: workCopy(state.project), nota: nota });
+      closeCorrection('Correzione mandata: ' + e.persona + ' la vede e sceglie se prenderla.');
+    } catch (err) { toast(err.message); }
+  }
+
+  function closeCorrection(note) {
+    const e = centreEdit;
+    centreEdit = null;
+    state.project = e.own;
+    state.current = 0; state.selected = null; state.caret = null;
+    C.assignColors(state.project);
+    renderAll();
+    renderCentreBand();
+    toast(note);
+  }
+
+  // The codes: the director gives them to team leaders and postmen (and another director), a team leader to postmen.
+  function centreCodes(box, d) {
+    const sec = h('section', { class: 'centre-sec' }, h('h3', null, 'Dai un codice'),
+      h('p', { class: 'small muted' }, 'Il codice è personale: vale una volta sola, per 7 giorni, e dà il ruolo che scegli. ' +
+        'Se una persona cambia ruolo lo cambi qui sopra, e il ruolo di prima non le resta.'));
+    const who = h('input', { type: 'text', placeholder: 'Nome e cognome', 'aria-label': 'Nome e cognome', maxlength: '60' });
+    const role = h('select', { 'aria-label': 'Il ruolo' });
+    (d.io.ruolo === 'direttore' ? ['postino', 'caposquadra', 'direttore'] : ['postino']).forEach(function (k) { role.append(h('option', { value: k }, ROLE_NAMES[k])); });
+    const out = h('div', { role: 'status' });
+    sec.append(h('form', { class: 'centre-code', onsubmit: async function (e) {
+      e.preventDefault();
+      out.textContent = '';
+      try {
+        const r = await api('POST', '/api/centri/' + d.centro.id + '/codici', { persona: who.value, ruolo: role.value });
+        const text = 'Ciao ' + r.persona + ', entra nel centro «' + d.centro.nome + '» di Casellino come ' + ROLE_NAMES[r.ruolo] +
+          ': apri https://garadron.github.io/casellino/ , poi Altro → 🏢 Il centro, e scrivi il codice ' + r.codice + ' (vale 7 giorni).';
+        out.append(h('p', { class: 'centre-newcode' }, h('b', null, r.codice)),
+          h('p', { class: 'small' }, 'Per ' + r.persona + ', ' + ROLE_NAMES[r.ruolo] + '. Daglielo a voce o mandaglielo:'),
+          h('p', { class: 'actions-inline' }, h('button', { type: 'button', onclick: function () {
+            if (navigator.share) navigator.share({ text: text }).catch(function () { /* closed */ });
+            else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast('Messaggio copiato: incollalo dove vuoi.'); });
+          } }, navigator.share ? '📤 Manda il codice' : '📋 Copia il messaggio')));
+        who.value = '';
+      } catch (err) { out.append(h('p', { class: 'bad' }, err.message)); }
+    } }, h('label', { class: 'field' }, 'A chi ', who), h('label', { class: 'field' }, 'Come ', role),
+    h('p', null, h('button', { type: 'submit', class: 'primary' }, 'Crea il codice'))), out);
+    if (d.codici.length) {
+      sec.append(h('h4', null, 'Codici non ancora usati'));
+      d.codici.forEach(function (c) {
+        sec.append(h('div', { class: 'centre-item' }, h('span', null, c.persona + ' · ' + ROLE_NAMES[c.ruolo], h('span', { class: 'small muted' }, ' · scade il ' + dateText(c.scade_il))),
+          h('button', { type: 'button', class: 'link-btn', onclick: async function () {
+            try { await api('DELETE', '/api/centri/' + d.centro.id + '/codici/' + c.id); renderCentre('Codice annullato.'); } catch (e) { toast(e.message); }
+          } }, 'Annulla')));
+      });
+    }
+    box.append(sec);
+  }
+
+  // After signing in and when the app opens: a correction waiting for this person is said once.
+  async function centreNotice() {
+    if (!account.token) return;
+    try {
+      const list = (await api('GET', '/api/centri')).centri;
+      const fix = list.find(function (c) { return c.correzioni > 0; });
+      if (fix) toast('✏️ Nel centro «' + fix.nome + '» c\'è una correzione al tuo casello: Altro → 🏢 Il centro.');
+    } catch (e) { /* only a notice */ }
   }
 
   // ------------------------------------------------------------ official street lists
@@ -13689,6 +14069,7 @@ var qrcode = function() {
     [/^🔗 Lega/, '🔗 Lega a un\'altra casella', 'Dà lo stesso simbolino (cerchio, stella, luna…) a due o più caselle, anche di vie diverse.', 'Quando la posta di chi abita lì la porti in un altro posto: per esempio i padroni di un bar, a cui la porti al bar.', 'Premi il tasto e poi tocca l\'altra casella nella striscia. Il simbolino ha un colore che si vede bene sulle vie di tutte e due. In «Stampa» scegli se averli dentro le strisce o su carta adesiva.'],
     [/^✖ Togli il simbolino/, '✖ Togli il simbolino', 'Toglie il simbolino da questa casella.', 'Quando qualcuno cambia casa e la posta torna a casa sua.', 'Se restava una casella sola con quel simbolino, lo toglie anche da lì.'],
     [/^🔎 Controllo anomalie/, '🔎 Controllo anomalie', 'Controlla l\'ordine dei civici in ogni via e piazza di tutto il casello, e i civici ripetuti.', 'Per trovare i numeri scritti fuori posto (per fretta, o aggiunti dopo), come 1, 3, 5, 9, 7, e quelli scritti più volte.', 'Mostra in giallo i civici fuori posto, riga per riga, con «Vai alla riga». Non cambia niente: un disordine voluto lo lasci, uno sbagliato lo correggi tu nel giro.'],
+    ['#btn-centre', '🏢 Il centro', 'Il posto comune dove si raccolgono i caselli finiti di tutte le zone.', 'Quando il casello è pronto da stampare, o quando sei caposquadra o direttore.', 'Entri con il codice che ti dà chi sta sopra di te: il ruolo arriva con il codice. Il postino manda il suo casello; il direttore e i capisquadra vedono chi l\'ha mandato e chi no, e correggono quello che non va. La correzione arriva al postino, che guarda che cosa cambia e sceglie se prenderla.'],
     ['#btn-fill, .fill-btn', '➕ Completa il casello', 'Le caselle con due civici (per esempio 1/3) che si possono dividere in due.', 'Quando alla fine del casello restano caselle libere, per completarlo.', 'Dice quante caselle restano libere e quali vie hanno caselle con due civici. Spunti quelle da dividere: il contatore dice quante ne restano libere, e non ti lascia andare oltre il casello. «Rimetti com\'era» torna indietro.'],
     [/^🔒 Blocca/, '🔒 Blocca il giro controllato', 'Blocca vie e civici di questa sottozona.', 'Così non si cambiano per sbaglio dopo averli controllati.', 'Si sblocca quando vuoi con «Sblocca».'],
     ['.cell.top', 'Una casella', 'Una casella del casello, con il suo civico.', 'Qui vedi come uscirà la striscia stampata.', 'Toccala per vedere via e civico e per i tasti: collega 👥, simbolino 🔗, mappa. Riga spessa sotto il numero: la porta un collega. Simbolino nell\'angolo: è legata ad altre caselle con lo stesso simbolino.'],
@@ -13842,6 +14223,7 @@ var qrcode = function() {
     wireLinkPrint();
     $('btn-anomalies-menu').addEventListener('click', checkAnomalies);
     $('btn-fill').addEventListener('click', openFill);
+    $('btn-centre').addEventListener('click', function () { openCentre(); });
     wireHints();
     wireVoice();
     $('btn-share').addEventListener('click', share);
@@ -13993,6 +14375,7 @@ var qrcode = function() {
     const enter = function () {
       if (gated()) setGate(false);
       if (stored && p === stored) syncFromAccount();   // the account may have a newer copy (saved on another device)
+      if (!window.CASELLINO_ANTEPRIMA) setTimeout(centreNotice, 3000);
       if (!window.CASELLINO_ANTEPRIMA) showNews(false);
     };
     if (!account.token && !window.CASELLINO_ANTEPRIMA) setGate(true);   // first the sign-in, then the work

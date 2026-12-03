@@ -252,6 +252,20 @@ def in_the_app():
     return svg(226, left + "\n" + right, "In Casellino: scegli le foto, conferma il cartello, controlla e aggiungi al giro")
 
 
+def centre_pic():
+    """The caselli of the zones go to the centre; the team leader's correction comes back to the postman."""
+    out = [f'<rect x="230" y="30" width="120" height="120" rx="8" fill="#e6eef8" stroke="{INK}" stroke-width="3"/>',
+           label(290, 60, "IL CENTRO", 13, weight=900),
+           f'<path d="M250 80h80M250 100h80M250 120h60" stroke="#9fb6d4" stroke-width="6" stroke-linecap="round"/>']
+    for k, (zone, colour) in enumerate([("Zona 9", "#ffe37a"), ("Zona 12", "#a6e28a"), ("Zona 15", "#8fd3ff")]):
+        y = 28 + k * 46
+        out += [f'<rect x="24" y="{y}" width="110" height="34" rx="5" fill="{colour}" stroke="{INK}" stroke-width="2.5"/>',
+                label(79, y + 22, zone, 12),
+                f'<path d="M140 {y + 17} L222 {60 + k * 30}" stroke="{INK}" stroke-width="2.5"/>']
+    out.append(f'<path d="M300 150 L340 108 L350 118 L310 160 L296 164 Z" fill="#ffd23f" stroke="{INK}" stroke-width="2.5" stroke-linejoin="round"/>')
+    return svg(176, "\n".join(out), "Le zone mandano il loro casello al centro; il caposquadra corregge e la correzione torna al postino")
+
+
 def the_end():
     out = [f'<use href="#tut-postino" x="26" y="14" width="120" height="156"/>',
            f'<rect x="170" y="26" width="164" height="128" rx="6" fill="#fffef6" stroke="{INK}" stroke-width="3" transform="rotate(4 252 90)"/>',
@@ -407,7 +421,11 @@ PAGES = [
     (hold(), "14 · Tieni premuto",
      "Non sai a che serve un tasto o una casella? <b>Tienilo premuto</b>: si apre una finestrina che ti dice che cos'è, "
      "a che serve e come funziona."),
-    (the_end(), "15 · Fatto",
+    (centre_pic(), "15 · Il centro",
+     "Il casello è pronto da stampare? In «Altro» c'è <b>«🏢 Il centro»</b>: con il codice che ti dà il direttore o il "
+     "caposquadra entri nel centro e premi <b>«📤 Manda al centro»</b>. I capi vedono chi l'ha mandato e chi no, e se "
+     "correggono qualcosa ti arriva l'avviso: guardi <b>che cosa cambia</b> e scegli tu se prenderla o tenere il tuo."),
+    (the_end(), "16 · Fatto",
      "Ora hai il giro: controllalo e stampa le strisce. <b>Parti da zero, senza foto?</b> In «Altro» c'è <b>«Come si scrive»</b>: "
      "ti spiega come scrivere il giro a mano. Dopo ogni aggiornamento, in alto, <b>«🆕 Novità»</b> ti dice che cosa "
      "c'è di nuovo. E <b>mettilo nella Home</b> del telefono: si apre come un'app, con la sua icona. Le <b>condizioni "
@@ -425,6 +443,7 @@ TARGETS = {
     13: '.voice-btn',
     14: '.cell.top',
     15: '.menu:not(.print-menu) > summary',
+    16: '.menu:not(.print-menu) > summary',
 }
 
 
