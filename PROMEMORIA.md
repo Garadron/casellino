@@ -31,7 +31,10 @@ Ogni punto resta qui finché Garadron non l'ha fatto o non ha risposto. I punti 
    nominativi, il tutorial e le condizioni appena i testi sono decisi.
 5. **Il centro da provare** (v0.54.0): per creare un centro di prova, `python tools/codice_direttore.py "Nome
    Cognome"` dà il codice da direttore; poi Altro → 🏢 Il centro. Garadron dice se i ruoli e le correzioni vanno bene.
-6. **Le foto di citofoni e cassette** (v0.55.0): bloccate finché l'azienda non dà il suo sì sulla privacy; i
+6. **Il corso di formazione** (3 dicembre 2026), nella cartella privata della proposta: da leggere (con i quiz e il
+   test finale), da ascoltare e video, 9 capitoli, 13 minuti più i quiz. Garadron lo guarda e dice che cosa cambiare;
+   si rifà con `fai_corso.py --da-capo` a ogni versione nuova che cambia qualcosa di visibile.
+7. **Le foto di citofoni e cassette** (v0.55.0): bloccate finché l'azienda non dà il suo sì sulla privacy; i
    nominativi scritti a mano restano solo sul dispositivo. Quando si sbloccano: le foto nello spazio del centro, la
    lettura dei nominativi, la data dell'ultima foto, il ruolo della qualità.
 
