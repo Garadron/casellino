@@ -1,5 +1,16 @@
 # Registro delle versioni
 
+## v0.57.1 · 2026-12-03 · L'anteprima per l'azienda ha il suo esempio
+
+Garadron, 3 dicembre 2026: un easter egg, «come esempi tenere tutti i riferimenti» al posto dove l'app è nata,
+«così che quando uno legge gli esempi [...] si può dire [...] perché l'app è stata creata lì».
+- **Solo nell'anteprima privata per l'azienda** (mai su GitHub): l'esempio («Carica l'esempio», `#esempio`) e le
+  parole degli esempi nel tutorial, nella guida e nel «tieni premuto» vengono dai file privati dell'anteprima
+  (`esempio.txt` e `termini.txt`, che ora accettano anche i numeri, per esempio una sottozona). Così il programma
+  pubblico resta con vie e paesi inventati, come vuole la regola sui dati di lavoro.
+- **Prova**: `tests/test_anteprima.js` controlla che l'anteprima usi il suo esempio.
+- File: `tools/build.py`, `app/src/ui.js`, `tests/test_anteprima.js`.
+
 ## v0.57.0 · 2026-12-03 · Si chiama Casellario Digitale, e il mobile è il casellario
 
 Garadron, 3 dicembre 2026: «Non si può più chiamare casello, facciamo anche nella versione nostra, pubblica.

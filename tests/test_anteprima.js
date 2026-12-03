@@ -18,6 +18,8 @@ const dom = new JSDOM(html, {
       testo: 'Anteprima di prova',
       logo: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 4"><rect width="10" height="4" fill="#eedc00"/></svg>',
       termini: [['casellario digitale', 'Programma Prova'], ['casellario', 'modulone'], ['casellari', 'moduloni']],
+      esempio: ['ZONA: 7', '== SOTTOZONA 7A ==', 'COMUNE: Paese Prova', 'MODULI: casellario, ala B', '-- GIRO --',
+        '# prima la fila 1 del casellario', 'VIA DELLA PROVA: 1..5'].join('\n'),
     };
     win.matchMedia = function () { return { matches: false, addEventListener() {} }; };
     win.TextEncoder = require('util').TextEncoder;
@@ -55,6 +57,8 @@ const shown = function () {
     'il nome nuovo, con l\'articolo dove la frase lo chiede');
   const slot = doc.querySelector('#strips .strip-head b');
   assert.strictEqual(slot.textContent, 'Modulone', 'anche le strisce, disegnate dal programma');
+  // the preview has its own example (the zone where the program was born): #esempio and «Carica l'esempio» use it
+  assert.ok(doc.getElementById('zone').value === '7' && /VIA DELLA PROVA/.test(doc.querySelector('textarea.route-text').value), 'l\'esempio dell\'anteprima');
   console.log('Anteprima: tutte le prove superate');
   win.close();
 })().catch(function (e) { console.error(e); process.exit(1); });

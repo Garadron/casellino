@@ -9,7 +9,8 @@
   'use strict';
   const C = window.CasellinoCore;
   const X = window.CasellinoXlsx;
-  const EXAMPLE = window.CasellinoExample;
+  // the preview for the company has its own example (the zone where the program was born): else the invented one
+  const EXAMPLE = (window.CASELLINO_ANTEPRIMA && window.CASELLINO_ANTEPRIMA.esempio) || window.CasellinoExample;
   const STORE_KEY = 'casellino.progetto';
 
   const state = {

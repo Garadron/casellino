@@ -18,7 +18,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>window.CASELLINO_VERSION = '0.57.0';
+<script>window.CASELLINO_VERSION = '0.57.1';
 // day or night chosen with the sun / moon button (kept on the device), before the page is drawn; otherwise it follows the device
 (function () { var t = ''; try { t = localStorage.getItem('casellino.tema') || ''; } catch (e) {}
   if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); })();</script>
@@ -9233,7 +9233,8 @@ var qrcode = function() {
   'use strict';
   const C = window.CasellinoCore;
   const X = window.CasellinoXlsx;
-  const EXAMPLE = window.CasellinoExample;
+  // the preview for the company has its own example (the zone where the program was born): else the invented one
+  const EXAMPLE = (window.CASELLINO_ANTEPRIMA && window.CASELLINO_ANTEPRIMA.esempio) || window.CasellinoExample;
   const STORE_KEY = 'casellino.progetto';
 
   const state = {

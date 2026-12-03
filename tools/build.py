@@ -85,7 +85,8 @@ def build():
 def preview():
     """A preview of the yellow-and-blue colours, in one file in «Proposta per l'azienda/Anteprima/» (private, never on GitHub: it carries what belongs to
     the company it is shown to). From that folder, when they are there: testo.txt (the note on top), logo-azienda.svg
-    (the logo, cleaned: only shapes and colours), termini.txt (their words, "ours = theirs", one pair a line).
+    (the logo, cleaned: only shapes and colours), termini.txt (their words, "ours = theirs", one pair a line),
+    esempio.txt (the example of the preview: the zone where the program was born, Garadron, 3 December 2026).
     The program does not change."""
     import json
     out_dir = ROOT / "Proposta per l'azienda" / "Anteprima"
@@ -97,8 +98,9 @@ def preview():
 
     words = [[w.strip() for w in line.split("=", 1)] for line in read("termini.txt").splitlines()
              if "=" in line and not line.lstrip().startswith("#")]
-    data = {"testo": read("testo.txt") or "Anteprima: Casellino in giallo e blu.", "logo": read("logo-azienda.svg"),
-            "termini": [w for w in words if re.fullmatch(r"[a-zà-ù]+( [a-zà-ù]+)*", w[0]) and w[1]]}
+    data = {"testo": read("testo.txt") or "Anteprima: Casellario Digitale in giallo e blu.", "logo": read("logo-azienda.svg"),
+            "termini": [w for w in words if re.fullmatch(r"[a-zà-ù0-9]+( [a-zà-ù0-9]+)*", w[0]) and w[1]],
+            "esempio": read("esempio.txt")}
     head = ("<head>\n<script>window.CASELLINO_ANTEPRIMA = " + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + ";\n"
             "(function () { var t = ''; try { t = localStorage.getItem('casellino.tema') || ''; } catch (e) {}\n"
             "  if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(pointer: coarse)').matches ? '' : 'light';\n"
