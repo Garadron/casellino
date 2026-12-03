@@ -1,5 +1,17 @@
 # Registro delle versioni
 
+## v0.53.4 · 2026-12-03 · Revisione: frasi più chiare e prove sistemate
+
+Prima parte della revisione chiesta da Garadron il 3 dicembre 2026 (nella chat di Archivista): «cercare i bug» nell'app
+e nell'anteprima, e le frasi che non hanno senso.
+- **Frasi**: la lettura delle foto non nomina più il programma che la fa (una parola tecnica) e dice che le foto non
+  vanno a nessuno; la cartina non promette più «circa un secondo per via».
+- **Prove**: la prova dell'accesso non cade più per le versioni di sole correzioni (le Novità si aggiungono solo per
+  le cose nuove); le prove del server usano da sole l'indirizzo di prova di Casellino (prima quello di un altro
+  progetto).
+- File: `app/index.src.html`, `tests/test_accesso.js`, `tests/test_server.js`, `tests/test_account_pagina.js`,
+  `tools/scarica_segnalazioni.py`, `README.md`.
+
 ## v0.53.3 · 2026-12-02 · Le prove nel browser non lasciano niente sul disco
 
 Archivista, 2 dicembre 2026: la cartella temporanea delle prove pesava quasi 18 GB su C: e cresceva.

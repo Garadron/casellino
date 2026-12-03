@@ -1,9 +1,9 @@
 // © 2026 Emmanuel Surace (Garadron). Uso gratuito non commerciale: vedi LICENSE e LICENZA.md.
 // Tests the account server against a running copy.
-// Run:  (cd server && npx wrangler dev --local --port 8799)  then  node tests/test_server.js [http://127.0.0.1:8799]
+// Run:  (cd server && npx wrangler dev --local --port 8813)  then  node tests/test_server.js [http://127.0.0.1:8813]
 'use strict';
 const assert = require('assert');
-const BASE = process.argv[2] || 'http://127.0.0.1:8799';
+const BASE = process.argv[2] || 'http://127.0.0.1:8813';
 const ORIGIN = 'http://127.0.0.1:5500';
 
 async function call(method, path, body, token) {

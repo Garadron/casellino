@@ -1,13 +1,13 @@
 // © 2026 Emmanuel Surace (Garadron). Uso gratuito non commerciale: vedi LICENSE e LICENZA.md.
 // The account in the page, against a running copy of the server (simulated browser, jsdom).
-// Run:  (cd server && npx wrangler dev --local --port 8799)  then
-//       JSDOM_PATH=<folder>/node_modules/jsdom node tests/test_account_pagina.js [http://127.0.0.1:8799]
+// Run:  (cd server && npx wrangler dev --local --port 8813)  then
+//       JSDOM_PATH=<folder>/node_modules/jsdom node tests/test_account_pagina.js [http://127.0.0.1:8813]
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
 const { JSDOM } = require(process.env.JSDOM_PATH || 'jsdom');
-const API = process.argv[2] || 'http://127.0.0.1:8799';
+const API = process.argv[2] || 'http://127.0.0.1:8813';
 const html = fs.readFileSync(path.join(__dirname, '..', 'Casellino.html'), 'utf8')
   .replace('<head>', '<head><script>window.CASELLINO_API = ' + JSON.stringify(API) + ';</script>');
 const wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };

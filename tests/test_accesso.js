@@ -110,7 +110,8 @@ async function accept(win) {
   assert.ok(doc.getElementById('dlg-news').open, 'le novità appena entrato');
   const versions = Array.prototype.map.call(doc.querySelectorAll('#news-body h3'), function (h3) { return h3.textContent; });
   assert.ok(versions.length >= 3 && /0\.48\.0/.test(versions[versions.length - 1]), 'solo le versioni dopo 0.47.0: ' + versions.join(' / '));
-  assert.ok(versions[0].indexOf(win.CASELLINO_VERSION) >= 0, 'in cima le novità di questa versione: ' + versions[0]);
+  // a version with only fixes (the last number) adds no news: the top is the same middle number
+  assert.ok(versions[0].indexOf(win.CASELLINO_VERSION.split('.').slice(0, 2).join('.') + '.') >= 0, 'in cima le novità di questa versione: ' + versions[0]);
   doc.getElementById('dlg-news').close();
   doc.getElementById('btn-news').dispatchEvent(new win.Event('click'));
   assert.ok(doc.getElementById('dlg-news').open && doc.querySelectorAll('#news-body h3').length > 2, 'il tasto Novità: tutte');

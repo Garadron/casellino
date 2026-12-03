@@ -72,7 +72,7 @@ per venderlo o farlo adottare da un'azienda serve il permesso scritto dell'autor
     (serve `npm install tesseract.js@5.1.1 pngjs@7` in una cartella qualsiasi, poi `OCR_NM=<cartella>/node_modules`);
   - `tools/prova_in_excel.ps1`: apre il file in Excel, confronta le misure con il modello e crea il PDF della stampa.
 - Il server degli account sta in `server/` (Cloudflare Worker + D1, piano gratuito): `cd server && npm install`,
-  prova in locale con `npx wrangler dev --local --port 8799`, pubblica con `npx wrangler deploy`. La chiave segreta
+  prova in locale con `npx wrangler dev --local --port 8813`, pubblica con `npx wrangler deploy`. La chiave segreta
   `SEGRETO` è solo su Cloudflare (`npx wrangler secret put SEGRETO`), mai nel repository. Prove:
   `node tests/test_server.js` e `node tests/test_account_pagina.js` con il server acceso in locale (la prova del server
   finisce bloccando i tentativi per un quarto d'ora: falla per ultima).

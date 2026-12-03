@@ -6,7 +6,7 @@ page added by itself. Then it removes them from the server.
 The key (ADMIN) is only on Cloudflare and in dati/admin-segnalazioni.txt (private, never on GitHub).
 The folder: the first argument, or the path written in dati/cartella-segnalazioni.txt, or dati/segnalazioni/.
 
-    python tools/scarica_segnalazioni.py [folder] [--server http://127.0.0.1:8799]
+    python tools/scarica_segnalazioni.py [folder] [--server http://127.0.0.1:8813]
 """
 import base64
 import json
