@@ -1,5 +1,29 @@
 # Registro delle versioni
 
+## v0.60.0 · 2026-12-04 · L'app pronta per gli store (senza pubblicare)
+
+Il giro del 4 dicembre di Archivista, richiesta di Garadron (detta ad Archivista: «fagli creare tutto quello che serve
+per appunto pubblicare le app sia su Android che su iOS»). **Non è pubblicato niente.**
+- **Il guscio per gli store**: `mobile/`, Capacitor 9, la stessa app del sito (`sito/`) per Android
+  (`mobile/android`, `targetSdk` 37) e iOS (`mobile/ios`), pacchetto `com.garadron.casellino`, con il plugin della
+  condivisione. Icone Android (tutte le densità, rotonda, adattiva, schermata d'avvio) e iOS (1024) disegnate con
+  l'icona di sempre (`tools/icone_store.py`).
+- **Nell'app installata**: Condividi usa la condivisione del telefono; «Metti l'app nella Home» non compare (è già
+  un'app); niente service worker (i file sono dentro il pacchetto). Permessi: posizione (solo per il punto di partenza),
+  fotocamera (le foto delle strisce), con le spiegazioni per iOS.
+- **Il server** accetta anche l'app degli store (`https://localhost` su Android, `capacitor://localhost` su iOS).
+- **La scheda dello store**: `docs/STORE.md` (testi, risposte per «Sicurezza dei dati» e «Privacy dell'app», età 18,
+  note per chi controlla l'app), icone 512 e 1024, immagine in evidenza 1024×500, 16 screenshot del telefono di
+  giorno e di notte (`docs/store/`, `tools/screenshot_store.py`). Un account di prova per chi controlla, con le
+  credenziali solo in `dati/`.
+- **Il collaudo**: `docs/COLLAUDO.md`, il primo, con quello che manca (il pacchetto `.aab` firmato, il telefono vero,
+  la velocità, il Mac per iOS).
+- **L'informativa** aggiornata (4 dicembre): la posizione del telefono solo se la chiedi per il punto di partenza, il
+  perché delle alette solo sul dispositivo, i servizi della cartina con il loro nome.
+- Le chiavi di firma non vanno mai su GitHub (`.gitignore`).
+- File: `mobile/`, `app/src/ui.js`, `app/privacy.html`, `server/src/worker.js`, `tools/icone_store.py`,
+  `tools/screenshot_store.py`, `docs/STORE.md`, `docs/COLLAUDO.md`, `docs/store/`, `.gitignore`.
+
 ## v0.59.0 · 2026-12-04 · Il cartello sopra il casellario
 
 La seconda parte delle linee guida aziendali per allestire il casellario (Garadron, 4 dicembre 2026: «Tutte le cose

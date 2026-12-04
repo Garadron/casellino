@@ -2644,11 +2644,19 @@
    * e-mail…); on a computer the link is copied and its QR code shown, to frame with the phone.
    */
   const SITE_URL = 'https://garadron.github.io/casellino/';
+  // Inside the app from the stores (Capacitor): the phone's own share sheet, through its plugin.
+  const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  const nativeShare = NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+  function systemShare(data) {
+    if (nativeShare) return nativeShare.share({ title: data.title, text: data.text, url: data.url, dialogTitle: 'Condividi' });
+    return navigator.share(data);
+  }
+  const canShare = function () { return !!nativeShare || !!navigator.share; };
   function share() {
     document.querySelectorAll('.menu').forEach(function (m) { m.open = false; });
     const phone = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-    if (phone && navigator.share) {
-      navigator.share({ title: 'Casellario Digitale', text: 'Casellario Digitale: scrivi il giro e stampa le strisce del casellario. Gratis, anche dal telefono.', url: SITE_URL })
+    if ((phone || NATIVE) && canShare()) {
+      systemShare({ title: 'Casellario Digitale', text: 'Casellario Digitale: scrivi il giro e stampa le strisce del casellario. Gratis, anche dal telefono.', url: SITE_URL })
         .catch(function (e) { if (!e || e.name !== 'AbortError') openShare(); });
       return;
     }
@@ -3151,7 +3159,7 @@
    */
   const HOME_LINK = SITE_URL + '#nella-home';
   const inHome = function () {
-    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    return NATIVE || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   };
   const UA = navigator.userAgent || '';
   const HOME_OS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1)
@@ -3229,6 +3237,8 @@
   // Only the essentials of each version, newest first. Shown once by itself, on entering or signing in after an
   // update; always there from «🆕 Novità». A version with nothing new to see adds nothing here.
   const NEWS = [
+    { v: '0.60.0', data: '4 dicembre 2026', cose: [
+      'L\'informativa sulla privacy è aggiornata: la posizione del telefono si usa solo se la chiedi per il punto di partenza, e il perché delle alette resta solo sul tuo dispositivo.'] },
     { v: '0.59.0', data: '4 dicembre 2026', cose: [
       '🪧 Il cartello sopra il casellario: sotto il nome della sottozona scrivi area, mezzo, targa e cassette da vuotare, poi «🖨 Stampa il cartello». Esce nel colore della sottozona: A blu, B gialla, linea mercato verde, linea business rossa.'] },
     { v: '0.58.0', data: '4 dicembre 2026', cose: [
@@ -4336,9 +4346,9 @@
         out.append(h('p', { class: 'centre-newcode' }, h('b', null, r.codice)),
           h('p', { class: 'small' }, 'Per ' + r.persona + ', ' + ROLE_NAMES[r.ruolo] + '. Daglielo a voce o mandaglielo:'),
           h('p', { class: 'actions-inline' }, h('button', { type: 'button', onclick: function () {
-            if (navigator.share) navigator.share({ text: text }).catch(function () { /* closed */ });
+            if (canShare()) systemShare({ text: text }).catch(function () { /* closed */ });
             else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast('Messaggio copiato: incollalo dove vuoi.'); });
-          } }, navigator.share ? '📤 Manda il codice' : '📋 Copia il messaggio')));
+          } }, canShare() ? '📤 Manda il codice' : '📋 Copia il messaggio')));
         who.value = '';
       } catch (err) { out.append(h('p', { class: 'bad' }, err.message)); }
     } }, h('label', { class: 'field' }, 'A chi ', who), h('label', { class: 'field' }, 'Come ', role),
@@ -5348,7 +5358,7 @@
 
   // Offline use and "add to home screen" when the page is served from a web address.
   function registerOffline() {
-    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    if (NATIVE || !('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;   // the app from the stores has its files inside
     const hadOne = !!navigator.serviceWorker.controller;   // the first visit is not an update
     navigator.serviceWorker.register('sw.js').then(function (reg) {
       // look for a new version now and then, and when the page comes back on screen

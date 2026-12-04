@@ -19,3 +19,8 @@ node_modules/
 
 # the proposal to the company: its name, logo and words, never on GitHub
 /Proposta per l'azienda/
+
+# The app for the stores: the signing keys never go on GitHub (they stay in dati/store/)
+*.jks
+*.keystore
+keystore.properties

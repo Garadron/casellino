@@ -42,7 +42,8 @@ const LIMITS = {
   codeMinutes: 30,          // an e-mailed code works this long
   codeTries: 5,             // wrong tries of one code, then a new one is needed
 };
-const ORIGINS = ['https://garadron.github.io', 'null'];
+// the site, the file opened on the PC (null), and the app from the stores (Capacitor: Android https://localhost, iOS capacitor://localhost)
+const ORIGINS = ['https://garadron.github.io', 'null', 'https://localhost', 'capacitor://localhost'];
 
 class UserError extends Error {
   constructor(status, message, reason) { super(message); this.status = status; this.reason = reason; }

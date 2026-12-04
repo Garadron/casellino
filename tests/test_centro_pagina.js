@@ -87,8 +87,10 @@ const click = function (win, el) { el.dispatchEvent(new win.Event('click', { bub
   d1.querySelector('#centre-body input').value = pc.codice.toLowerCase();
   d1.querySelector('#centre-body form').dispatchEvent(new w1.Event('submit', { cancelable: true }));
   await until(function () { return /come postino/.test(d1.getElementById('centre-body').textContent); }, 10000, 'entrato come postino');
+  await until(function () { return button(d1, /Manda al centro/); }, 10000, 'il tasto per mandarlo');   // after «Carico…»
   click(w1, button(d1, /Manda al centro/));
   await until(function () { return /Mandato al centro/.test(d1.getElementById('centre-body').textContent); }, 10000, 'mandato');
+  await until(function () { return /Rimanda al centro/.test(d1.getElementById('centre-body').textContent); }, 10000, 'il tasto per rimandarlo');
   assert.ok(/Rimanda al centro/.test(d1.getElementById('centre-body').textContent), 'la prossima volta si rimanda');
   d1.getElementById('dlg-centre').open = false;
 

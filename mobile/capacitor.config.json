@@ -1,0 +1,7 @@
+{
+  "appId": "com.garadron.casellino",
+  "appName": "Casellario Digitale",
+  "webDir": "../sito",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "automatic" }
+}

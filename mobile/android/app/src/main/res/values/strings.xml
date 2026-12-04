@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Casellario Digitale</string>
+    <string name="title_activity_main">Casellario Digitale</string>
+    <string name="package_name">com.garadron.casellino</string>
+    <string name="custom_url_scheme">com.garadron.casellino</string>
+</resources>

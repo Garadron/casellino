@@ -1,0 +1,17 @@
+{
+  "name": "casellario-digitale-app",
+  "private": true,
+  "description": "Il guscio per gli store (Capacitor): la stessa app del sito, per Android e iOS. © 2026 Emmanuel Surace (Garadron).",
+  "license": "SEE LICENSE IN ../LICENSE",
+  "scripts": {
+    "sync": "cap sync",
+    "android": "cap sync android && cd android && gradlew.bat bundleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/cli": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
+    "@capacitor/share": "^9.0.2"
+  }
+}
