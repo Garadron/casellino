@@ -47,6 +47,11 @@ Ogni punto resta qui finché Garadron non l'ha fatto o non ha risposto. I punti 
 7. **Le foto di citofoni e cassette** (v0.55.0): bloccate finché l'azienda non dà il suo sì sulla privacy; i
    nominativi scritti a mano restano solo sul dispositivo. Quando si sbloccano: le foto nello spazio del centro, la
    lettura dei nominativi, la data dell'ultima foto, il ruolo della qualità.
+8. **Segnali sui civici e avvisi** (idea di una ex direttrice, 4 dicembre 2026, in attesa del sì di Garadron): come le
+   alette di carta, un segnale sul civico, blu per la posta da inoltrare e le ditte chiuse, rosso per i pericoli (per
+   esempio un cane), più le cassette da vuotare e quelle modulari; si vedono nelle strisce e si stampano. Quando un
+   civico riceve un segnale nuovo, il postino della zona riceve un avviso per aggiornare l'aletta. Privacy: i pericoli
+   riguardano il civico e possono andare nel centro; quello che riguarda persone o ditte resta sul dispositivo.
 
 ## Più avanti (solo cose gratuite)
 
