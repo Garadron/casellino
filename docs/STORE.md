@@ -112,7 +112,7 @@ dichiara nel «Pubblico di destinazione» (18 e oltre), su Apple con l'età mini
 ## Il pacchetto
 
 - **Android**: `mobile/android`, Capacitor 9, `targetSdk` 37. Il file da caricare è l'`.aab` firmato con la chiave di
-  caricamento (`npm run android` in `mobile/`, poi la firma). La chiave **non va mai su GitHub**: sta in
+  caricamento (`python tools/firma_android.py`: copia il sito nell'app, firma e mette il file in `dati/store/`). La chiave **non va mai su GitHub**: sta in
   `dati/store/` e Archivista ne tiene la copia.
 - **iOS**: `mobile/ios`, pronto per Xcode. Si compila solo con un Mac: il Mac Mini arriva a fine dicembre, oppure
   **Codemagic** (piano gratuito, compila nel cloud su un Mac e carica su App Store Connect). Serve l'account

@@ -1,5 +1,15 @@
 # Registro delle versioni
 
+## v0.60.1 · 2026-12-04 · Il pacchetto Android firmato
+
+- `tools/firma_android.py`: copia il sito nell'app, firma con la chiave di caricamento e mette l'`.aab` in
+  `dati/store/` (la chiave e la sua password restano lì, mai su GitHub; `keystore.properties` è escluso).
+- La versione dell'app Android (`versionName`, `versionCode`) viene da sola dalla prima riga del registro.
+- Provata su un telefono Android virtuale: si apre, si entra con l'account di prova sul server vero.
+- `docs/COLLAUDO.md` e `docs/STORE.md` aggiornati.
+- File: `mobile/android/app/build.gradle`, `mobile/package.json`, `tools/firma_android.py`, `docs/COLLAUDO.md`,
+  `docs/STORE.md`.
+
 ## v0.60.0 · 2026-12-04 · L'app pronta per gli store (senza pubblicare)
 
 Il giro del 4 dicembre di Archivista, richiesta di Garadron (detta ad Archivista: «fagli creare tutto quello che serve

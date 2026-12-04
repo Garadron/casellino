@@ -4,6 +4,15 @@ Regola Mondiale «Prima di pubblicare, il collaudo» (Emmanuel, 27 novembre 2026
 nessuno store e nessun test aperto senza queste otto voci; poi la prova di Garadron sul suo telefono e dei tester
 (test chiuso di Google Play: 12 persone per 14 giorni), e si pubblica solo con il suo sì.
 
+## v0.60.1 · 4 dicembre 2026 · il pacchetto Android
+
+- Il pacchetto `.aab` firmato con la chiave di caricamento c'è: `dati/store/Casellario Digitale 0.60.1.aab`
+  (`python tools/firma_android.py`), pacchetto `com.garadron.casellino`, `targetSdk` 37, la versione presa dal
+  registro.
+- **Provato su un telefono Android virtuale** (l'emulatore, Android recente): l'app si apre sulla pagina d'accesso
+  senza errori, si entra con l'account di prova sul server vero, compaiono le novità. Voce 2 e 4: ✅ anche nell'app.
+- Restano: il telefono vero di Garadron, senza linea in modalità aereo, la velocità, il Mac per iOS.
+
 ## v0.60.0 · 4 dicembre 2026 · il primo collaudo, per il pacchetto degli store
 
 | # | Voce | Esito |
@@ -18,7 +27,7 @@ nessuno store e nessun test aperto senza queste otto voci; poi la prova di Garad
 | 8 | La scheda dello store pronta | ✅ `docs/STORE.md`: testi, icone 512 e 1024, immagine in evidenza, screenshot, link della privacy, risposte per «Sicurezza dei dati» e «Privacy dell'app», età 18, note per chi controlla con l'account di prova (credenziali solo in `dati/`). |
 
 **Quello che resta prima di mandarla agli store:**
-- il pacchetto Android `.aab` firmato (Java e l'SDK di Android sul PC, poi la chiave di caricamento in `dati/store/`);
+- ~~il pacchetto Android `.aab` firmato~~ fatto nella v0.60.1;
 - il **dettato a voce dentro l'app**: il guscio di Android non ha il riconoscimento vocale del browser; l'app lo sa e fa dettare
   con il 🎤 della tastiera del telefono, che funziona. Più comodo con il plugin del riconoscimento vocale;
 - iOS: compilare con un Mac (Mac Mini a fine dicembre, o Codemagic) e l'account sviluppatore Apple;

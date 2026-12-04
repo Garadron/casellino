@@ -7,14 +7,24 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// The version comes from the first «## v…» line of CHANGELOG.md, like the site (0.60.0 -> versionCode 60000).
+def changelog = rootProject.file('../../CHANGELOG.md')
+def ver = (changelog.exists() ? (changelog.text =~ /## v(\d+)\.(\d+)\.(\d+)/) : null)
+def verName = ver != null && ver.find() ? "${ver.group(1)}.${ver.group(2)}.${ver.group(3)}" : "0.0.1"
+def verParts = verName.tokenize('.').collect { it as int }
+// The upload key stays out of GitHub: keystore.properties (written by tools/firma_android.py from dati/store/)
+def keyProps = new Properties()
+def keyFile = rootProject.file('keystore.properties')
+if (keyFile.exists()) { keyFile.withInputStream { keyProps.load(it) } }
+
 android {
     namespace = "com.garadron.casellino"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.garadron.casellino"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode verParts[0] * 1000000 + verParts[1] * 1000 + verParts[2]
+        versionName verName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,8 +32,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (keyFile.exists()) {
+                storeFile file(keyProps['storeFile'])
+                storePassword keyProps['storePassword']
+                keyAlias keyProps['keyAlias']
+                keyPassword keyProps['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
+            if (keyFile.exists()) signingConfig signingConfigs.release
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
