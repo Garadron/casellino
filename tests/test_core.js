@@ -972,6 +972,30 @@ test('dictation: words to the route, stammers cleaned, put in its place', functi
     'VIA A: 1, 3, 5..11, 13\nCASCINA X\nVIA D: 1\nVIA B: 2, 4');
 });
 
+test('tabs (alette) and the pieces of a split zone', function () {
+  // «15!» red tab, «15+» blue tab, with the other marks in any order
+  const items = Core.parseRoute('VIA A: 1, 3!, 5+, 7*!@2\nCASCINA X+', '').items;
+  assert.deepStrictEqual(items.map(function (c) { return [c.top || c.street, c.tab, !!c.other, c.link]; }),
+    [['1', '', false, 0], ['3', 'r', false, 0], ['5', 'b', false, 0], ['7', 'r', true, 2], ['CASCINA X', 'b', false, 0]]);
+  // the tab is written back, changed and taken away without touching the other marks
+  const c7 = items[3];
+  assert.strictEqual(Core.setCellMarks('VIA A: 1, 3!, 5+, 7*!@2', c7, { tab: 'b' }), 'VIA A: 1, 3!, 5+, 7*+@2');
+  assert.strictEqual(Core.setCellMarks('VIA A: 1, 3!, 5+, 7*!@2', c7, { tab: '' }), 'VIA A: 1, 3!, 5+, 7*@2');
+  assert.strictEqual(Core.setCellMarks('VIA A: 1..5', Core.parseRoute('VIA A: 1..5', '').items[1], { tab: 'r' }), 'VIA A: 1, 3!, 5');
+  // «TRATTO: 2» … «TRATTO: fine»: the pigeonholes in between are zone 2's piece
+  const parts = Core.parseRoute('VIA A: 1\nTRATTO: zona 2\nVIA B: 2, 4\nvuota\nTRATTO: fine\nVIA C: 9', '').items;
+  assert.deepStrictEqual(parts.map(function (c) { return c.part; }), ['', '2', '2', '2', '']);
+  assert.strictEqual(Core.partLabel('Z13'), '13');
+  // the colours of the official rules, in the order of the zones: 2 yellow, 3 red, 4 blue, 5 orange, 6 green
+  const p = Core.newProject();
+  p.subzones[0].route = 'TRATTO: 6\nVIA A: 1\nTRATTO: 2\nVIA B: 1\nTRATTO: 4\nVIA C: 1\nTRATTO: 3\nVIA D: 1\nTRATTO: 5\nVIA E: 1';
+  const col = Core.partColors(p);
+  assert.deepStrictEqual(['2', '3', '4', '5', '6'].map(function (z) { return Core.PART_NAMES[col[z]]; }), ['giallo', 'rosso', 'blu', 'arancione', 'verde']);
+  // the band runs: consecutive pigeonholes of the same piece
+  assert.deepStrictEqual(Core.partRuns([{ part: '2', start: 0, end: 0 }, { part: '2', start: 1, end: 2 }, { part: '', start: 3, end: 3 }, { part: '4', start: 4, end: 4 }]),
+    [{ part: '2', start: 0, end: 2 }, { part: '4', start: 4, end: 4 }]);
+});
+
 asyncTests().then(function () {
   console.log(passed + ' prove superate' + (process.exitCode ? ', ALCUNE FALLITE' : ''));
 });

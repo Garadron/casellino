@@ -792,3 +792,13 @@ dialog.home { width: min(560px, calc(100vw - 32px)); }
 
 /* Only in the company preview (the course is theirs): the public Casellino does not show it */
 :root:not([data-anteprima]) .solo-anteprima { display: none; }
+
+/* The tabs (alette) of the official rules (4 December 2026): a coloured line on the left side of the pigeonhole, like
+   the card that divides them in the frame. Red: a job of the postman or a danger; blue: something to look at. */
+.cell.top.tab-r, .cell.top.tab-b { position: relative; }
+.cell.top.tab-r::before, .cell.top.tab-b::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: #d7262e; }
+.cell.top.tab-b::before { background: #1f5fbf; }
+/* The pieces of a split zone: a band of the zone's colour over its pigeonholes. */
+.part-band { position: absolute; top: -8px; height: 7px; border-radius: 2px; pointer-events: none; }
+.part-band span { position: absolute; top: -13px; left: 0; color: #fff; font: 700 9px/1 system-ui, sans-serif; padding: 2px 4px; border-radius: 3px; white-space: nowrap; text-shadow: 0 0 2px #000; }
+.strip-wrap:has(.part-band) { padding-top: 22px; }

@@ -404,7 +404,9 @@ PAGES = [
     (colleague(), "10 · Lo consegna un collega",
      "Una casella la porta <b>un collega</b> di un'altra linea? Toccala nella striscia e premi <b>«👥 Lo consegna un "
      "collega»</b>: sotto il numero compare una <b>riga spessa</b>, anche nella stampa. Così chi smista lo vede subito. "
-     "Premi di nuovo per toglierla."),
+     "Premi di nuovo per toglierla. Nella stessa scheda ci sono le <b>alette</b>, come nel casellario vero: "
+     "<b>«🟥 Aletta rossa»</b> per un'attività o un pericolo (un cane, una cassetta da vuotare), <b>«🟦 Aletta blu»</b> "
+     "per qualcosa da guardare (posta da inoltrare, una ditta chiusa)."),
     (linked(), "11 · I simbolini",
      "La posta di una casella la porti <b>in un altro posto</b>, anche in un'altra via? Per esempio i padroni di un bar: "
      "a casa loro no, la porti al bar. Tocca la casella, premi <b>«🔗 Lega a un'altra casella»</b> e poi tocca l'altra: "

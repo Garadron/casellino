@@ -147,6 +147,14 @@
         });
       } else if (c.top) cv.centered(x, yTop, w - (cv.links && cv.links[c.link] ? 10 : 0), TOP, c.top, two ? 11 : 20, ink, bg);
     });
+    // the tabs (alette) on the left side and the bands of a split zone's pieces on the top side, in their colours
+    const parts = cv.parts || (cv.parts = Core.partColors(project));
+    piece.cells.forEach(function (c) {
+      const a = Math.max(c.start, piece.from), b = Math.min(c.end, piece.to);
+      const x = xOf(a), w = (b - a + 1) * SLOT;
+      if (c.part && parts[c.part]) cv.fill(x, yTop, w, 3, parts[c.part]);
+      if (c.tab && a === c.start) cv.fill(x, yTop, 3.5, TOP, c.tab === 'r' ? 'D7262E' : '1F5FBF');
+    });
     // the link symbols, in the upper right corner of the pigeonhole (room is left for them by the number)
     if (cv.links) {
       piece.cells.forEach(function (c) {

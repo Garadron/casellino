@@ -88,8 +88,8 @@
     };
     // b.d: colour of a "/" line from the lower-left to the upper-right corner (two numbers in one
     // pigeonhole); it has the colour of the writing, so it shows on dark colours too
-    return this.add(this.borders, '<border' + (b.d ? ' diagonalUp="1"' : '') + '>' + side('left', b.l) +
-      side('right', b.r) + side('top', b.t) + side('bottom', b.b, b.bc) + side('diagonal', b.d ? 'thin' : null, b.d) + '</border>');
+    return this.add(this.borders, '<border' + (b.d ? ' diagonalUp="1"' : '') + '>' + side('left', b.l, b.lc) +
+      side('right', b.r) + side('top', b.t, b.tc) + side('bottom', b.b, b.bc) + side('diagonal', b.d ? 'thin' : null, b.d) + '</border>');
   };
   // s = { size, bold, color, fill, border:{l,r,t,b}, text, wrap, shrink, rot, h }
   StyleBook.prototype.xf = function (s) {
@@ -366,7 +366,14 @@
    * The link symbol after the number, in its colour (Excel cannot draw it in the corner): the text becomes
    * { rich } with the number in the colour of the writing and the symbol in its own.
    */
-  let LINKS = null;
+  let LINKS = null, PARTS = {};
+  // the tab (aletta) on the left side and the band of a split zone's piece on the top side, in their colours
+  function sideMarks(c, isFirst) {
+    const out = {};
+    if (c.tab && isFirst) Object.assign(out, { l: 'thick', lc: c.tab === 'r' ? 'D7262E' : '1F5FBF' });
+    if (c.part && PARTS[c.part]) Object.assign(out, { t: 'thick', tc: PARTS[c.part] });
+    return out;
+  }
   function withLink(text, c, ink, size) {
     const g = LINKS && c.link && LINKS[c.link];
     if (!g) return text;
@@ -390,22 +397,23 @@
       const e = edges(a, b);
       // for another line: a thick line under the number, in the colour of the writing
       const under = c.other ? { b: 'thick', bc: ink } : { b: 'thin' };
+      const marks = sideMarks(c, a === c.start), marksTop = c.part && PARTS[c.part] ? { t: 'thick', tc: PARTS[c.part] } : {};
       // two streets, two numbers side by side over two or more slots: each number on its own slots, with its
       // street's colour (Excel cannot split one cell in two colours: it blends them)
       const two = Core.twoStreets(project, c);
       if (two && two.side && b > a) {
         const mid = a + Math.ceil((b - a + 1) / 2) - 1;
         sb.block(top, col(a), top, col(mid), two.left,
-          Object.assign({ bold: true, text: true, fill: two.color, color: two.ink, border: Object.assign({ l: e.l, r: 'thin', t: 'medium' }, under) }, topTextStyle(two.left)));
+          Object.assign({ bold: true, text: true, fill: two.color, color: two.ink, border: Object.assign({ l: e.l, r: 'thin', t: 'medium' }, under, marks) }, topTextStyle(two.left)));
         sb.block(top, col(mid + 1), top, col(b), withLink(two.right, c, two.ink2, topTextStyle(two.right).size),
-          Object.assign({ bold: true, text: true, fill: two.color2, color: two.ink2, border: Object.assign({ l: 'thin', r: e.r, t: 'medium' }, under) }, topTextStyle(two.right)));
+          Object.assign({ bold: true, text: true, fill: two.color2, color: two.ink2, border: Object.assign({ l: 'thin', r: e.r, t: 'medium' }, under, marksTop) }, topTextStyle(two.right)));
       } else if (c.second) {
         const d = diagonalText(c.top, c.second, b - a + 1);
         sb.block(top, col(a), top, col(b), withLink(d.text, c, ink, d.size),
-          { bold: true, text: true, fill: color, color: ink, size: d.size, wrap: true, h: 'left', border: Object.assign({ l: e.l, r: e.r, t: 'medium', d: ink }, under) });
+          { bold: true, text: true, fill: color, color: ink, size: d.size, wrap: true, h: 'left', border: Object.assign({ l: e.l, r: e.r, t: 'medium', d: ink }, under, marks) });
       } else {
         sb.block(top, col(a), top, col(b), withLink(c.top, c, ink, topTextStyle(c.top).size),
-          Object.assign({ bold: true, text: true, fill: color, color: ink, border: Object.assign({ l: e.l, r: e.r, t: 'medium' }, under) }, topTextStyle(c.top)));
+          Object.assign({ bold: true, text: true, fill: color, color: ink, border: Object.assign({ l: e.l, r: e.r, t: 'medium' }, under, marks) }, topTextStyle(c.top)));
       }
       for (let k = a; k <= b; k++) usedTop[k] = true;
     });
@@ -431,6 +439,7 @@
   function buildCompactFiles(project, layout) {
     Core.assignColors(project);
     LINKS = project.linkPrint === 'adesivi' ? null : Core.linkGroups(project);
+    PARTS = Core.partColors(project);
     const byFloor = layout === 'piani';
     const shape = byFloor ? COMPACT : BLOCKS;
     const first = byFloor ? 1 : 2;   // column of the first slot
@@ -495,6 +504,7 @@
   function buildWorkbookFiles(project) {
     Core.assignColors(project);
     LINKS = project.linkPrint === 'adesivi' ? null : Core.linkGroups(project);
+    PARTS = Core.partColors(project);
     const styles = new StyleBook();
     const strings = new StringTable();
     const all = Core.analyseProject(project);

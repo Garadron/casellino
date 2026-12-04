@@ -408,6 +408,7 @@
     const a = C.analyseProject(state.project)[state.current];
     state.analysis = a;
     state.links = state.project.subzones.some(function (x) { return /@\s*\d/.test(x.route); }) ? C.linkGroups(state.project) : {};
+    state.parts = state.project.subzones.some(function (x) { return /^\s*tratto\s*:/im.test(x.route); }) ? C.partColors(state.project) : {};
     const over = a.overflow.length > 0;
     const ownUsed = a.used - a.spillUsed;
     els.used.textContent = ownUsed + ' / ' + a.capacity + ' caselle' +
@@ -530,7 +531,8 @@
       const tip = (c.foreign ? 'Della ' + c.foreign + ' · ' : '') + (c.street || 'senza via') + (c.top ? ' · ' + c.top : '') +
         (c.second ? ' / ' + c.second : '') + ' · casella ' + (c.start + 1) + (c.span > 1 ? '-' + (c.end + 1) : '') +
         ' · riga ' + (c.line + 1) + ' del giro' + (c.other ? ' · per un\'altra linea' : '') +
-        (c.link ? ' · simbolino ' + c.link : '');
+        (c.link ? ' · simbolino ' + c.link : '') + (c.tab === 'r' ? ' · aletta rossa' : c.tab === 'b' ? ' · aletta blu' : '') +
+        (c.part ? ' · tratto della zona ' + c.part : '');
       const pick = view ? null : function () { tap(p, idx); };
       const g = c.link && links && links[c.link];
       const marked = mk && !c.foreign && c.line === mk.line;
@@ -561,7 +563,7 @@
         cls = long ? ' long' : '';
       }
       el.append(h.apply(null, ['div', {
-        class: 'cell top' + cls + (unsure ? ' unsure' : '') + (c.other ? ' other' : '') + (g ? ' linked' : '') + mark + (view && view.fresh && view.fresh.indexOf(c) >= 0 ? ' fresh' : ''),
+        class: 'cell top' + cls + (unsure ? ' unsure' : '') + (c.other ? ' other' : '') + (c.tab ? ' tab-' + c.tab : '') + (g ? ' linked' : '') + mark + (view && view.fresh && view.fresh.indexOf(c) >= 0 ? ' fresh' : ''),
         style: 'grid-column:' + (c.start + 1) + ' / ' + (c.end + 2) + ';' + paint + ';color:' + ink + outline(ink, two && c.second ? two.color : bg) +
           ';--ink:' + ink + ';font-size:' + size + 'px',
         title: tip, onclick: pick, 'data-idx': idx,
@@ -590,6 +592,14 @@
           (two ? Math.min(fitPx(r.street, width, 8), fitPx(r.street2, width, 8)) : fitPx(r.street, width, 11)) + 'px',
         onclick: view ? null : function () { tap(p, idx); },
       }, h('span', { class: 'run-name' }, r.street, two ? h('br') : null, two ? r.street2 : null)));
+    });
+    // the pieces of a split zone: a band of the zone's colour over its pigeonholes, with the zone written at its start
+    const parts = view ? C.partColors(proj) : (state.parts || {});
+    C.partRuns(s.cells).forEach(function (r) {
+      const col = '#' + (parts[r.part] || '5F6B73');
+      el.append(h('div', { class: 'part-band', title: 'Tratto della zona ' + r.part + ' (' + (C.PART_NAMES[parts[r.part]] || '') + ')',
+        style: 'left:calc(' + r.start + ' * var(--slot));width:calc(' + (r.end - r.start + 1) + ' * var(--slot));background:' + col },
+        h('span', { style: 'background:' + col }, 'Zona ' + r.part)));
     });
     // over the strip, in the free space (no number covered): 🔖 where the line starts, 👇 on the pigeonhole written last
     if (startAt) {
@@ -814,11 +824,18 @@
           (c.span > 1 ? ' – ' + (c.end + 1) + ' (larga ' + c.span + ')' : '') + ' · foglio ' +
           (Math.floor(c.start / C.SLOTS_PER_PAGE) + 1) + ' · riga ' + (c.line + 1) + ' del giro'),
         c.other ? h('p', { class: 'small' }, '👥 La posta di questa casella la consegna un collega: nelle strisce il numero è sottolineato.') : null,
+        c.tab ? h('p', { class: 'small' }, c.tab === 'r' ? '🟥 Aletta rossa: un\'attività o un pericolo a questo civico (per esempio un cane, una cassetta da vuotare).'
+          : '🟦 Aletta blu: qualcosa da guardare (per esempio posta da inoltrare, una ditta chiusa, due famiglie con lo stesso cognome).') : null,
+        c.part ? h('p', { class: 'small' }, '🧩 Tratto della zona ' + c.part + ': quando questa zona si divide, questo pezzo lo fa la zona ' + c.part + '.') : null,
         linkInfo(c),
         residentsBox(c),
         h('p', { class: 'actions-inline' },
           c.top || c.street ? h('button', { type: 'button', class: 'colleague-btn' + (c.other ? ' on' : ''), 'aria-pressed': c.other ? 'true' : 'false',
             onclick: function () { toggleColleague(c); } }, c.other ? '👥 La consegna un collega ✓' : '👥 Lo consegna un collega') : null,
+          c.top || c.street ? h('button', { type: 'button', class: 'tab-btn' + (c.tab === 'r' ? ' on' : ''), 'aria-pressed': c.tab === 'r' ? 'true' : 'false',
+            onclick: function () { toggleTab(c, 'r'); } }, c.tab === 'r' ? '🟥 Aletta rossa ✓' : '🟥 Aletta rossa') : null,
+          c.top || c.street ? h('button', { type: 'button', class: 'tab-btn' + (c.tab === 'b' ? ' on' : ''), 'aria-pressed': c.tab === 'b' ? 'true' : 'false',
+            onclick: function () { toggleTab(c, 'b'); } }, c.tab === 'b' ? '🟦 Aletta blu ✓' : '🟦 Aletta blu') : null,
           c.top || c.street ? h('button', { type: 'button', class: 'tie-btn', onclick: function () { startLink(c); } },
             c.link ? '🔗 Lega anche un\'altra casella' : '🔗 Lega a un\'altra casella') : null,
           c.link ? h('button', { type: 'button', class: 'unlink-btn', onclick: function () { unlink(c); } }, '✖ Togli il simbolino') : null,
@@ -877,6 +894,13 @@
   function toggleColleague(c) {
     if (!applyMarks([{ zone: state.current, cell: c, marks: { other: !c.other } }])) return;
     toast(c.other ? 'Tolto: la consegni tu.' : 'Segnata: la consegna un collega (casella sottolineata).');
+  }
+  // The tabs (alette) of the official rules: red for a job or a danger, blue for something to look at.
+  function toggleTab(c, tab) {
+    const off = c.tab === tab;
+    if (!applyMarks([{ zone: state.current, cell: c, marks: { tab: off ? '' : tab } }])) return;
+    toast(off ? 'Aletta tolta.' : tab === 'r' ? 'Aletta rossa messa: nelle strisce e in stampa c\'è una riga rossa a sinistra della casella.'
+      : 'Aletta blu messa: nelle strisce e in stampa c\'è una riga blu a sinistra della casella.');
   }
 
   /*
@@ -3163,6 +3187,9 @@
   // Only the essentials of each version, newest first. Shown once by itself, on entering or signing in after an
   // update; always there from «🆕 Novità». A version with nothing new to see adds nothing here.
   const NEWS = [
+    { v: '0.58.0', data: '4 dicembre 2026', cose: [
+      'Le alette, come nel casellario vero: tocca una casella e premi «🟥 Aletta rossa» (un\'attività o un pericolo) o «🟦 Aletta blu» (qualcosa da guardare). Si vedono nelle strisce e si stampano.',
+      'Le zone che si dividono: nel giro scrivi «TRATTO: 2» prima del pezzo che fa la zona 2, e sopra le caselle compare la banda del suo colore. Tutto in «Come si scrive».'] },
     { v: '0.57.0', data: '3 dicembre 2026', cose: [
       'Casellino ora si chiama Casellario Digitale, e il mobile grande si chiama casellario, come lo chiamiamo tra colleghi. I tuoi lavori e il link restano quelli di prima.'] },
     { v: '0.56.0', data: '3 dicembre 2026', cose: [
@@ -3845,7 +3872,7 @@
     const all = residentsAll();
     Object.keys(more).forEach(function (k) {
       const x = more[k];
-      if (x && Array.isArray(x.nomi) && (!all[k] || (x.il || 0) > (all[k].il || 0))) all[k] = { nomi: x.nomi.map(String).slice(0, 40), citofono: String(x.citofono || ''), cassetta: String(x.cassetta || ''), il: Number(x.il) || 0 };
+      if (x && Array.isArray(x.nomi) && (!all[k] || (x.il || 0) > (all[k].il || 0))) all[k] = { nomi: x.nomi.map(String).slice(0, 40), citofono: String(x.citofono || ''), cassetta: String(x.cassetta || ''), aletta: String(x.aletta || '').slice(0, 40), il: Number(x.il) || 0 };
     });
     residentsStore(all);
   }
@@ -3880,6 +3907,16 @@
       [['', 'non so'], ['si', 'c\'è'], ['no', 'non c\'è']].forEach(function (o) { sel.append(h('option', { value: o[0], selected: r[what] === o[0] }, o[1])); });
       return h('label', { class: 'small' }, label + ' ', sel);
     };
+    // why the tab is there: only on this device, like the names (mail to forward and closed firms are about people)
+    const why = function () {
+      const list = c.tab === 'r'
+        ? ['cassetta d\'appoggio', 'consegna diretta', 'cassette da vuotare', 'ritiro', 'cassette modulari', 'pericolo: cane', 'pericolo: altro']
+        : ['posta da inoltrare', 'ditta chiusa', 'stesso cognome', 'altro'];
+      const sel = h('select', { 'aria-label': 'Perché l\'aletta al ' + num, onchange: function () { r.aletta = sel.value; save(); } });
+      sel.append(h('option', { value: '', selected: !r.aletta }, 'non scritto'));
+      list.forEach(function (o) { sel.append(h('option', { value: o, selected: r.aletta === o }, o)); });
+      return h('label', { class: 'small' }, (c.tab === 'r' ? '🟥' : '🟦') + ' Perché l\'aletta: ', sel);
+    };
     const days = r.il ? Math.floor((Date.now() - r.il) / 86400000) : -1;
     wrap.append(h('h4', null, '👤 Al ' + num + ' · ' + c.street),
       list,
@@ -3890,6 +3927,7 @@
         r.nomi.push(v); save();
       } }, input, h('button', { type: 'submit' }, 'Aggiungi')),
       h('p', { class: 'actions-inline' }, pick('citofono', 'Citofono:'), pick('cassetta', 'Cassetta:')),
+      c.tab ? h('p', { class: 'actions-inline' }, why()) : null,
       h('p', { class: 'small muted' }, r.il ? 'Ultimo controllo: ' + new Date(r.il).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) +
         (days > 0 ? ' (' + (days === 1 ? 'ieri' : days + ' giorni fa') + ')' : ' (oggi)') : 'Mai controllato.'));
     return wrap;
@@ -4999,6 +5037,8 @@
     [/^(📝 )?Come si scrive/, 'Come si scrive', 'La spiegazione di come si scrive il giro a mano.', 'Per scrivere vie, civici, caselle larghe, numeri con la lettera o con la barra.', 'Si apre una pagina con gli esempi.'],
     ['#btn-bug', '🐞 Segnala un problema', 'Manda a chi fa il Casellario Digitale una segnalazione.', 'Se qualcosa non va, così si sistema.', 'Scrivi che cosa è successo; puoi aggiungere una foto dello schermo.'],
     ['#btn-support', '✉️ Supporto', 'Scrivi a chi fa il Casellario Digitale.', 'Per una domanda o un consiglio.', 'Scrivi il messaggio e la tua email: la risposta arriva lì.'],
+    [/^🟥 Aletta rossa/, '🟥 Aletta rossa', 'Mette (o toglie) un\'aletta rossa su questa casella, come nel casellario vero.', 'Per un\'attività che fai tu a quel civico (cassetta d\'appoggio, cassette da vuotare, ritiro, cassette modulari, consegna diretta) o per un pericolo, come un cane libero.', 'Nelle strisce e nella stampa compare una riga rossa sul lato sinistro della casella. Il perché lo scegli più sotto, nella scheda: resta solo su questo dispositivo.'],
+    [/^🟦 Aletta blu/, '🟦 Aletta blu', 'Mette (o toglie) un\'aletta blu su questa casella.', 'Per qualcosa da guardare a quel civico: posta da inoltrare, una ditta chiusa, due famiglie con lo stesso cognome.', 'Nelle strisce e nella stampa compare una riga blu sul lato sinistro della casella. Il perché resta solo su questo dispositivo, come i nominativi.'],
     [/^👥/, '👥 Lo consegna un collega', 'Segna le caselle che porta un collega di un\'altra linea.', 'Chi smista vede subito che quella posta non è tua.', 'Tocca la casella nella striscia e premi il tasto: sotto il numero compare una riga spessa, anche nella stampa. Premi di nuovo per toglierla. Dal computer anche con il cursore sul civico nel giro.'],
     [/^🔗 Lega/, '🔗 Lega a un\'altra casella', 'Dà lo stesso simbolino (cerchio, stella, luna…) a due o più caselle, anche di vie diverse.', 'Quando la posta di chi abita lì la porti in un altro posto: per esempio i padroni di un bar, a cui la porti al bar.', 'Premi il tasto e poi tocca l\'altra casella nella striscia. Il simbolino ha un colore che si vede bene sulle vie di tutte e due. In «Stampa» scegli se averli dentro le strisce o su carta adesiva.'],
     [/^✖ Togli il simbolino/, '✖ Togli il simbolino', 'Toglie il simbolino da questa casella.', 'Quando qualcuno cambia casa e la posta torna a casa sua.', 'Se restava una casella sola con quel simbolino, lo toglie anche da lì.'],

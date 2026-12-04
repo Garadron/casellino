@@ -340,10 +340,27 @@
     return m ? [text.slice(0, m.index) + text.slice(m.index + m[0].length), parseInt(m[1], 10) || 0] : [text, 0];
   }
 
+  /*
+   * The tabs (alette) of the official rules for the frame (4 December 2026): «15!» a red tab (a job of the postman on
+   * that spot, or a danger: a dog, a box to empty…), «15+» a blue tab (something to look at: mail to forward, a firm
+   * closed down, two families with the same surname). Returns [text without it, 'r' | 'b' | ''].
+   */
+  function tabMark(text) {
+    let tab = '';
+    const out = String(text).replace(/\s*([!+])/g, function (all, ch) { tab = ch === '!' ? 'r' : 'b'; return ''; });
+    return [out, tab];
+  }
+
+  // The marks written after a number, in the order the parser reads them back: collega, tab, link.
+  function marksTail(m) {
+    return (m.other ? '*' : '') + (m.tab === 'r' ? '!' : m.tab === 'b' ? '+' : '') + (m.link ? '@' + m.link : '');
+  }
+
   function parseToken(token) {
     const lm = linkMark(token);
-    let t = lm[0].trim();
-    const link = lm[1];
+    const tm = tabMark(lm[0]);
+    let t = tm[0].trim();
+    const link = lm[1], tab = tm[1];
     let span = 1;
     // a "*" anywhere ("17*", "13A* (2)", "9C*/9B*"): the pigeonhole's mail goes to another line
     const other = /\*/.test(t);
@@ -355,7 +372,7 @@
       t = t.slice(0, spanMatch.index).trim();
     }
     // second: a second number in the same pigeonhole, split by a diagonal line ("2/4")
-    const cell = function (top, second) { return { top: top, second: second || '', span: span, other: other, link: link }; };
+    const cell = function (top, second) { return { top: top, second: second || '', span: span, other: other, link: link, tab: tab }; };
 
     if (t === '' || /^(vuota|vuoto|_)$/i.test(t)) return { cells: [cell('')] };
 
@@ -390,6 +407,14 @@
     return { cells: [cell(t)] };
   }
 
+  // «2», «zona 2», «Z2» -> «2»; «fine», «nessuno», empty -> '' (no piece)
+  function partLabel(text) {
+    const t = String(text || '').trim();
+    if (!t || /^(fine|nessun[oa]|-+)$/i.test(t)) return '';
+    const m = /(\d{1,3}\s*[a-z]?)\s*$/i.exec(t);
+    return (m ? m[1].replace(/\s+/g, '') : t).toUpperCase();
+  }
+
   const BREAKS = [
     [/^fine\s+striscia\.?$/i, 'strip'],
     [/^fine\s+fila\.?$/i, 'row'],
@@ -405,7 +430,7 @@
   function parseRoute(text, baseTown) {
     const items = [];
     const warnings = [];
-    let town = baseTown || '';
+    let town = baseTown || '', part = '';
     const lines = String(text || '').split(/\r?\n/);
     lines.forEach(function (raw, lineIndex) {
       const line = raw.trim();
@@ -414,20 +439,25 @@
       if (m) { town = m[1].trim() || baseTown || ''; return; }
       m = /^confine\s*:?(.*)$/i.exec(line);
       if (m) { items.push({ kind: 'boundary', label: m[1].trim(), line: lineIndex }); return; }
+      // «TRATTO: 2» (the split zones, 4 December 2026): the pigeonholes after it are the piece of zone 2 when this zone
+      // is split among the others of its group; «TRATTO: fine» ends it
+      m = /^tratto\s*:(.*)$/i.exec(line);
+      if (m) { part = partLabel(m[1]); return; }
       const br = BREAKS.find(function (b) { return b[0].test(line); });
       if (br) { items.push({ kind: 'break', mode: br[1], line: lineIndex }); return; }
       m = /^vuot[ae](?:\s+(\d{1,3}))?$/i.exec(line);
       if (m) {
         const n = m[1] ? parseInt(m[1], 10) : 1;
         for (let i = 0; i < n; i++) {
-          items.push({ kind: 'cell', street: '', town: town, key: '', top: '', second: '', span: 1, line: lineIndex, tok: 0 });
+          items.push({ kind: 'cell', street: '', town: town, key: '', top: '', second: '', span: 1, line: lineIndex, tok: 0, part: part });
         }
         return;
       }
       const colon = line.indexOf(':');
       if (colon < 0) {
         // A name alone takes one pigeonhole with the name on the street line (e.g. a farmhouse).
-        const [plain, link] = linkMark(line);
+        const [plain0, link] = linkMark(line);
+        const [plain, tab] = tabMark(plain0);
         let [name, other] = otherLine(plain), span = 1;
         const sm = /\(\s*(\d{1,2})\s*\)\s*$/.exec(name);
         if (sm) { span = Math.max(1, parseInt(sm[1], 10)); name = name.slice(0, sm.index).trim(); }
@@ -435,7 +465,7 @@
         name = name.trim();
         // "C.NA ALTA / C.NA BASSA": two names in the same pigeonhole, one above the other (the colour is the first one's)
         const two = name.split('/').map(function (x) { return x.trim(); });
-        const item = { kind: 'cell', street: name, town: town, key: streetKey(name, town), top: '', second: '', span: span, line: lineIndex, tok: 0, other: other, link: link };
+        const item = { kind: 'cell', street: name, town: town, key: streetKey(name, town), top: '', second: '', span: span, line: lineIndex, tok: 0, other: other, link: link, tab: tab, part: part };
         if (two.length === 2 && two[0] && two[1]) Object.assign(item, { street: two[0], key: streetKey(two[0], town), street2: two[1], key2: streetKey(two[1], town) });
         items.push(item);
         return;
@@ -454,7 +484,7 @@
           return;
         }
         r.cells.forEach(function (c) {
-          const item = { kind: 'cell', street: street, town: town, key: street ? streetKey(street, town) : '', top: c.top, second: c.second, span: c.span, line: lineIndex, tok: tokIndex, other: c.other, link: c.link };
+          const item = { kind: 'cell', street: street, town: town, key: street ? streetKey(street, town) : '', top: c.top, second: c.second, span: c.span, line: lineIndex, tok: tokIndex, other: c.other, link: c.link, tab: c.tab, part: part };
           if (street2) Object.assign(item, { street2: street2, key2: streetKey(street2, town) });
           items.push(item);
         });
@@ -555,7 +585,7 @@
       const toks = line.slice(colon + 1).split(',');
       const tok = toks[f.tok];
       const c = f.cell;
-      toks[f.tok] = /^\s*/.exec(tok)[0] + c.second + '/' + c.top + (c.span > 1 ? ' (' + c.span + ')' : '') + (c.other ? '*' : '') + (c.link ? '@' + c.link : '') + /\s*$/.exec(tok)[0];
+      toks[f.tok] = /^\s*/.exec(tok)[0] + c.second + '/' + c.top + (c.span > 1 ? ' (' + c.span + ')' : '') + marksTail(c) + /\s*$/.exec(tok)[0];
       lines[f.line] = line.slice(0, colon + 1) + toks.join(',');
     });
     return { text: lines.join('\n'), fixes: fixes };
@@ -581,7 +611,7 @@
       const toks = line.slice(colon + 1).split(',');
       byLine[ln].forEach(function (x) {
         const tok = toks[x.tok], c = x.cell;
-        const mark = (c.other ? '*' : '') + (c.link ? '@' + c.link : '');
+        const mark = marksTail(c);
         toks[x.tok] = /^\s*/.exec(tok)[0] + c.top + mark + ', ' + c.second + mark + /\s*$/.exec(tok)[0];
       });
       lines[ln] = line.slice(0, colon + 1) + toks.join(',');
@@ -615,9 +645,10 @@
     const lines = String(route).split('\n');
     const line = lines[c.line];
     if (line === undefined) return String(route);
-    const want = { other: 'other' in marks ? !!marks.other : !!c.other, link: 'link' in marks ? marks.link || 0 : c.link || 0 };
-    const tail = function (m) { return (m.other ? '*' : '') + (m.link ? '@' + m.link : ''); };
-    const clean = function (t) { return linkMark(t)[0].replace(/\s*\*/g, '').replace(/\s+$/, ''); };
+    const want = { other: 'other' in marks ? !!marks.other : !!c.other, link: 'link' in marks ? marks.link || 0 : c.link || 0,
+      tab: 'tab' in marks ? marks.tab || '' : c.tab || '' };
+    const tail = marksTail;
+    const clean = function (t) { return tabMark(linkMark(t)[0])[0].replace(/\s*\*/g, '').replace(/\s+$/, ''); };
     const colon = line.indexOf(':');
     if (colon < 0) {
       lines[c.line] = clean(line) + tail(want);
@@ -1612,7 +1643,37 @@
   }
 
   // Lines that only say where pigeonholes stay empty or where a row ends: after a new order they mean nothing.
-  const LAYOUT_LINE = /^\s*(fine\s+striscia|fine\s+fila|striscia\s+vuota|vuot[ae](\s+\d+)?|confine\b.*)\s*$/i;
+  const LAYOUT_LINE = /^\s*(fine\s+striscia|fine\s+fila|striscia\s+vuota|vuot[ae](\s+\d+)?|confine\b.*|tratto\s*:.*)\s*$/i;
+
+  /*
+   * The colours of the pieces of a split zone (official rules for the frame, 4 December 2026): one colour per zone of
+   * the group, in the order of the zone numbers. The rules give yellow, red, blue, orange, green for zones 2 to 6;
+   * more zones take the colours after. Returns { label: 'RRGGBB' } for the pieces written in the whole project.
+   */
+  const PART_COLORS = ['F2C200', 'D7262E', '1F5FBF', 'F28C28', '2E9E4F', '8E44AD', '8B5A2B', 'E75480', '29ABE2', '5F6B73'];
+  const PART_NAMES = { F2C200: 'giallo', D7262E: 'rosso', '1F5FBF': 'blu', F28C28: 'arancione', '2E9E4F': 'verde',
+    '8E44AD': 'viola', '8B5A2B': 'marrone', E75480: 'rosa', '29ABE2': 'azzurro', '5F6B73': 'grigio' };
+  function partColors(project) {
+    const seen = {};
+    (project && project.subzones || []).forEach(function (sz) {
+      parseRoute(sz.route, sz.town).items.forEach(function (it) { if (it.part) seen[it.part] = true; });
+    });
+    const out = {};
+    Object.keys(seen).sort(function (a, b) { return (parseInt(a, 10) - parseInt(b, 10)) || (a < b ? -1 : a > b ? 1 : 0); })
+      .forEach(function (label, i) { out[label] = PART_COLORS[i % PART_COLORS.length]; });
+    return out;
+  }
+  // Consecutive pigeonholes of the same piece in a strip: [{ part, start, end }], for the coloured band above them.
+  function partRuns(cells) {
+    const runs = [];
+    cells.forEach(function (c) {
+      const last = runs[runs.length - 1];
+      if (!c.part) return;
+      if (last && last.part === c.part && last.end + 1 === c.start) last.end = c.end;
+      else runs.push({ part: c.part, start: c.start, end: c.end });
+    });
+    return runs;
+  }
 
   // ---------------------------------------------------------------- printing: strips packed on A4 sheets
 
@@ -1839,6 +1900,7 @@
     contrast: contrast, needsOutline: needsOutline,
     orderAnomalies: orderAnomalies,
     LINK_SHAPES: LINK_SHAPES, linkMark: linkMark, setCellMarks: setCellMarks, linkGroups: linkGroups, nextLink: nextLink,
+    tabMark: tabMark, partLabel: partLabel, partColors: partColors, partRuns: partRuns, PART_NAMES: PART_NAMES,
     linkShapePoints: linkShapePoints,
     norm: norm,
     streetKey: streetKey, renameStreet: renameStreet, splitAddress: splitAddress, addressText: addressText,

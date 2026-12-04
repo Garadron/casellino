@@ -1,5 +1,28 @@
 # Registro delle versioni
 
+## v0.58.0 · 2026-12-04 · Le alette e le zone che si dividono
+
+Garadron, 4 dicembre 2026, dopo le idee di una ex direttrice e le linee guida aziendali per allestire il casellario:
+«occhio al documento sulle frazionabili [...] Tutte le cose [...] ufficiali, mettile [...] falle da provare [...]
+nell'app di ora». Le parole aziendali restano solo nell'anteprima privata.
+- **Le alette**, come nel casellario vero: `15!` aletta rossa (un'attività del postino a quel civico, come una
+  cassetta d'appoggio, le cassette da vuotare, un ritiro, le cassette modulari, una consegna diretta, o un pericolo,
+  come un cane libero); `15+` aletta blu (qualcosa da guardare: posta da inoltrare, una ditta chiusa, due famiglie con
+  lo stesso cognome). Si mettono e si tolgono dalla scheda della casella («🟥 Aletta rossa», «🟦 Aletta blu»), anche
+  insieme agli altri segni (`7*!@2`). Nelle strisce, nell'Excel e nel PDF sono una riga colorata sul lato sinistro
+  della casella: le misure non cambiano. Il perché dell'aletta si sceglie nella scheda e resta solo sul dispositivo,
+  come i nominativi (riguarda persone).
+- **Le zone che si dividono** (quando manca un collega del gruppo, ognuno fa la sua zona più il suo pezzo di quella
+  che si divide, sia nella sottozona A sia nella B): nel giro `TRATTO: 2` prima del pezzo della zona 2, `TRATTO: fine`
+  alla fine. Sopra le caselle c'è una banda del colore della zona, nei colori delle linee guida in ordine di zona
+  (giallo, rosso, blu, arancione, verde, poi viola, marrone…), a schermo, nell'Excel (bordo spesso in alto) e nel PDF.
+- La guida «Come si scrive», le spiegazioni dei tasti (tieni premuto), il tutorial (passo 10) e le novità le
+  raccontano.
+- **Prove**: `tests/test_core.js` (le alette scritte, cambiate e tolte con gli altri segni; i tratti; i colori nell'ordine
+  delle linee guida).
+- File: `app/src/core.js`, `app/src/ui.js`, `app/src/style.css`, `app/src/xlsx.js`, `app/src/pdf.js`,
+  `app/index.src.html`, `tools/tutorial.py`, `tests/test_core.js`.
+
 ## v0.57.1 · 2026-12-03 · L'anteprima per l'azienda ha il suo esempio
 
 Garadron, 3 dicembre 2026: un easter egg, «come esempi tenere tutti i riferimenti» al posto dove l'app è nata,
