@@ -33,7 +33,12 @@ Ogni punto resta qui finché Garadron non l'ha fatto o non ha risposto. I punti 
    Cognome"` dà il codice da direttore; poi Altro → 🏢 Il centro. Garadron dice se i ruoli e le correzioni vanno bene:
    li fa provare ai suoi capi. **Chi riceve i codici da caposquadra, direttore e qualità** si decide dopo, con
    l'azienda: sono i suoi elenchi a dire chi ha quale ruolo (Garadron, 3 dicembre 2026). Fino ad allora i codici li dà
-   l'autore.
+   l'autore. **Idea di Garadron (4 dicembre 2026): i codici dei posti.** Un codice parlante per ogni posto del
+   centro: la sigla del centro, poi 00 per l'ufficio (001 direttore, 002 caposquadra, 003 qualità), 01-13 le zone,
+   14-16 le linee mercato, 17-26 le linee business. Proposta di Claude, in attesa del sì: l'account resta della
+   persona, il codice è del posto (il casellario appartiene alla zona e passa a chi arriva), l'invito usa e getta si fa
+   per un posto preciso; la matricola no, finché l'azienda non dà il suo accesso aziendale. Da chiedere: se il centro
+   ha già un codice ufficiale da usare come sigla.
 6. **Il corso di formazione** (3 dicembre 2026), nella cartella privata della proposta: da leggere (con i quiz e il
    test finale), da ascoltare e video, 9 capitoli, 13 minuti più i quiz. Garadron lo guarda e dice che cosa cambiare;
    si rifà con `fai_corso.py --da-capo` a ogni versione nuova che cambia qualcosa di visibile. Nel corso gli esempi
