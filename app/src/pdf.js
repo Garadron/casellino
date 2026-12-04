@@ -297,6 +297,74 @@
     return { bytes: pdfFile(pages.map(function (p) { return p.ops.join('\n'); }), W, H), pages: pages.length, stickers: count };
   }
 
+  /*
+   * The sign to put over the frame of a sub-zone (official rules for the frame, 4 December 2026): one A4 landscape
+   * sheet, a big band in the official colour of the line (sub-zone A blue, B yellow, market line green, business line
+   * red) with its name, then what the rules ask: the zone and its group, the vehicle and its plate, the towns served,
+   * the post boxes to empty, the colour of this zone in the zone that is split, and the pieces when this is the split
+   * zone. Returns { bytes } or null for a sub-zone without a name.
+   */
+  function buildSign(project, k, title) {
+    const sz = project.subzones[k];
+    if (!sz || !String(sz.name || '').trim()) return null;
+    const sign = Core.sanitizeSign(sz.sign || {});
+    const kind = Core.signKind(sz);
+    const color = Core.KIND_COLORS[kind] || '5F6B73';
+    const ink = kind === 'B' ? '1A1C1E' : 'FFFFFF';
+    const W = PAGE.w, H = PAGE.h, M = 34;
+    const cv = new Canvas();
+    const head = (kind === 'LM' ? 'Linea mercato ' : kind === 'LB' ? 'Linea business ' : 'Sottozona ') + sz.name.trim();
+    cv.fill(M, M, W - 2 * M, 150, color);
+    cv.centered(M + 10, M + 8, W - 2 * M - 20, 134, head, 110, ink, color);
+    // the lines of the sign, each «label: value», wrapped to the width of the sheet
+    let y = M + 150 + 34;
+    const line = function (label, value, size) {
+      if (!String(value || '').trim()) return;
+      size = size || 25;
+      const words = String(value).replace(/\s+/g, ' ').trim().split(' ');
+      const room = W - 2 * M - textWidth(label + ' ', size);
+      const rows = [''];
+      words.forEach(function (w) {
+        const next = rows[rows.length - 1] ? rows[rows.length - 1] + ' ' + w : w;
+        if (textWidth(next, size) > room && rows[rows.length - 1]) rows.push(w); else rows[rows.length - 1] = next;
+      });
+      cv.text(M, y, size, label, '555555');
+      rows.forEach(function (r, i) { cv.text(M + textWidth(label + ' ', size), y + i * size * 1.25, size, r, '1A1C1E'); });
+      y += rows.length * size * 1.25 + 8;
+    };
+    line('Zona:', [project.zone, sign.area ? 'area ' + sign.area : ''].filter(Boolean).join(' · '));
+    line('Mezzo:', [sign.mezzo, sign.targa ? 'targa ' + sign.targa : ''].filter(Boolean).join(' · '));
+    line('Comuni serviti:', Core.subzoneTowns(sz).join(', ') + (sign.tipologia ? ' (' + sign.tipologia + ')' : ''));
+    line('Cassette da vuotare:', sign.cassette);
+    line('Altro:', sign.altro);
+    if (sign.colore) {
+      cv.text(M, y + 4, 25, 'Colore nella zona che si divide:', '555555');
+      const x = M + textWidth('Colore nella zona che si divide: ', 25);
+      cv.fill(x, y - 14, 60, 24, sign.colore);
+      cv.text(x + 70, y + 4, 25, Core.PART_NAMES[sign.colore] || '', '1A1C1E');
+      y += 44;
+    }
+    // this is the zone that is split: the colour of every piece, in the order of the zones
+    const parts = Core.partColors(project);
+    const mine = {};
+    Core.parseRoute(sz.route, sz.town).items.forEach(function (it) { if (it.part) mine[it.part] = true; });
+    const labels = Object.keys(parts).filter(function (p) { return mine[p]; });
+    if (labels.length) {
+      cv.text(M, y + 4, 25, 'Zona che si divide, i pezzi:', '555555');
+      let x = M + textWidth('Zona che si divide, i pezzi: ', 25);
+      labels.forEach(function (p) {
+        const label = 'Zona ' + p;
+        if (x + 40 + textWidth(label, 22) > W - M) { x = M + 20; y += 34; }
+        cv.fill(x, y - 14, 30, 24, parts[p]);
+        cv.text(x + 36, y + 4, 22, label, '1A1C1E');
+        x += 36 + textWidth(label, 22) + 24;
+      });
+      y += 44;
+    }
+    cv.text(M, H - M + 14, 7, (title || 'Casellario Digitale') + ' · cartello della ' + head + ' · stampa a dimensioni reali (100%)', '777777');
+    return { bytes: pdfFile([cv.ops.join('\n')], W, H) };
+  }
+
   // The PDF file from the drawing of each page (all pages of the same size).
   function pdfFile(streams, w, h) {
     // objects: 1 catalog, 2 pages, 3 font, then a page and its content for each sheet
@@ -326,5 +394,5 @@
     return bytes;
   }
 
-  return { buildPdf: buildPdf, buildStickers: buildStickers, textWidth: textWidth, diagonalSize: diagonalSize };
+  return { buildPdf: buildPdf, buildStickers: buildStickers, buildSign: buildSign, textWidth: textWidth, diagonalSize: diagonalSize };
 });

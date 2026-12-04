@@ -996,6 +996,34 @@ test('tabs (alette) and the pieces of a split zone', function () {
     [{ part: '2', start: 0, end: 2 }, { part: '4', start: 4, end: 4 }]);
 });
 
+test('the sign over the frame', function () {
+  // the kind comes from the name when it is not chosen; the official colours of the lines
+  assert.strictEqual(Core.signKind({ name: '9A' }), 'A');
+  assert.strictEqual(Core.signKind({ name: '9 b' }), 'B');
+  assert.strictEqual(Core.signKind({ name: '14', sign: { kind: 'LM' } }), 'LM');
+  assert.deepStrictEqual(['A', 'B', 'LM', 'LB'].map(function (k) { return Core.KIND_COLORS[k]; }), ['1F5FBF', 'F2C200', '2E9E4F', 'D7262E']);
+  // only known fields, known kinds and the colours of the pieces
+  const s = Core.sanitizeSign({ kind: 'X', mezzo: 'Motorino', colore: '123456', hack: 1 });
+  assert.strictEqual(s.kind, '');
+  assert.strictEqual(s.colore, '');
+  assert.strictEqual(s.mezzo, 'Motorino');
+  assert.ok(!('hack' in s));
+  // the towns served: its own, then every «COMUNE:» of the route
+  assert.deepStrictEqual(Core.subzoneTowns({ town: 'Borgo', route: 'VIA A: 1\nCOMUNE: Villa\nVIA B: 2\nCOMUNE: borgo' }), ['Borgo', 'Villa']);
+  // kept in a saved work
+  const p = Core.newProject();
+  p.subzones[0].sign = { targa: 'AB 123 CD' };
+  assert.strictEqual(Core.sanitizeProject(JSON.parse(JSON.stringify(p))).subzones[0].sign.targa, 'AB 123 CD');
+  // the PDF: one sheet, only for a sub-zone with a name
+  const Pdf = require('../app/src/pdf.js');
+  p.subzones[0].name = '9A';
+  p.subzones[0].route = 'TRATTO: 2\nVIA A: 1, 3';
+  const r = Pdf.buildSign(p, 0, 'prova');
+  assert.ok(r && r.bytes.length > 500 && /\/Count 1 /.test(Buffer.from(r.bytes).toString('latin1')));
+  p.subzones[0].name = '';
+  assert.strictEqual(Pdf.buildSign(p, 0, 'prova'), null);
+});
+
 asyncTests().then(function () {
   console.log(passed + ' prove superate' + (process.exitCode ? ', ALCUNE FALLITE' : ''));
 });

@@ -224,6 +224,39 @@
     };
   }
 
+  /*
+   * The sign over the frame (official rules for the frame, 4 December 2026): what kind of line the sub-zone is, and
+   * what its sign says. kind: 'A' | 'B' (sub-zone A or B) | 'LM' (market line) | 'LB' (business line) | '' (from the
+   * name); area: the group of zones; mezzo, targa: the vehicle and its plate; tipologia: R/NR; cassette: the post
+   * boxes to empty; altro: anything else (for a market line: feeding, pick-ups); colore: the colour of this zone in the
+   * zone that is split among the group (one of PART_COLORS), on the sign.
+   */
+  const SIGN_FIELDS = ['kind', 'area', 'mezzo', 'targa', 'tipologia', 'cassette', 'altro', 'colore'];
+  function sanitizeSign(s) {
+    const out = {};
+    SIGN_FIELDS.forEach(function (k) { out[k] = String(s && s[k] || '').slice(0, k === 'altro' || k === 'cassette' ? 300 : 60); });
+    if (['A', 'B', 'LM', 'LB'].indexOf(out.kind) < 0) out.kind = '';
+    if (out.colore && PART_COLORS.indexOf(out.colore) < 0) out.colore = '';
+    return out;
+  }
+  // The official colours of the lines: sub-zone A blue, B yellow, market line green, business line red.
+  const KIND_COLORS = { A: '1F5FBF', B: 'F2C200', LM: '2E9E4F', LB: 'D7262E' };
+  const KIND_NAMES = { A: 'Sottozona A', B: 'Sottozona B', LM: 'Linea mercato', LB: 'Linea business' };
+  function signKind(sz) {
+    const k = sz && sz.sign && sz.sign.kind;
+    if (k) return k;
+    const m = /([AB])\s*$/i.exec(String(sz && sz.name || ''));
+    return m ? m[1].toUpperCase() : '';
+  }
+  // The towns of a sub-zone, in the order they come in its route: its own, then every «COMUNE:» line.
+  function subzoneTowns(sz) {
+    const out = [];
+    const add = function (t) { t = String(t || '').trim(); if (t && !out.some(function (x) { return norm(x) === norm(t); })) out.push(t); };
+    add(sz.town);
+    String(sz.route || '').split(/\r?\n/).forEach(function (l) { const m = /^\s*comune\s*:(.*)$/i.exec(l); if (m) add(m[1]); });
+    return out;
+  }
+
   // Files written before v0.5.0 used an older word for the big module: any key starting
   // with "casell" means "casello".
   function renameBigModule(obj) {
@@ -258,6 +291,7 @@
           sz.mark = { line: Math.floor(Number(s.mark.line)), at: Number(s.mark.at) || 0 };
           if (Number(s.mark.tok) >= 0 && s.mark.tok !== null) sz.mark.tok = Math.floor(Number(s.mark.tok));   // the number written last
         }
+        if (s && s.sign && typeof s.sign === 'object') sz.sign = sanitizeSign(s.sign);
         return sz;
       });
     }
@@ -1900,7 +1934,8 @@
     contrast: contrast, needsOutline: needsOutline,
     orderAnomalies: orderAnomalies,
     LINK_SHAPES: LINK_SHAPES, linkMark: linkMark, setCellMarks: setCellMarks, linkGroups: linkGroups, nextLink: nextLink,
-    tabMark: tabMark, partLabel: partLabel, partColors: partColors, partRuns: partRuns, PART_NAMES: PART_NAMES,
+    tabMark: tabMark, partLabel: partLabel, partColors: partColors, partRuns: partRuns, PART_NAMES: PART_NAMES, PART_COLORS: PART_COLORS,
+    sanitizeSign: sanitizeSign, signKind: signKind, subzoneTowns: subzoneTowns, KIND_COLORS: KIND_COLORS, KIND_NAMES: KIND_NAMES,
     linkShapePoints: linkShapePoints,
     norm: norm,
     streetKey: streetKey, renameStreet: renameStreet, splitAddress: splitAddress, addressText: addressText,

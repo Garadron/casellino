@@ -1,5 +1,25 @@
 # Registro delle versioni
 
+## v0.59.0 · 2026-12-04 · Il cartello sopra il casellario
+
+La seconda parte delle linee guida aziendali per allestire il casellario (Garadron, 4 dicembre 2026: «Tutte le cose
+[...] ufficiali, mettile»).
+- **Il cartello** da mettere sopra il casellario: sotto il nome della sottozona c'è «🪧 Il cartello sopra il
+  casellario», con che cos'è (sottozona A o B, linea mercato, linea business: di solito si capisce dal nome), l'area
+  (il gruppo di zone), il mezzo e la targa, la tipologia dei comuni (R/NR), le cassette da vuotare, altro da scrivere
+  (per le linee mercato: alimentazioni e ritiri) e il colore della zona nella zona che si divide. «🖨 Stampa il
+  cartello» fa un foglio A4 orizzontale con una banda grande nel **colore ufficiale** (sottozona A blu, B gialla,
+  linea mercato verde, linea business rossa) e il nome, poi i dati; i comuni serviti li prende dal giro. Se la
+  sottozona è quella che si divide, il cartello mostra il colore di ogni pezzo (`TRATTO:`).
+- I dati del cartello si salvano con il lavoro, nell'account e nei file.
+- La mappa sul cartello, che le linee guida danno come facoltativa, per ora no.
+- Il tutorial (passo 2), le spiegazioni dei tasti e le novità lo raccontano.
+- **Prove**: `tests/test_core.js` (il tipo dal nome, i colori ufficiali, i dati tenuti e puliti, i comuni del giro, il
+  PDF di un foglio).
+- Le icone a linea della stampante e del cartello (`app/src/icone.js`).
+- File: `app/src/core.js`, `app/src/pdf.js`, `app/src/ui.js`, `app/src/style.css`, `app/src/icone.js`, `tools/tutorial.py`,
+  `tests/test_core.js`.
+
 ## v0.58.0 · 2026-12-04 · Le alette e le zone che si dividono
 
 Garadron, 4 dicembre 2026, dopo le idee di una ex direttrice e le linee guida aziendali per allestire il casellario:

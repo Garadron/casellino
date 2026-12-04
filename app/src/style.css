@@ -802,3 +802,8 @@ dialog.home { width: min(560px, calc(100vw - 32px)); }
 .part-band { position: absolute; top: -8px; height: 7px; border-radius: 2px; pointer-events: none; }
 .part-band span { position: absolute; top: -13px; left: 0; color: #fff; font: 700 9px/1 system-ui, sans-serif; padding: 2px 4px; border-radius: 3px; white-space: nowrap; text-shadow: 0 0 2px #000; }
 .strip-wrap:has(.part-band) { padding-top: 22px; }
+/* The sign over the frame (4 December 2026). */
+.sign-box { flex-basis: 100%; width: 100%; margin-top: 4px; }
+.sign-box > summary { cursor: pointer; font-weight: 600; }
+.sign-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px 12px; margin: 8px 0; }
+.sign-grid label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; }

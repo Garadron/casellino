@@ -201,7 +201,8 @@
     box.append(
       h('label', null, 'Sottozona', name),
       h('label', { class: 'grow-m' }, 'Comune', town),
-      modulesBox
+      modulesBox,
+      signBox(s)
     );
     if (state.project.subzones.length > 1) {
       box.append(h('button', {
@@ -221,6 +222,47 @@
       }, 'Elimina sottozona'));
     }
     renderRouteEditor();
+  }
+
+  /*
+   * The sign over the frame (official rules for the frame, 4 December 2026): what it says, and the button that prints
+   * it on an A4 sheet in the official colour of the line (sub-zone A blue, B yellow, market line green, business red).
+   */
+  function signBox(s) {
+    const sign = C.sanitizeSign(s.sign || {});
+    const set = function (k, v) { sign[k] = v; s.sign = C.sanitizeSign(sign); changed(); };
+    const field = function (k, label, ph) {
+      const inp = h('input', { type: 'text', value: sign[k], placeholder: ph || '', autocomplete: 'off', maxlength: k === 'altro' || k === 'cassette' ? '300' : '60' });
+      inp.addEventListener('input', function () { set(k, inp.value); });
+      return h('label', null, label, inp);
+    };
+    const kind = h('select', { 'aria-label': 'Che cos\'è' });
+    [['', 'dal nome (' + (C.KIND_NAMES[C.signKind({ name: s.name })] || 'sottozona') + ')'], ['A', 'Sottozona A (blu)'], ['B', 'Sottozona B (gialla)'],
+      ['LM', 'Linea mercato (verde)'], ['LB', 'Linea business (rossa)']].forEach(function (o) { kind.append(h('option', { value: o[0], selected: sign.kind === o[0] }, o[1])); });
+    kind.addEventListener('change', function () { set('kind', kind.value); });
+    const color = h('select', { 'aria-label': 'Il colore di questa zona nella zona che si divide' });
+    color.append(h('option', { value: '', selected: !sign.colore }, 'nessuno'));
+    C.PART_COLORS.forEach(function (hex) { color.append(h('option', { value: hex, selected: sign.colore === hex }, C.PART_NAMES[hex])); });
+    color.addEventListener('change', function () { set('colore', color.value); });
+    const open = !!(s.sign && Object.keys(s.sign).some(function (k) { return s.sign[k]; }));
+    return h('details', { class: 'sign-box', open: open },
+      h('summary', null, '🪧 Il cartello sopra il casellario'),
+      h('p', { class: 'small muted' }, 'Quello che va scritto sul cartello della sottozona. Si stampa su un foglio A4, nel colore della sottozona.'),
+      h('div', { class: 'sign-grid' },
+        h('label', null, 'Che cos\'è', kind),
+        field('area', 'Area (il gruppo di zone)', 'es. 1, zone 1-6'),
+        field('mezzo', 'Mezzo', 'es. motorino'),
+        field('targa', 'Targa', ''),
+        field('tipologia', 'Tipologia dei comuni', 'R o NR'),
+        field('cassette', 'Cassette da vuotare', 'es. Piazza del Pozzo'),
+        field('altro', 'Altro da scrivere', 'per le linee mercato: alimentazioni, ritiri'),
+        h('label', null, 'Colore nella zona che si divide', color)),
+      h('p', null, h('button', { type: 'button', class: 'sign-print', onclick: function () {
+        const r = window.CasellinoPdf.buildSign(state.project, state.current, fileBaseName());
+        if (!r) { toast('Scrivi prima il nome della sottozona (per esempio 9A).'); return; }
+        download(fileBaseName() + ' - cartello ' + s.name.trim() + '.pdf', r.bytes, 'application/pdf');
+        toast('Il cartello della ' + s.name.trim() + ': un foglio A4 orizzontale, da stampare a dimensioni reali (100%).');
+      } }, '🖨 Stampa il cartello')));
   }
 
   // ------------------------------------------------------------ the route editor
@@ -3187,6 +3229,8 @@
   // Only the essentials of each version, newest first. Shown once by itself, on entering or signing in after an
   // update; always there from «🆕 Novità». A version with nothing new to see adds nothing here.
   const NEWS = [
+    { v: '0.59.0', data: '4 dicembre 2026', cose: [
+      '🪧 Il cartello sopra il casellario: sotto il nome della sottozona scrivi area, mezzo, targa e cassette da vuotare, poi «🖨 Stampa il cartello». Esce nel colore della sottozona: A blu, B gialla, linea mercato verde, linea business rossa.'] },
     { v: '0.58.0', data: '4 dicembre 2026', cose: [
       'Le alette, come nel casellario vero: tocca una casella e premi «🟥 Aletta rossa» (un\'attività o un pericolo) o «🟦 Aletta blu» (qualcosa da guardare). Si vedono nelle strisce e si stampano.',
       'Le zone che si dividono: nel giro scrivi «TRATTO: 2» prima del pezzo che fa la zona 2, e sopra le caselle compare la banda del suo colore. Tutto in «Come si scrive».'] },
@@ -5037,6 +5081,7 @@
     [/^(📝 )?Come si scrive/, 'Come si scrive', 'La spiegazione di come si scrive il giro a mano.', 'Per scrivere vie, civici, caselle larghe, numeri con la lettera o con la barra.', 'Si apre una pagina con gli esempi.'],
     ['#btn-bug', '🐞 Segnala un problema', 'Manda a chi fa il Casellario Digitale una segnalazione.', 'Se qualcosa non va, così si sistema.', 'Scrivi che cosa è successo; puoi aggiungere una foto dello schermo.'],
     ['#btn-support', '✉️ Supporto', 'Scrivi a chi fa il Casellario Digitale.', 'Per una domanda o un consiglio.', 'Scrivi il messaggio e la tua email: la risposta arriva lì.'],
+    ['.sign-print', '🖨 Stampa il cartello', 'Il cartello da mettere sopra il casellario della sottozona, su un foglio A4.', 'Come chiedono le regole per allestire il casellario: numero, area, mezzo e targa, comuni, cassette da vuotare, i colori della zona che si divide.', 'Il foglio ha il colore della sottozona: A blu, B gialla, linea mercato verde, linea business rossa. Stampa a dimensioni reali (100%).'],
     [/^🟥 Aletta rossa/, '🟥 Aletta rossa', 'Mette (o toglie) un\'aletta rossa su questa casella, come nel casellario vero.', 'Per un\'attività che fai tu a quel civico (cassetta d\'appoggio, cassette da vuotare, ritiro, cassette modulari, consegna diretta) o per un pericolo, come un cane libero.', 'Nelle strisce e nella stampa compare una riga rossa sul lato sinistro della casella. Il perché lo scegli più sotto, nella scheda: resta solo su questo dispositivo.'],
     [/^🟦 Aletta blu/, '🟦 Aletta blu', 'Mette (o toglie) un\'aletta blu su questa casella.', 'Per qualcosa da guardare a quel civico: posta da inoltrare, una ditta chiusa, due famiglie con lo stesso cognome.', 'Nelle strisce e nella stampa compare una riga blu sul lato sinistro della casella. Il perché resta solo su questo dispositivo, come i nominativi.'],
     [/^👥/, '👥 Lo consegna un collega', 'Segna le caselle che porta un collega di un\'altra linea.', 'Chi smista vede subito che quella posta non è tua.', 'Tocca la casella nella striscia e premi il tasto: sotto il numero compare una riga spessa, anche nella stampa. Premi di nuovo per toglierla. Dal computer anche con il cursore sul civico nel giro.'],

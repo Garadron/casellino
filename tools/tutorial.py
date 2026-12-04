@@ -382,7 +382,8 @@ PAGES = [
      "lontano: i casellari e le ali di tutte e due le sottozone. Non dimenticarla."),
     (signs(), "2 · Il cartello e l'itinerario",
      "Poi <b>una sottozona alla volta</b>. Per primi il <b>cartello</b> con il nome (qui la 9A) e l'<b>itinerario</b>, il "
-     "foglio con l'elenco delle vie. Meglio in due foto: prima il cartello, poi l'itinerario."),
+     "foglio con l'elenco delle vie. Meglio in due foto: prima il cartello, poi l'itinerario. Il cartello nuovo, se ti "
+     "serve, lo stampa l'app: sotto il nome della sottozona apri <b>«🪧 Il cartello sopra il casellario»</b>."),
     (readable(), "3 · Si legge bene?",
      "Allarga la foto con due dita: scritte e numeri devono restare <b>chiari</b>. Mossa, storta o con un riflesso? Rifalla subito."),
     (strip_page(1), "4 · Le strisce: la prima foto",
