@@ -1,9 +1,12 @@
-# Publishes the sito/ folder on GitHub Pages at every push to main (free for public repositories).
+# Publishes the sito/ folder on GitHub Pages when it changes on main (free for public repositories). Only when sito/
+# changes: the commit of the dated proof that follows every version used to start a second publication that cancelled the
+# first one halfway, and both failed (7 December 2026).
 name: Pubblica il sito
 
 on:
   push:
     branches: [main]
+    paths: ['sito/**', '.github/workflows/pagine.yml']
   workflow_dispatch:
 
 permissions:
@@ -13,7 +16,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   pubblica:

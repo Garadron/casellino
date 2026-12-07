@@ -47,6 +47,14 @@
     return el;
   }
 
+  // A short fingerprint of a text (FNV-1a), to recognise a work this device sent without keeping a copy of it.
+  function fingerprint(text) {
+    let h = 0x811c9dc5;
+    const s = String(text);
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return s.length.toString(36) + '.' + h.toString(36);
+  }
+
   function debounce(fn, ms) {
     let t = null, args = null;
     const run = function () { t = null; fn.apply(null, args); };
@@ -3545,12 +3553,20 @@
     const p = state.project;
     if (!p.cloud) p.cloud = { id: newWorkId(), versione: 0, aggiornato_il: 0 };
     const data = Object.assign({}, p, { cloud: null });
+    const sent = JSON.stringify(data);
     const edits = account.edits;
+    // the fingerprint of what goes to the account, kept on the device before it leaves: when the app closes right after
+    // an edit, the account gets it but the answer is lost, and the next save would look like another device's change
+    // (collaudo of 7 December 2026)
+    const fp = fingerprint(sent);
+    p.cloud.inviati = (p.cloud.inviati || []).filter(function (x) { return x !== fp; }).concat([fp]).slice(-8);   // sent, not yet answered
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(p)); } catch (e) { /* local copy is optional */ }
     try {
-      const r = await api('PUT', '/api/lavori/' + p.cloud.id, { nome: workName(p), dati: JSON.stringify(data), versione: p.cloud.versione, forza: !!force }, leaving);
+      const r = await api('PUT', '/api/lavori/' + p.cloud.id, { nome: workName(p), dati: sent, versione: p.cloud.versione, forza: !!force }, leaving);
       if (state.project === p) {
         p.cloud.versione = r.versione;
         p.cloud.aggiornato_il = r.aggiornato_il;
+        p.cloud.inviati = [];   // the account has exactly what was answered
         if (account.edits === edits) delete p.cloud.pending;   // nothing changed while saving
         try { localStorage.setItem(STORE_KEY, JSON.stringify(p)); } catch (e) { /* local copy is optional */ }
         savedLine('Salvato nel tuo account alle ' + hhmm(r.aggiornato_il));
@@ -3558,6 +3574,14 @@
       account.lastError = '';
     } catch (e) {
       if (e.status === 409 && e.data && e.data.versione) {
+        // the newer version in the account may be this device's own last save, whose answer was lost: then it is ours
+        let own = false;
+        try {
+          const w = await api('GET', '/api/lavori/' + p.cloud.id);
+          own = (p.cloud.inviati || []).indexOf(fingerprint(w.dati)) >= 0;
+          if (own) { p.cloud.versione = w.versione; p.cloud.aggiornato_il = w.aggiornato_il; }
+        } catch (err) { /* asked below, as before */ }
+        if (own) { account.saving = false; return cloudSave(false); }
         const keepMine = confirm('Questo lavoro è stato cambiato da un altro dispositivo alle ' + hhmm(e.data.aggiornato_il) + '.\n\n' +
           'OK = tieni quello di questo dispositivo (sostituisce l\'altro)\nAnnulla = apri quello salvato nell\'account');
         account.saving = false;

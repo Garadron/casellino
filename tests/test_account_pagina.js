@@ -24,7 +24,7 @@ function device(answers) {
       win.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
       win.HTMLDialogElement.prototype.close = function () { this.open = false; };
       win.HTMLElement.prototype.scrollIntoView = function () {};
-      win.confirm = function () { return answers.confirm; };
+      win.confirm = function () { answers.asked = (answers.asked || 0) + 1; return answers.confirm; };
       win.localStorage.setItem('casellino.novita', '99.0.0');   // no news window in the way
     },
   });
@@ -44,7 +44,8 @@ async function until(fn, ms, label) {
   const mail = user + '@esempio.it';   // one e-mail, one account: a new one for every run
 
   // device 1: write something, create the account
-  const one = device({ confirm: false });
+  const answers1 = { confirm: false };
+  const one = device(answers1);
   const w1 = one.window, d1 = w1.document;
   await wait(300);
   assert.strictEqual(d1.getElementById('btn-account').textContent, 'Accedi');
@@ -87,6 +88,24 @@ async function until(fn, ms, label) {
   d1.dispatchEvent(new w1.Event('visibilitychange'));
   await until(function () { return /Salvato nel tuo account/.test(d1.getElementById('saved').textContent); }, 1800, 'salvato subito uscendo');
   Object.defineProperty(d1, 'visibilityState', { value: 'visible', configurable: true });
+
+  // the app closes right after an edit: the account gets the save, the answer is lost (collaudo of 7 December 2026).
+  // The next save must not take this device's own save for another device's change.
+  let lose = true;
+  w1.fetch = function (url, opts) {
+    const r = fetch(url, opts);
+    if (lose && opts && opts.method === 'PUT' && /\/api\/lavori\//.test(url)) { lose = false; return r.then(function () { throw new TypeError('Failed to fetch'); }); }
+    return r;
+  };
+  ta.value = ta.value + '\nVIA PERSA: 3';
+  d1.getElementById('saved').textContent = '';
+  ta.dispatchEvent(new w1.Event('input'));
+  await until(function () { return !lose && /Senza internet/.test(d1.getElementById('saved').textContent); }, 8000, 'la risposta persa');
+  ta.value = ta.value + '\nVIA DOPO: 5';
+  ta.dispatchEvent(new w1.Event('input'));
+  await until(function () { return /Salvato nel tuo account/.test(d1.getElementById('saved').textContent); }, 10000, 'salvato dopo la risposta persa');
+  assert.ok(!answers1.asked, 'nessuna domanda «cambiato da un altro dispositivo» per il suo stesso salvataggio');
+  assert.ok(/VIA DOPO/.test(ta.value), 'il lavoro resta quello del dispositivo');
 
   // device 2 (office computer): sign in, the work is there
   const two = device({ confirm: true });

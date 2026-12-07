@@ -1,5 +1,27 @@
 # Registro delle versioni
 
+## v0.61.1 · 2026-12-07 · Più veloce sul telefono, e niente falso «altro dispositivo»
+
+Dal collaudo del telefono (voci 3 e 7), fatto per il giro «verso la pubblicazione» di Archivista.
+- **Sistemato: il falso «cambiato da un altro dispositivo».** Se l'app si chiudeva subito dopo una modifica, il
+  salvataggio arrivava all'account ma la risposta si perdeva; alla modifica dopo lo stesso telefono si sentiva dire
+  «Questo lavoro è stato cambiato da un altro dispositivo» e doveva scegliere quale tenere. Ora il telefono si ricorda
+  l'impronta di quello che ha mandato senza risposta: se la versione più nuova nell'account è la sua, si allinea da solo.
+  La domanda resta solo quando l'ha cambiato davvero un altro dispositivo. Prova in `tests/test_account_pagina.js`
+  (cade senza la correzione).
+- **Più veloce a riaprirla:** la pagina si apre dalla copia che il telefono ha già, senza aspettare la linea (prima
+  riscaricava 800 KB a ogni apertura: su una linea lenta 6 secondi, ora mezzo secondo). Le versioni nuove arrivano come
+  prima, con l'avviso o la ricarica da sola.
+- Nel sito e nell'app degli store il codice è in file a parte (`sito/src/`), che il browser tiene già pronti tra
+  un'apertura e l'altra; `Casellino.html` resta un file unico.
+- **La prova nuova del collaudo del telefono**: `tests/collaudo_telefono.py` sul sito vero con l'account di prova degli
+  store: prima apertura, entrata, strisce, riapertura, senza linea e ritorno della linea, con i tempi di un telefono
+  lento.
+- **La pubblicazione del sito** su GitHub parte solo quando cambia il sito: la seconda pubblicazione (la prova con data)
+  interrompeva la prima e falliva (`.github/workflows/pagine.yml`).
+- File: `app/sw.js`, `app/src/ui.js`, `app/src/core.js`, `tools/build.py`, `tests/collaudo_telefono.py`,
+  `tests/test_account_pagina.js`, `.github/workflows/pagine.yml`.
+
 ## v0.61.0 · 2026-12-07 · Il giorno non abbaglia
 
 Regola Mondiale «Il giorno non abbaglia» (Emmanuel, 7 dicembre 2026, nella chat di Archivista: «per le modalità giorno

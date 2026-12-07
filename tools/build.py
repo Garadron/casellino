@@ -4,7 +4,10 @@
 - Casellino.html: one single file with the page, the style and the scripts inside. It works
   offline, opened with a double click, sent by e-mail or copied on a USB stick.
 - sito/: the same page as index.html plus the files a phone needs to install it as an app
-  (manifest, icons, offline support). This folder is what goes online.
+  (manifest, icons, offline support). This folder is what goes online, and into the app for the stores. Here the
+  scripts are files of their own (sito/src/), not inside the page: the browser keeps them already translated between
+  one opening and the next, which a script inside the page cannot do (on a slow phone it halves the opening, collaudo
+  of 7 December 2026).
 
 The version shown in the program comes from the first "## v..." line of CHANGELOG.md.
 Run it after every change in app/:   python tools/build.py
@@ -29,7 +32,7 @@ def version():
     return m.group(1) if m else "0.0.0"
 
 
-def page(ver):
+def page(ver, inline_scripts=True):
     html = read("index.src.html")
 
     def inline_css(m):
@@ -42,7 +45,11 @@ def page(ver):
         return "<script>\n" + code + "</script>"
 
     html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', inline_css, html)
-    html = re.sub(r'<script src="([^"]+)"></script>', inline_js, html)
+    if inline_scripts:
+        html = re.sub(r'<script src="([^"]+)"></script>', inline_js, html)
+    else:   # the site: the scripts stay files, with the version in their address so a new one is never taken from an old copy
+        html = re.sub(r'<script src="(src/[^"]+)"></script>', lambda m: '<script src="%s?v=%s"></script>' % (m.group(1), ver), html)
+        return html.replace("__VERSIONE__", ver)
     if 'src="src/' in html or 'href="src/' in html:
         sys.exit("È rimasto un file non incluso nella pagina")
     if re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", html):
@@ -70,11 +77,18 @@ def build():
     if SITE.exists():
         shutil.rmtree(SITE)
     SITE.mkdir()
-    (SITE / "index.html").write_text(html, encoding="utf-8", newline="\n")
+    site_html = page(ver, inline_scripts=False)
+    (SITE / "index.html").write_text(site_html, encoding="utf-8", newline="\n")
+    scripts = re.findall(r'<script src="(src/[^"?]+)\?v=', site_html)
+    (SITE / "src").mkdir()
+    for rel in scripts:
+        (SITE / rel).write_text(read(rel).replace("__VERSIONE__", ver), encoding="utf-8", newline="\n")
     (SITE / "manifest.webmanifest").write_text(read("manifest.webmanifest"), encoding="utf-8", newline="\n")
     (SITE / "privacy.html").write_text(read("privacy.html"), encoding="utf-8", newline="\n")   # opens also without the app
     (SITE / "condizioni.html").write_text(read("condizioni.html"), encoding="utf-8", newline="\n")
-    (SITE / "sw.js").write_text(read("sw.js").replace("__VERSIONE__", ver), encoding="utf-8", newline="\n")
+    sw = read("sw.js").replace("__VERSIONE__", ver)
+    sw = sw.replace("const FILES = [", "const FILES = [" + "".join("'./%s?v=%s', " % (rel, ver) for rel in scripts), 1)
+    (SITE / "sw.js").write_text(sw, encoding="utf-8", newline="\n")
     for icon in list((APP / "icons").glob("*.png")) + list((APP / "icons").glob("*.ico")):
         shutil.copy(icon, SITE / icon.name)
     (SITE / ".nojekyll").write_text("", encoding="utf-8")
