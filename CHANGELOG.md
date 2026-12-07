@@ -1,5 +1,24 @@
 # Registro delle versioni
 
+## v0.61.0 · 2026-12-07 · Il giorno non abbaglia
+
+Regola Mondiale «Il giorno non abbaglia» (Emmanuel, 7 dicembre 2026, nella chat di Archivista: «per le modalità giorno
+di tutti i progetti vorrei fossero meno luminose. Perché bruciano la vista»), con i colori della skill `app-di-garadron`.
+- **Il giorno dell'app**: fondo grigio caldo `#dad6ce` (luminosità 0,67), riquadri `#e6e2da` (0,76), la carta delle
+  strisce `#e4e1da`, scritte, blu, avvisi ed errori scuriti quanto basta per restare almeno a 4,5 di contrasto. I colori
+  delle vie nelle strisce restano quelli veri, perché sono quelli che si stampano.
+- **L'anteprima per l'azienda**: lo stesso giorno morbido sul crema dei suoi colori; il giallo della barra resta il suo
+  marchio (0,69, dentro la misura).
+- **Privacy e condizioni**, **il tutorial** (la carta del fumetto, la nuvoletta, i tasti) e il riquadro del disegno del
+  mobile: niente più bianco pieno. Resta bianco solo il codice QR di Condividi, che il telefono legge meglio così.
+- **La barra del telefono** (`theme-color`) di giorno ha il colore del fondo, di notte quello della notte, e segue anche
+  la scelta fatta con il sole e la luna; il manifest dell'app installata pure.
+- **Prova nuova**: `tests/prova_colori_giorno.py` (copiata da quella di Archivista) misura fondo, riquadri, carta e ogni
+  scritta sul suo fondo, nell'app, nell'anteprima, nelle due pagine e nel tutorial, e segnala il bianco pieno rimasto.
+- Rifatti gli screenshot degli store e il pacchetto Android con i colori nuovi.
+- File: `app/src/style.css`, `app/src/ui.js`, `app/index.src.html`, `app/manifest.webmanifest`, `app/privacy.html`,
+  `app/condizioni.html`, `tests/prova_colori_giorno.py`, `docs/store/screenshot/`.
+
 ## v0.60.1 · 2026-12-04 · Il pacchetto Android firmato
 
 - `tools/firma_android.py`: copia il sito nell'app, firma con la chiave di caricamento e mette l'`.aab` in

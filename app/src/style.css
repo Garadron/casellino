@@ -1,19 +1,19 @@
 /* © 2026 Emmanuel Surace (Garadron). Uso gratuito non commerciale: vedi LICENSE e LICENZA.md. */
 :root {
-  --bg: #f4f5f7;
-  --panel: #ffffff;
-  --text: #1c2229;
-  --muted: #5b6672;
-  --line: #dde2e8;
-  --accent: #2c6db3;
-  --accent-ink: #ffffff;
-  --accent-soft: #e6eef8;
-  --warn: #9a5200;
-  --warn-soft: #fff4e0;
-  --bad: #b3261e;
-  --ok: #2e7d32;
-  --paper: #ffffff;
-  --paper-line: #c9d0d8;
+  --bg: #dad6ce;
+  --panel: #e6e2da;
+  --text: #1f2328;
+  --muted: #4c525a;
+  --line: #c4bfb5;
+  --accent: #22548c;
+  --accent-ink: #e6e2da;
+  --accent-soft: #c9d6e0;
+  --warn: #8a3c09;
+  --warn-soft: #e3cfbf;
+  --bad: #9e2219;
+  --ok: #22613b;
+  --paper: #e4e1da;
+  --paper-line: #b5b0a6;
   --radius: 10px;
   --slot: 30px;
   color-scheme: light;
@@ -63,20 +63,20 @@
  * buttons and links. Text against its background stays at 6:1 or more.
  */
 :root[data-palette="gialloblu"] {
-  --bg: #fdfbe0;
-  --panel: #ffffff;
+  --bg: #dcd6b4;
+  --panel: #e7e2ca;
   --text: #1a1c1e;
-  --muted: #5d5e61;
-  --line: #c6c6c9;
+  --muted: #4f5054;
+  --line: #bdb79c;
   --accent: #0047bb;
-  --accent-ink: #ffffff;
-  --accent-soft: #f2f8ff;
-  --warn: #8a4b00;
-  --warn-soft: #fff0e5;
-  --bad: #ba1b1b;
-  --ok: #006d36;
-  --paper: #ffffff;
-  --paper-line: #c6c6c9;
+  --accent-ink: #e7e2ca;
+  --accent-soft: #ccd6e8;
+  --warn: #7a4200;
+  --warn-soft: #e6d4be;
+  --bad: #a3191a;
+  --ok: #005f2f;
+  --paper: #e6e2d4;
+  --paper-line: #b8b39e;
   --brand: #eedc00;
   --brand-ink: #00297a;
   --brand-edge: #0047bb;
@@ -158,6 +158,7 @@
 .share-btn { flex: none; min-width: 44px; min-height: 44px; font-weight: 600; white-space: nowrap; }
 .share-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .share-row input { flex: 1 1 220px; min-width: 0; font-size: 16px; }
+/* the QR code keeps its white: the phone camera reads it best on white */
 .share-qr { width: 220px; max-width: 70vw; margin: 4px auto 8px; background: #fff; padding: 6px; border-radius: 8px; }
 .share-qr svg, .share-qr img { display: block; width: 100%; height: auto; }
 
@@ -492,7 +493,7 @@ details.fold > summary::before { content: '▸'; color: var(--muted); }
 details.fold[open] > summary::before { content: '▾'; }
 details.fold > summary h2 { margin: 0; }
 details.fold[open] > summary { margin-bottom: 8px; }
-.overview-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.overview-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
 .overview-wrap svg { display: block; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; }
 .zone-key { display: inline-flex; align-items: center; gap: 6px; }
@@ -572,7 +573,7 @@ dialog.tutorial.spot { background: transparent; }
 .tut { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: min(540px, calc(100vw - 16px)); height: min(600px, calc(100vh - 16px)); display: flex; flex-direction: column; gap: 10px;
   box-sizing: border-box; padding: 12px 12px 10px; border: 3px solid #2b1d12; border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,.5);
-  background: radial-gradient(ellipse at 50% 30%, #fbf2da 0%, #f3e5c1 60%, #e8d3a2 100%); }
+  background: radial-gradient(ellipse at 50% 30%, #e3d8bd 0%, #d9cba7 60%, #ccb98b 100%); }
 /* next to the lit button the window is small: no drawing, only the words; placed by ui.js (placeTutorial) */
 dialog.tutorial.spot .tut { transform: none; height: auto; width: min(420px, calc(100vw - 16px)); }
 dialog.tutorial.spot .tut-pic { display: none; }
@@ -582,22 +583,22 @@ dialog.tutorial.spot .tut-pic { display: none; }
 .tut-pages { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; }
 .tut-page { display: flex; flex-direction: column; gap: 10px; }
 .tut-page[hidden] { display: none; }
-.tut-pic { display: block; width: 100%; height: auto; max-height: 46vh; border: 3px solid #2b1d12; border-radius: 12px; background: #fdf6e3; }
+.tut-pic { display: block; width: 100%; height: auto; max-height: 46vh; border: 3px solid #2b1d12; border-radius: 12px; background: #e3dac4; }
 .tut-say { display: flex; gap: 6px; align-items: flex-start; }
 .tut-say > svg { flex: none; width: 50px; height: 65px; }
-.tut-bubble { position: relative; flex: 1; margin: 4px 0 0 8px; background: #fffaf0; border: 2.5px solid #2b1d12; border-radius: 16px;
+.tut-bubble { position: relative; flex: 1; margin: 4px 0 0 8px; background: #ebe3d1; border: 2.5px solid #2b1d12; border-radius: 16px;
   padding: 8px 12px; font-size: 15.5px; line-height: 1.42; box-shadow: 3px 3px 0 rgba(43,29,18,.25); }
 .tut-bubble::before { content: ''; position: absolute; left: -15px; top: 14px; border-style: solid; border-width: 8px 15px 8px 0;
   border-color: transparent #2b1d12 transparent transparent; }
 .tut-bubble::after { content: ''; position: absolute; left: -10px; top: 16px; border-style: solid; border-width: 6px 11px 6px 0;
-  border-color: transparent #fffaf0 transparent transparent; }
-.tut-title { display: block; font-size: 17px; font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', 'Segoe Print', sans-serif; color: #2c6db3; }
+  border-color: transparent #ebe3d1 transparent transparent; }
+.tut-title { display: block; font-size: 17px; font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', 'Segoe Print', sans-serif; color: #22548c; }
 .tut-more { margin: 0; text-align: center; }
 dialog.tutorial button { font-family: inherit; }
-dialog.tutorial .tut-more button { background: #fffaf0; color: #2b1d12; border: 2.5px solid #2b1d12; border-radius: 999px; padding: 8px 16px; font-weight: 700; }
+dialog.tutorial .tut-more button { background: #ebe3d1; color: #2b1d12; border: 2.5px solid #2b1d12; border-radius: 999px; padding: 8px 16px; font-weight: 700; }
 .tut-foot { display: flex; align-items: center; gap: 6px; }
 dialog.tutorial .tut-skip { background: none; border: none; color: #6b4a22; text-decoration: underline; font-size: 15px; padding: 10px 6px; }
-dialog.tutorial .tut-back { background: #fffaf0; color: #2b1d12; border: 2px solid #2b1d12; border-radius: 999px; font-weight: 700; padding: 8px 12px; }
+dialog.tutorial .tut-back { background: #ebe3d1; color: #2b1d12; border: 2px solid #2b1d12; border-radius: 999px; font-weight: 700; padding: 8px 12px; }
 .tut-back[hidden] { display: none; }
 .tut-gap { flex: 1; }
 dialog.tutorial .tut-next { background: #2e9d4a; color: #fff; border: 2.5px solid #1d6b31; border-radius: 999px; font-weight: 800;

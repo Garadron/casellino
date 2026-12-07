@@ -2626,6 +2626,9 @@
     const sw = $('btn-theme');
     const show = function () {
       sw.classList.toggle('dark', isDark());
+      // the phone's top bar follows the page: the soft background of the day (World Rule, 7 December 2026) or the night's
+      const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
+      if (bg) document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute('content', bg); });
       sw.setAttribute('aria-label', isDark() ? 'Modalità notte: tocca per il giorno' : 'Modalità giorno: tocca per la notte');
       sw.title = sw.getAttribute('aria-label');
     };
@@ -3237,6 +3240,8 @@
   // Only the essentials of each version, newest first. Shown once by itself, on entering or signing in after an
   // update; always there from «🆕 Novità». A version with nothing new to see adds nothing here.
   const NEWS = [
+    { v: '0.61.0', data: '7 dicembre 2026', cose: [
+      'Di giorno la pagina non abbaglia più: fondo grigio caldo, riquadri morbidi e scritte sempre ben leggibili. Anche la barra del telefono prende lo stesso colore.'] },
     { v: '0.60.0', data: '4 dicembre 2026', cose: [
       'L\'informativa sulla privacy è aggiornata: la posizione del telefono si usa solo se la chiedi per il punto di partenza, e il perché delle alette resta solo sul tuo dispositivo.'] },
     { v: '0.59.0', data: '4 dicembre 2026', cose: [
