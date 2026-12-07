@@ -4,6 +4,19 @@ Regola Mondiale «Prima di pubblicare, il collaudo» (Emmanuel, 27 novembre 2026
 nessuno store e nessun test aperto senza queste otto voci; poi la prova di Garadron sul suo telefono e dei tester
 (test chiuso di Google Play: 12 persone per 14 giorni), e si pubblica solo con il suo sì.
 
+## v0.61.1 · 7 dicembre 2026 · il telefono lento e senza linea, il giorno morbido
+
+| # | Voce | Esito |
+|---|---|---|
+| 1 | Prove automatiche, compreso il tutorial | ✅ Tutte: motore (52), pagina, anteprima, accesso, server, centro, centro nella pagina, account nella pagina (con la prova nuova della risposta persa), tutorial e foto nel browser vero, i colori del giorno (`tests/prova_colori_giorno.py`). |
+| 2 | Giorno e notte | ✅ Il giorno rifatto morbido (fondo 0,67, riquadri 0,76, ogni scritta almeno 4,5:1, misurati); guardati gli screenshot di computer, telefono, tutorial e anteprima; rifatti i 16 screenshot degli store. ⏳ Il telefono vero di Garadron. |
+| 3 | Senza linea si lavora; quando torna si salva | ✅ **Provato sul sito vero** (`tests/collaudo_telefono.py`, telefono con linea 3G e senza linea, account di prova): senza linea l'app si apre, il lavoro c'è, una modifica resta sul telefono e, quando la linea torna, si salva nell'account. Trovato e sistemato: dopo una risposta persa (l'app chiusa subito dopo una modifica) lo stesso telefono si sentiva dire «cambiato da un altro dispositivo». ⏳ La modalità aereo sul telefono vero. |
+| 4 | Account | ⏳ Resta solo il codice per email, che aspetta l'aggiornamento del programmino di Google da parte di Garadron. |
+| 7 | Veloce anche su un telefono lento | ✅ Sul sito vero, linea 3G e il lavoro del processore contato 4 volte (un telefono lento): prima apertura 2,8 s, entrata 0,8 s, strisce dopo una riga 0,3 s, riapertura 0,8 s, senza linea 0,7 s; nessuna pagina bloccata. Prima della v0.61.1 la riapertura era 6,1 s: ora la pagina si apre dalla copia del telefono. ⏳ La conferma sul telefono vero. |
+
+Il rallentamento del processore simulato da Edge senza finestra, su questo PC, non è affidabile (la stessa apertura
+da 5 a 65 secondi): per questo la prova conta il lavoro del processore alla velocità del PC, per quattro.
+
 ## v0.60.1 · 4 dicembre 2026 · il pacchetto Android
 
 - Il pacchetto `.aab` firmato con la chiave di caricamento c'è: `dati/store/Casellario Digitale 0.60.1.aab`

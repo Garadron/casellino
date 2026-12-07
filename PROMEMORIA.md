@@ -21,7 +21,8 @@ Ogni punto resta qui finché Garadron non l'ha fatto o non ha risposto. I punti 
    larghezza delle caselle, caselle oblique, colori scuri. Se non combacia, si aggiunge una regolazione della larghezza
    nel PDF (proposta, non fatta).
 2. Completare le prove con data: ogni tanto `python tools/prova_con_data.py --aggiorna prove/impronte-v<versione>.txt`
-   (la conferma arriva da sola, gratis) e salvare.
+   (la conferma arriva da sola, gratis) e salvare. Fatto per tutte il 7 dicembre 2026; quelle dalla v0.58.0 alla
+   v0.61.1 hanno il timbro del 7 dicembre (prima mancava: il programma era stato lanciato senza il file).
 3. **Guida privata con le foto vere** pronta: `dati/Guida foto - zona 2 (privata).pdf`, da mandare ai colleghi (non
    pubblicarla: logo, indirizzo del centro, targa). Garadron dice se la guida pubblica resta con i disegni.
 4. **La proposta all'azienda** (3 dicembre 2026): i testi per le caselle della piattaforma delle idee sono nella
@@ -47,11 +48,9 @@ Ogni punto resta qui finché Garadron non l'ha fatto o non ha risposto. I punti 
 7. **Le foto di citofoni e cassette** (v0.55.0): bloccate finché l'azienda non dà il suo sì sulla privacy; i
    nominativi scritti a mano restano solo sul dispositivo. Quando si sbloccano: le foto nello spazio del centro, la
    lettura dei nominativi, la data dell'ultima foto, il ruolo della qualità.
-8. **Segnali sui civici e avvisi** (idea di una ex direttrice, 4 dicembre 2026, in attesa del sì di Garadron): come le
-   alette di carta, un segnale sul civico, blu per la posta da inoltrare e le ditte chiuse, rosso per i pericoli (per
-   esempio un cane), più le cassette da vuotare e quelle modulari; si vedono nelle strisce e si stampano. Quando un
-   civico riceve un segnale nuovo, il postino della zona riceve un avviso per aggiornare l'aletta. Privacy: i pericoli
-   riguardano il civico e possono andare nel centro; quello che riguarda persone o ditte resta sul dispositivo.
+8. **Gli avvisi delle alette** (idea di una ex direttrice, 4 dicembre 2026): le alette rosse e blu ci sono dalla
+   v0.58.0, con le zone che si dividono e il cartello (v0.59.0). Manca l'avviso al postino quando un capo mette
+   un'aletta nuova nel centro: va legato al centro e ai codici dei posti (punto 5), quando Garadron dice sì a quelli.
 
 ## Più avanti (solo cose gratuite)
 

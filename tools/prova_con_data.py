@@ -7,6 +7,10 @@ of the file is sent to the public calendars, never the file.
 
     python tools/prova_con_data.py prove/impronte-v0.5.0.txt          # stamp
     python tools/prova_con_data.py --aggiorna prove/impronte-v0.5.0.txt  # add the Bitcoin confirmation (hours later)
+    python tools/prova_con_data.py                                       # stamp every prove/impronte-*.txt without its .ots
+
+Without a file it stamps what was left without a proof (from v0.58.0 to v0.61.1 it was called without the file and
+stamped nothing: 7 December 2026).
 """
 import os
 import sys
@@ -82,7 +86,14 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     if args and args[0] == "--aggiorna":
         upgrade(args[1])
-    elif args:
+    elif args and not args[0].startswith("-"):
         stamp(args[0])
+    elif not args:
+        from pathlib import Path
+        todo = [f for f in sorted(Path(__file__).resolve().parent.parent.joinpath("prove").glob("impronte-*.txt"))
+                if not f.with_name(f.name + ".ots").exists()]
+        for f in todo:
+            stamp(str(f))
+        print("Prove con data fatte:", len(todo))
     else:
         sys.exit(__doc__)
