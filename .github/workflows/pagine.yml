@@ -1,6 +1,7 @@
 # Publishes the sito/ folder on GitHub Pages when it changes on main (free for public repositories). Only when sito/
-# changes: the commit of the dated proof that follows every version used to start a second publication that cancelled the
-# first one halfway, and both failed (7 December 2026).
+# changes: the commit of the dated proof that follows every version started a second publication for nothing.
+# GitHub sometimes does not find the package just uploaded («No artifacts named github-pages», 4 and 7 December 2026):
+# the publication is then tried again by itself after half a minute.
 name: Pubblica il sito
 
 on:
@@ -23,12 +24,18 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.first.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: sito
+      - id: first
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.first.outcome == 'failure'
+        run: sleep 30
       - id: deployment
+        if: steps.first.outcome == 'failure'
         uses: actions/deploy-pages@v4

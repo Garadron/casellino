@@ -17,8 +17,9 @@ Dal collaudo del telefono (voci 3 e 7), fatto per il giro «verso la pubblicazio
 - **La prova nuova del collaudo del telefono**: `tests/collaudo_telefono.py` sul sito vero con l'account di prova degli
   store: prima apertura, entrata, strisce, riapertura, senza linea e ritorno della linea, con i tempi di un telefono
   lento.
-- **La pubblicazione del sito** su GitHub parte solo quando cambia il sito: la seconda pubblicazione (la prova con data)
-  interrompeva la prima e falliva (`.github/workflows/pagine.yml`).
+- **La pubblicazione del sito** su GitHub parte solo quando cambia il sito, e se GitHub non trova subito il pacchetto
+  appena caricato («No artifacts named github-pages», successo il 4 e il 7 dicembre) riprova da sola dopo mezzo minuto
+  (`.github/workflows/pagine.yml`).
 - File: `app/sw.js`, `app/src/ui.js`, `app/src/core.js`, `tools/build.py`, `tests/collaudo_telefono.py`,
   `tests/test_account_pagina.js`, `.github/workflows/pagine.yml`.
 
