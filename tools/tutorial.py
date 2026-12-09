@@ -455,11 +455,24 @@ TARGETS = {
 }
 
 
+# The version in which each page was born or last changed (World Rule «Ogni app ha il suo tutorial»): after an update
+# the button «Tutorial» says how many pages are new, and from there only those are shown. The tutorial as it was in
+# v0.52.0 is the start; a page that changes gets the version of the change.
+VERSIONS = {
+    2: '0.59.0',    # the sign over the frame
+    10: '0.58.0',   # the tabs (alette)
+    11: '0.55.0',   # who lives at the number
+    15: '0.54.0',   # the centre
+}
+BASE_VERSION = '0.52.0'
+
+
 def dialog():
     pages = []
     for k, (pic, title, say) in enumerate(PAGES):
         target = TARGETS.get(k + 1)
         lit = f' data-tasto="{target}"' if target else ''
+        lit += f' data-v="{VERSIONS.get(k + 1, BASE_VERSION)}"'
         extra = ('\n      <p class="tut-more"><button type="button" id="tut-help">📝 Come si scrive</button>'
                  ' <button type="button" id="tut-home" class="home-btn">📲 Metti l\'app nella Home</button></p>'
                  if k == len(PAGES) - 1 else '')

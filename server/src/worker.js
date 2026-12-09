@@ -358,10 +358,26 @@ async function checkMine(request, env, me, password) {
 }
 
 async function aboutMe(request, env, me) {
-  const row = await env.DB.prepare('SELECT email_vista, nome_cambiato_il, condizioni_versione FROM account WHERE id = ?').bind(me.id).first();
+  const row = await env.DB.prepare('SELECT email_vista, nome_cambiato_il, condizioni_versione, tutorial_visto FROM account WHERE id = ?').bind(me.id).first();
   const next = row.nome_cambiato_il ? row.nome_cambiato_il + LIMITS.renameDays * DAY : 0;
   return json(request, { utente: me.utente, email: row.email_vista, prossimoCambioNome: next > Date.now() ? next : 0,
-    condizioni: row.condizioni_versione || '' });
+    condizioni: row.condizioni_versione || '', tutorial: row.tutorial_visto || '' });
+}
+
+// Up to which version of the app the tutorial was seen (World Rule «Parte da solo una volta sola», 8 December 2026):
+// only ever goes up, so an older device cannot make the newer steps look unseen. Answers with the account's value.
+const versionNumber = function (v) { return String(v || '').split('.').reduce(function (a, n) { return a * 1000 + (+n || 0); }, 0); };
+async function tutorialSeen(request, env, me) {
+  const b = await body(request);
+  const v = String(b.versione || '');
+  if (!/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(v)) throw new UserError(400, 'Versione non valida.');
+  const row = await env.DB.prepare('SELECT tutorial_visto FROM account WHERE id = ?').bind(me.id).first();
+  const now = row && row.tutorial_visto || '';
+  if (versionNumber(v) > versionNumber(now)) {
+    await env.DB.prepare('UPDATE account SET tutorial_visto = ? WHERE id = ?').bind(v, me.id).run();
+    return json(request, { tutorial: v });
+  }
+  return json(request, { tutorial: now });
 }
 
 // The conditions accepted by who was already signed in (or accepted on the device without internet): version and when.
@@ -880,6 +896,7 @@ async function route(request, env) {
   if (path === '/api/segnala' && m === 'POST') return report(request, env, me);
   if (path === '/api/io' && m === 'GET') return aboutMe(request, env, me);
   if (path === '/api/condizioni' && m === 'POST') return acceptTerms(request, env, me);
+  if (path === '/api/tutorial' && m === 'POST') return tutorialSeen(request, env, me);
   if (path === '/api/cambia-nome' && m === 'POST') return rename(request, env, me);
   if (path === '/api/cambia-email' && m === 'POST') return changeEmail(request, env, me);
   if (path === '/api/esci' && m === 'POST') return logout(request, env, me);

@@ -808,3 +808,5 @@ dialog.home { width: min(560px, calc(100vw - 32px)); }
 .sign-box > summary { cursor: pointer; font-weight: 600; }
 .sign-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px 12px; margin: 8px 0; }
 .sign-grid label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+/* After an update, on the Tutorial button: how many pages are new (World Rule, 8 December 2026). */
+.tut-new { font-weight: 700; color: var(--accent); }

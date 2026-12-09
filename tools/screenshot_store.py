@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "Proposta per l'azienda" / "Strumenti"))
 OUT = ROOT / "docs" / "store" / "screenshot"
 PAGE = (ROOT / "Casellino.html").as_uri()
 SIZES = {"play": (400, 780, 2), "apple": (430, 932, 3)}
-SEED = ("localStorage.setItem('casellino.tutorial','1');localStorage.setItem('casellino.novita','99.0.0');"
+SEED = ("localStorage.setItem('casellino.tutorial','99.0.0');localStorage.setItem('casellino.novita','99.0.0');"
         "localStorage.setItem('casellino.account', JSON.stringify({token:'x', utente:'mario.rossi'}));"
         "localStorage.setItem('casellino.condizioni', JSON.stringify({'mario.rossi':'2026-11-28'}));"
         "window.CASELLINO_API='http://127.0.0.1:9';")

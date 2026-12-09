@@ -28,6 +28,7 @@ const dom = new JSDOM(html, {
     // already signed in, the news already seen (entering is tried in test_accesso.js)
     win.localStorage.setItem('casellino.account', JSON.stringify({ token: 'prova', utente: 'prova' }));
     win.localStorage.setItem('casellino.novita', '99.0.0');
+    win.localStorage.setItem('casellino.tutorial', '99.0.0');   // already seen: it opens only from its button
     win.localStorage.setItem('casellino.condizioni', JSON.stringify({ prova: '2026-11-28' }));
     // the voice recognition of the phone, pretended: the test says the words
     win.webkitSpeechRecognition = function () {
@@ -340,11 +341,13 @@ function caretAt(ta, needle, offset) {
   doc.getElementById('depot-prov').dispatchEvent(new win.Event('input'));
   assert.strictEqual(doc.getElementById('depot-prov').value, 'CR');
 
-  // the photo reader opens from the big button and from the menu; the first time the tutorial opens too
+  // the photo reader opens from the big button and from the menu; the tutorial no longer opens with it
   doc.querySelector('.photo-btn').dispatchEvent(new win.Event('click'));
   assert.ok(doc.getElementById('dlg-foto').open, 'finestra delle foto dal pulsante');
   const tut = doc.getElementById('dlg-tutorial');
-  assert.ok(tut.open, 'il tutorial si apre da solo la prima volta');
+  assert.ok(!tut.open, 'le foto non aprono il tutorial: parte da solo solo la prima volta, dopo l\'entrata');
+  assert.ok(doc.getElementById('tut-new').hidden, 'tutto già visto: niente novità sul tasto');
+  doc.getElementById('btn-tutorial').dispatchEvent(new win.Event('click'));
   assert.strictEqual(text('#tut-count'), 'Passo 1 di 16');
   assert.ok(doc.getElementById('tut-back').hidden, 'sulla prima pagina niente «indietro»');
   doc.getElementById('tut-next').dispatchEvent(new win.Event('click'));

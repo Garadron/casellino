@@ -75,7 +75,8 @@ async function accept(win) {
 
 (async function () {
   const work = JSON.stringify({ zone: '7', subzones: [{ name: 'A', route: 'VIA DEI TIGLI: 1, 3, 5' }] });
-  let win = open({ 'casellino.progetto': work, 'casellino.novita': '0.47.0' });
+  // someone of before: the tutorial already seen on this device (it opens by itself only the first time)
+  let win = open({ 'casellino.progetto': work, 'casellino.novita': '0.47.0', 'casellino.tutorial': '1' });
   let doc = win.document;
   await wait(300);
   // 1. without the account: only the sign-in

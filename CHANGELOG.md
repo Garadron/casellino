@@ -1,5 +1,25 @@
 # Registro delle versioni
 
+## v0.62.0 · 2026-12-08 · Il tutorial parte da solo una volta sola
+
+Regola Mondiale «Parte da solo una volta sola» (Emmanuel, 8 dicembre 2026, nella chat di Archivista: «I tutorial non
+devono partire ad ogni apertura di app o software. Obbligatorio la prima volta ma non in eterno sempre all'accensione»).
+- **La prima volta**, dopo l'entrata, il tutorial parte da solo ed è subito segnato come visto, anche se lo chiudi a
+  metà con Esci. Non parte più aprendo le foto: c'era una seconda partenza da sola, tolta.
+- **Ricordato anche nell'account** (campo nuovo `tutorial_visto`, migrazione `0008_tutorial.sql`, `POST /api/tutorial`):
+  su un dispositivo nuovo o in un browser che si è dimenticato non riparte. L'account tiene sempre la versione più alta.
+- **Dopo un aggiornamento non si apre niente**: sul tasto compare «Tutorial · 2 novità», e da lì si vedono solo i passi
+  nuovi («Novità 1 di 2»); guardati quelli, la scritta sparisce e il tasto riapre tutto. Ogni passo porta la versione in
+  cui è nato o cambiato (`tools/tutorial.py`: il cartello 0.59.0, le alette 0.58.0, chi abita al civico 0.55.0, il
+  centro 0.54.0, gli altri 0.52.0). Chi l'aveva visto prima di questa versione ha come novità i quattro passi cambiati.
+- **Online il 9 dicembre 2026**: il campo nuovo nel database del server vero (aggiunge solo, non toglie niente), il
+  server e la pagina; provato sul server vero con l'account di prova degli store.
+- **Prove**: `tests/test_tutorial_volta.js` (la prima volta, la seconda apertura dopo Esci a metà, le foto, dopo un
+  aggiornamento, chi l'aveva già visto), `tests/test_account_pagina.js` (un dispositivo nuovo dello stesso account non lo
+  riapre; l'account tiene la versione più alta), `tests/test_pagina.js`.
+- File: `app/src/ui.js`, `app/src/style.css`, `app/index.src.html`, `tools/tutorial.py`, `server/src/worker.js`,
+  `server/migrations/0008_tutorial.sql`, i test.
+
 ## v0.61.1 · 2026-12-07 · Più veloce sul telefono, e niente falso «altro dispositivo»
 
 Dal collaudo del telefono (voci 3 e 7), fatto per il giro «verso la pubblicazione» di Archivista.

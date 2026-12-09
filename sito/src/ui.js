@@ -2569,13 +2569,64 @@
   // ------------------------------------------------------------ the tutorial: a comic, one page at a time
   let tutPage = 0;
   let tutorialAfterAccount = false;   // a new account: the tutorial opens when the account window is closed
-  const tutPages = function () { return Array.prototype.slice.call(document.querySelectorAll('#dlg-tutorial .tut-page')); };
+  let tutOnly = null;                 // after an update, from the button: only the new pages
+  let tutAfter = null;                // what comes after the tutorial that opened by itself (the works of a new device)
+  const allTutPages = function () { return Array.prototype.slice.call(document.querySelectorAll('#dlg-tutorial .tut-page')); };
+  const tutPages = function () { return tutOnly || allTutPages(); };
+  /*
+   * «Parte da solo una volta sola» (World Rule, 8 December 2026): the first time, after signing in, the tutorial opens
+   * by itself and is counted as seen at once, also if it is closed halfway; then never again by itself. What is kept
+   * is the version of the app it was seen with: on the device and in the account, so a new device or a browser that
+   * forgot does not open it again. After an update nothing opens: the button says how many pages are new.
+   */
+  const TUT_KEY = 'casellino.tutorial';
+  const appVersion = function () { return window.CASELLINO_VERSION || '0.0.0'; };
+  function tutSeen() {
+    let v = '';
+    try { v = localStorage.getItem(TUT_KEY) || ''; } catch (e) { return appVersion(); }   // no storage: never by itself
+    return v === '1' ? '0.52.0' : v;   // before v0.62.0 only «seen» was kept: the pages since v0.52.0 count as new
+  }
+  function tutKeep(v) {
+    try { if (vnum(v) > vnum(tutSeen())) localStorage.setItem(TUT_KEY, v); } catch (e) { /* the account keeps it */ }
+    showTutNews();
+  }
+  // the device and the account agree on the highest version seen (the account only ever goes up)
+  function tutSync(v) {
+    if (v) tutKeep(v);
+    if (!account.token || !tutSeen()) return;
+    api('POST', '/api/tutorial', { versione: tutSeen() }).then(function (r) { if (r && r.tutorial) tutKeep(r.tutorial); })
+      .catch(function () { /* tried again at the next opening */ });
+  }
+  function newTutPages() {
+    const seen = tutSeen();
+    return seen ? allTutPages().filter(function (p) { return vnum(p.dataset.v || '0') > vnum(seen); }) : [];
+  }
+  function showTutNews() {
+    const el = $('tut-new');
+    if (!el) return;
+    const n = newTutPages().length;
+    el.hidden = !n;
+    el.textContent = n ? ' · ' + n + ' novità' : '';
+  }
+  /*
+   * The first time only: on this device it was never seen, and the account (asked) never saw it either. Otherwise
+   * `otherwise` runs (the news, for example); `after` runs when the tutorial that opened by itself is closed.
+   */
+  function tutorialFirstTime(otherwise, after) {
+    const go = function () { newsMarkSeen(); tutAfter = after || null; openTutorial(); };
+    if (tutSeen()) { tutSync(); if (otherwise) otherwise(); return; }
+    if (!account.token) { go(); return; }
+    api('GET', '/api/io').then(function (r) {
+      if (r && r.tutorial) { tutKeep(r.tutorial); if (otherwise) otherwise(); } else go();
+    }).catch(go);
+  }
   function showTutPage(k) {
     const pages = tutPages();
     tutPage = Math.max(0, Math.min(pages.length - 1, k));
-    pages.forEach(function (p, i) { p.hidden = i !== tutPage; });
+    allTutPages().forEach(function (p) { p.hidden = true; });
+    pages[tutPage].hidden = false;
     const last = tutPage === pages.length - 1;
-    $('tut-count').textContent = 'Passo ' + (tutPage + 1) + ' di ' + pages.length;
+    $('tut-count').textContent = (tutOnly ? 'Novità ' : 'Passo ') + (tutPage + 1) + ' di ' + pages.length;
     $('tut-back').hidden = tutPage === 0;
     $('tut-next').textContent = last ? 'Ho capito ✓' : 'Avanti ▶';
     placeTutorial();
@@ -2611,8 +2662,11 @@
     card.style.left = Math.max(m, Math.min(vw - w - m, r.left + r.width / 2 - w / 2)) + 'px';
     card.style.top = (below >= above ? r.bottom + pad + gap : r.top - pad - gap - hh) + 'px';
   }
-  function openTutorial() {
-    try { localStorage.setItem('casellino.tutorial', '1'); } catch (e) { /* only a convenience */ }
+  // From the button (a click) after an update: only the new pages. Opened in any way, it counts as seen at once.
+  function openTutorial(e) {
+    const fresh = e && e.type === 'click' ? newTutPages() : [];
+    tutOnly = fresh.length ? fresh : null;
+    tutSync(appVersion());
     showTutPage(0);
     if (!$('dlg-tutorial').open) $('dlg-tutorial').showModal();
     placeTutorial();
@@ -2763,7 +2817,11 @@
     $('tut-help').addEventListener('click', function () { dlg.close(); $('dlg-help').showModal(); });
     $('btn-tutorial').addEventListener('click', openTutorial);
     window.addEventListener('resize', function () { if (dlg.open) placeTutorial(); });
-    dlg.addEventListener('close', function () { dlg.classList.remove('spot'); $('tut-spot').hidden = true; });
+    dlg.addEventListener('close', function () {
+      dlg.classList.remove('spot'); $('tut-spot').hidden = true;
+      tutOnly = null;
+      if (tutAfter) { const next = tutAfter; tutAfter = null; next(); }
+    });
     // a swipe turns the page too
     let from = null;
     $('tut-pages').addEventListener('pointerdown', function (e) { from = e.clientX; });
@@ -2795,9 +2853,6 @@
     photo.first = '';
     showPhoto(0);
     $('dlg-foto').showModal();
-    let seen = true;
-    try { seen = localStorage.getItem('casellino.tutorial') === '1'; } catch (e) { /* not shown by itself */ }
-    if (!seen) openTutorial();
   }
 
   function wirePhotos() {
@@ -3248,6 +3303,8 @@
   // Only the essentials of each version, newest first. Shown once by itself, on entering or signing in after an
   // update; always there from «🆕 Novità». A version with nothing new to see adds nothing here.
   const NEWS = [
+    { v: '0.62.0', data: '8 dicembre 2026', cose: [
+      'Il tutorial parte da solo solo la prima volta. Quando ci sono passi nuovi, sul tasto «Tutorial» compare quante sono le novità: toccalo per vedere solo quelle.'] },
     { v: '0.61.0', data: '7 dicembre 2026', cose: [
       'Di giorno la pagina non abbaglia più: fondo grigio caldo, riquadri morbidi e scritte sempre ben leggibili. Anche la barra del telefono prende lo stesso colore.'] },
     { v: '0.60.0', data: '4 dicembre 2026', cose: [
@@ -3809,8 +3866,11 @@
     if (mode === 'recupera') toast('Password cambiata: gli altri dispositivi sono usciti.');
     else toast('Sei dentro come ' + account.utente);
     const empty = isEmptyProject();   // a new device: the works saved in the account
-    if (showNews(false)) worksAfterNews = empty;
-    else if (empty) openAccount();
+    // the tutorial the first time only (the account may have seen it on another device); then the news, the works
+    tutorialFirstTime(function () {
+      if (showNews(false)) worksAfterNews = empty;
+      else if (empty) openAccount();
+    }, function () { if (empty) openAccount(); });
   }
 
   async function worksList(box) {
@@ -5351,6 +5411,7 @@
     $('btn-optimize').addEventListener('click', optimizeRound);
     wirePhotos();
     wireTutorial();
+    showTutNews();   // after an update: how many pages of the tutorial are new, on its button
     wirePreview();
     wireViewer();
     $('btn-account').addEventListener('click', openAccount);
@@ -5434,7 +5495,7 @@
       if (gated()) setGate(false);
       if (stored && p === stored) syncFromAccount();   // the account may have a newer copy (saved on another device)
       if (!window.CASELLINO_ANTEPRIMA) setTimeout(centreNotice, 3000);
-      if (!window.CASELLINO_ANTEPRIMA) showNews(false);
+      tutorialFirstTime(function () { if (!window.CASELLINO_ANTEPRIMA) showNews(false); });
     };
     if (!account.token && !window.CASELLINO_ANTEPRIMA) setGate(true);   // first the sign-in, then the work
     else if (!window.CASELLINO_ANTEPRIMA && !termsAccepted()) {

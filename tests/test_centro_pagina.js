@@ -46,7 +46,7 @@ function device(acc, answers) {
       win.prompt = function () { return answers.prompt; };
       const ls = win.localStorage;
       ls.setItem('casellino.novita', '99.0.0');
-      ls.setItem('casellino.tutorial', '1');
+      ls.setItem('casellino.tutorial', '99.0.0');
       ls.setItem('casellino.account', JSON.stringify({ token: acc.token, utente: acc.user }));
       const terms = {}; terms[acc.user] = '2026-11-28';
       ls.setItem('casellino.condizioni', JSON.stringify(terms));

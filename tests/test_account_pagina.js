@@ -118,6 +118,16 @@ async function until(fn, ms, label) {
     return [...d2.querySelectorAll('.works button')].find(function (b) { return b.textContent === 'Apri'; });
   }, 15000, 'i lavori dell\'account sul secondo dispositivo');
   assert.ok(!d2.getElementById('terms-tick'), 'condizioni accettate alla registrazione: non si chiedono sul secondo dispositivo');
+  // the tutorial opened by itself on the first device: the account remembers it, so here it does not open
+  // (World Rule «Parte da solo una volta sola», 8 December 2026: also in a browser that forgot)
+  await wait(800);
+  assert.ok(!d2.getElementById('dlg-tutorial').open, 'il tutorial già visto con l\'account non riparte su un dispositivo nuovo');
+  assert.ok(w2.localStorage.getItem('casellino.tutorial'), 'il dispositivo nuovo prende dall\'account la versione vista');
+  // the account only goes up: an older device cannot make the newer pages look unseen
+  const token2 = JSON.parse(w2.localStorage.getItem('casellino.account')).token;
+  const older = await (await fetch(API + '/api/tutorial', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token2 },
+    body: JSON.stringify({ versione: '0.1.0' }) })).json();
+  assert.strictEqual(older.tutorial, w2.localStorage.getItem('casellino.tutorial'), 'l\'account tiene la versione più alta');
   openBtn.dispatchEvent(new w2.Event('click'));
   await until(function () { return /VIA DELLE ROSE/.test(d2.querySelector('textarea.route-text').value); });
   assert.strictEqual(d2.getElementById('zone').value, '9');

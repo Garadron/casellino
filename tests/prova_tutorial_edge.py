@@ -24,7 +24,7 @@ import websocket
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EDGE = next(p for p in (r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',
                         r'C:\Program Files\Microsoft\Edge\Application\msedge.exe') if os.path.exists(p))
-SEED = """localStorage.setItem('casellino.tutorial', '1'); localStorage.setItem('casellino.novita', '99.0.0');
+SEED = """localStorage.setItem('casellino.tutorial', '99.0.0'); localStorage.setItem('casellino.novita', '99.0.0');
 localStorage.setItem('casellino.account', JSON.stringify({token: 'gettone-di-prova-lungo-abbastanza', utente: 'mario'}));
 localStorage.setItem('casellino.condizioni', JSON.stringify({mario: '2026-11-28'}));
 window.CASELLINO_API = 'http://127.0.0.1:9'; window.__errs = [];
