@@ -810,3 +810,24 @@ dialog.home { width: min(560px, calc(100vw - 32px)); }
 .sign-grid label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
 /* After an update, on the Tutorial button: how many pages are new (World Rule, 8 December 2026). */
 .tut-new { font-weight: 700; color: var(--accent); }
+/* The photos of a number (entry-phone, letter boxes), only on this device (11 December 2026). */
+.resident-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
+.resident-thumb { position: relative; }
+.resident-thumb img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); cursor: zoom-in; display: block; }
+.resident-thumb .link-btn { position: absolute; top: 2px; right: 2px; background: var(--panel); border-radius: 999px; padding: 0 5px; }
+dialog.civic-photo { max-width: min(96vw, 900px); padding: 10px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; }
+dialog.civic-photo img { display: block; max-width: 100%; max-height: 78vh; margin: 0 auto 8px; border-radius: 8px; }
+.resident label.bad select { border-color: var(--bad); }
+/* The split zone (11 December 2026). */
+.split-box { flex-basis: 100%; width: 100%; }
+.split-fold > summary { cursor: pointer; font-weight: 600; }
+.split-on { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+.split-modes { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 10px; }
+.split-colors { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 4px 0 8px; }
+.split-colors label { display: flex; align-items: center; gap: 6px; }
+.split-swatch { display: inline-block; width: 18px; height: 18px; border-radius: 4px; border: 1px solid rgba(0,0,0,.35); }
+.split-zone { width: 5em; }
+.part-band.only-label { background: transparent; height: 0; }
+.card.project .split-box label { display: flex; flex-direction: row; align-items: center; gap: 8px; text-align: left; font-weight: 400; }
+.card.project .split-box .split-colors label { gap: 6px; }
+.card.project .split-box input[type=checkbox], .card.project .split-box input[type=radio] { width: auto; margin: 0; flex: none; }

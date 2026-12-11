@@ -116,12 +116,16 @@
     const yTop = y0 + LABEL, yBottom = yTop + TOP, right = x0 + piece.width * SLOT;
     const xOf = function (slot) { return x0 + (slot - piece.from) * SLOT; };
     if (piece.label) cv.text(x0, y0 + LABEL - 2, 6.5, piece.label.slice(0, -1).join(' · ') + ' · caselle ' + piece.label[piece.label.length - 1], '444444');
+    const parts0 = cv.parts || (cv.parts = Core.partColors(project));
+    const tinted = Core.splitMode(project) === 'civici';
     piece.cells.forEach(function (c) {
       const a = Math.max(c.start, piece.from), b = Math.min(c.end, piece.to);
       const x = xOf(a), w = (b - a + 1) * SLOT;
-      const ink = Core.textColorOf(project, c.key), bg = Core.colorOf(project, c.key);
-      const pair = Core.twoStreets(project, c);   // two streets: each number on its street's colour
-      cv.fill(x, yTop, w, TOP, Core.colorOf(project, c.key));
+      // the numbers of a split zone's piece in the zone's light colour (Garadron's office), the street line as always
+      const tint = tinted && c.part && parts0[c.part];
+      const ink = tint ? '111111' : Core.textColorOf(project, c.key), bg = tint || Core.colorOf(project, c.key);
+      const pair = tint ? null : Core.twoStreets(project, c);   // two streets: each number on its street's colour
+      cv.fill(x, yTop, w, TOP, bg);
       if (pair && c.second) cv.poly([[x + w, yTop], [x + w, yTop + TOP], [x, yTop + TOP]], pair.color2);
       if (pair && pair.side) {
         cv.fill(x + w / 2, yTop, w / 2, TOP, pair.color2);
@@ -152,7 +156,7 @@
     piece.cells.forEach(function (c) {
       const a = Math.max(c.start, piece.from), b = Math.min(c.end, piece.to);
       const x = xOf(a), w = (b - a + 1) * SLOT;
-      if (c.part && parts[c.part]) cv.fill(x, yTop, w, 3, parts[c.part]);
+      if (c.part && parts[c.part] && !tinted) cv.fill(x, yTop, w, 3, parts[c.part]);
       if (c.tab && a === c.start) cv.fill(x, yTop, 3.5, TOP, c.tab === 'r' ? 'D7262E' : '1F5FBF');
     });
     // the link symbols, in the upper right corner of the pigeonhole (room is left for them by the number)

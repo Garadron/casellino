@@ -221,6 +221,7 @@
       wall: null,       // the frame drawn by the user (modules left to right, pencil marks), optional
       cloud: null,      // where it is saved in the account: { id, versione, aggiornato_il }, optional
       linkPrint: 'strisce', // the link symbols: printed in the strips ('strisce') or on a sheet of stickers ('adesivi')
+      baricentrica: null, // this zone is split among the others of its group when one is missing: { modo, colori }
     };
   }
 
@@ -274,6 +275,7 @@
     out.zone = String(p.zone || '');
     out.owner = String(p.owner || '');
     if (p.linkPrint === 'adesivi') out.linkPrint = 'adesivi';
+    if (p.baricentrica && typeof p.baricentrica === 'object') out.baricentrica = sanitizeSplit(p.baricentrica);
     if (Array.isArray(p.subzones) && p.subzones.length) {
       out.subzones = p.subzones.map(function (s) {
         const sz = newSubzone(String(s && s.name || ''), String(s && s.town || ''));
@@ -1687,16 +1689,46 @@
    * more zones take the colours after. Returns { label: 'RRGGBB' } for the pieces written in the whole project.
    */
   const PART_COLORS = ['F2C200', 'D7262E', '1F5FBF', 'F28C28', '2E9E4F', '8E44AD', '8B5A2B', 'E75480', '29ABE2', '5F6B73'];
+  /*
+   * The same hues, light (Garadron, 11 December 2026): when the numbers of a piece are coloured, as in his office, and
+   * not only a band over them as in the rules. Light, so the black numbers stay clear (contrast over 10:1), and far
+   * enough from each other to tell the pieces apart.
+   */
+  const PART_LIGHT = ['FFEE99', 'F7B9B9', 'B5D0F2', 'FFD3A1', 'C6E8B4', 'DCC8F2', 'E8D2B6', 'F7C4DD', 'B3E8F3', 'D8DCE0'];
   const PART_NAMES = { F2C200: 'giallo', D7262E: 'rosso', '1F5FBF': 'blu', F28C28: 'arancione', '2E9E4F': 'verde',
-    '8E44AD': 'viola', '8B5A2B': 'marrone', E75480: 'rosa', '29ABE2': 'azzurro', '5F6B73': 'grigio' };
-  function partColors(project) {
+    '8E44AD': 'viola', '8B5A2B': 'marrone', E75480: 'rosa', '29ABE2': 'azzurro', '5F6B73': 'grigio',
+    FFEE99: 'giallo chiaro', F7B9B9: 'rosso chiaro', B5D0F2: 'blu chiaro', FFD3A1: 'arancione chiaro', C6E8B4: 'verde chiaro',
+    DCC8F2: 'lilla', E8D2B6: 'nocciola', F7C4DD: 'rosa chiaro', B3E8F3: 'celeste', D8DCE0: 'grigio chiaro' };
+  // The split zone's setting: how its pieces are marked ('banda': a band over them, as in the rules; 'civici': the
+  // numbers coloured, as in Garadron's office) and the colour chosen by the office for each zone.
+  function sanitizeSplit(b) {
+    const out = { modo: b.modo === 'civici' ? 'civici' : 'banda', colori: {} };
+    const ok = PART_COLORS.concat(PART_LIGHT);
+    Object.keys(b.colori || {}).slice(0, 30).forEach(function (k) {
+      const label = partLabel(k), hex = String(b.colori[k] || '').toUpperCase();
+      if (label && label.length <= 6 && ok.indexOf(hex) >= 0) out.colori[label] = hex;
+    });
+    return out;
+  }
+  const splitMode = function (project) { return project && project.baricentrica && project.baricentrica.modo === 'civici' ? 'civici' : 'banda'; };
+  // The pieces written in the project, in the order of the zones: ['2', '4', '13'].
+  function partLabels(project) {
     const seen = {};
     (project && project.subzones || []).forEach(function (sz) {
       parseRoute(sz.route, sz.town).items.forEach(function (it) { if (it.part) seen[it.part] = true; });
     });
+    return Object.keys(seen).sort(function (a, b) { return (parseInt(a, 10) - parseInt(b, 10)) || (a < b ? -1 : a > b ? 1 : 0); });
+  }
+  function partColors(project) {
+    const palette = splitMode(project) === 'civici' ? PART_LIGHT : PART_COLORS;
+    const chosen = project && project.baricentrica && project.baricentrica.colori || {};
     const out = {};
-    Object.keys(seen).sort(function (a, b) { return (parseInt(a, 10) - parseInt(b, 10)) || (a < b ? -1 : a > b ? 1 : 0); })
-      .forEach(function (label, i) { out[label] = PART_COLORS[i % PART_COLORS.length]; });
+    partLabels(project).forEach(function (label, i) {
+      const own = chosen[label];
+      // a colour chosen for the other way (strong for the band, light for the numbers) is taken in its matching tone
+      const k = own ? Math.max(PART_COLORS.indexOf(own), PART_LIGHT.indexOf(own)) : -1;
+      out[label] = k >= 0 ? palette[k] : palette[i % palette.length];
+    });
     return out;
   }
   // Consecutive pigeonholes of the same piece in a strip: [{ part, start, end }], for the coloured band above them.
@@ -1937,6 +1969,7 @@
     orderAnomalies: orderAnomalies,
     LINK_SHAPES: LINK_SHAPES, linkMark: linkMark, setCellMarks: setCellMarks, linkGroups: linkGroups, nextLink: nextLink,
     tabMark: tabMark, partLabel: partLabel, partColors: partColors, partRuns: partRuns, PART_NAMES: PART_NAMES, PART_COLORS: PART_COLORS,
+    PART_LIGHT: PART_LIGHT, partLabels: partLabels, splitMode: splitMode, sanitizeSplit: sanitizeSplit,
     sanitizeSign: sanitizeSign, signKind: signKind, subzoneTowns: subzoneTowns, KIND_COLORS: KIND_COLORS, KIND_NAMES: KIND_NAMES,
     linkShapePoints: linkShapePoints,
     norm: norm,

@@ -132,9 +132,77 @@
 
   // ------------------------------------------------------------ top fields and tabs
 
+  /*
+   * The split zone (Garadron, 11 December 2026): «quando uno crea il casellario può mettere impostazione baricentrica».
+   * When one of the group is missing, this zone is shared among the others, each with its piece (in sub-zone A and B):
+   * «TRATTO: 2» in the route before zone 2's piece. How the pieces are marked: a band over them (the company's rules) or
+   * the numbers coloured, light, as in his office; the colour of each zone is chosen by the office.
+   */
+  function renderSplit() {
+    const box = $('split-box');
+    if (!box) return;
+    const p = state.project, on = !!p.baricentrica;
+    box.textContent = '';
+    const tick = h('input', { type: 'checkbox', checked: on });
+    tick.addEventListener('change', function () {
+      p.baricentrica = tick.checked ? C.sanitizeSplit(p.baricentrica || {}) : null;
+      changed(); refreshRoute(); renderSplit();
+    });
+    const fold = h('details', { class: 'split-fold', open: on },
+      h('summary', null, '⚖️ Zona baricentrica ', h('span', { class: 'small muted' }, on ? '· sì' : '· no')));
+    fold.append(h('label', { class: 'split-on' }, tick, ' Questa zona si divide tra le altre del gruppo quando manca un collega'));
+    if (on) {
+      const set = function (patch) { p.baricentrica = C.sanitizeSplit(Object.assign({}, p.baricentrica, patch)); changed(); refreshRoute(); renderSplit(); };
+      const mode = C.splitMode(p);
+      const radio = function (value, label) {
+        const r = h('input', { type: 'radio', name: 'split-mode', value: value, checked: mode === value });
+        r.addEventListener('change', function () { if (r.checked) set({ modo: value }); });
+        return h('label', null, r, ' ' + label);
+      };
+      fold.append(h('p', { class: 'small' }, 'Ogni zona del gruppo ha il suo pezzo, sia nella sottozona A sia nella B. Nel giro scrivi ',
+        h('code', null, 'TRATTO: 2'), ' prima del pezzo della zona 2 e ', h('code', null, 'TRATTO: fine'), ' alla fine, oppure usa il tasto qui sotto.'),
+        h('div', { class: 'split-modes' }, h('div', { class: 'small muted' }, 'Come si vedono i pezzi'),
+          radio('banda', 'Banda colorata sopra le caselle (come nelle linee guida)'),
+          radio('civici', 'Caselle dei civici colorate, la riga delle vie resta com\'è (come in ufficio)')));
+      const labels = C.partLabels(p), cols = C.partColors(p);
+      const palette = mode === 'civici' ? C.PART_LIGHT : C.PART_COLORS;
+      if (labels.length) {
+        const list = h('div', { class: 'split-colors' });
+        labels.forEach(function (label) {
+          const sel = h('select', { 'aria-label': 'Il colore della zona ' + label });
+          palette.forEach(function (hex) { sel.append(h('option', { value: hex, selected: cols[label] === hex }, C.PART_NAMES[hex])); });
+          sel.addEventListener('change', function () { const colori = Object.assign({}, p.baricentrica.colori); colori[label] = sel.value; set({ colori: colori }); });
+          list.append(h('label', null, h('i', { class: 'split-swatch', style: 'background:#' + cols[label] }), 'Zona ' + label + ' ', sel));
+        });
+        fold.append(h('div', { class: 'small muted' }, 'Il colore di ogni zona (lo sceglie l\'ufficio)'), list);
+      } else fold.append(h('p', { class: 'small hint' }, 'Ancora nessun tratto nel giro.'));
+      // puts «TRATTO: n» on the line where the cursor is in the route (or at the end), «fine» closes the piece
+      const zoneIn = h('input', { type: 'text', inputmode: 'numeric', maxlength: '4', placeholder: 'es. 2', 'aria-label': 'La zona che prende il pezzo', class: 'split-zone' });
+      const put = function (text) {
+        const ta = state.els && state.els.ta;
+        if (!ta || ta.readOnly) { toast('Il giro è bloccato: sbloccalo per aggiungere un tratto.'); return; }
+        const at = ta.selectionStart || 0, start = ta.value.lastIndexOf('\n', at - 1) + 1;
+        ta.value = ta.value.slice(0, start) + text + '\n' + ta.value.slice(start);
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+        ta.focus();
+        ta.setSelectionRange(start + text.length + 1, start + text.length + 1);
+      };
+      fold.append(h('p', { class: 'actions-inline' }, zoneIn,
+        h('button', { type: 'button', onclick: function () {
+          const z = C.partLabel(zoneIn.value);
+          if (!z) { toast('Scrivi la zona che prende il pezzo, per esempio 2.'); zoneIn.focus(); return; }
+          put('TRATTO: ' + z);
+        } }, '➕ Inizia qui il pezzo della zona'),
+        h('button', { type: 'button', onclick: function () { put('TRATTO: fine'); } }, '⏹ Finisce qui')),
+        h('p', { class: 'small muted' }, 'Il tratto comincia alla riga del giro dove c\'è il cursore.'));
+    }
+    box.append(fold);
+  }
+
   function renderProjectFields() {
     $('zone').value = state.project.zone;
     $('owner').value = state.project.owner;
+    renderSplit();
     const da = state.project.depotAddr;
     $('depot-town').value = da.comune;
     $('depot-prov').value = da.provincia;
@@ -459,6 +527,8 @@
     state.analysis = a;
     state.links = state.project.subzones.some(function (x) { return /@\s*\d/.test(x.route); }) ? C.linkGroups(state.project) : {};
     state.parts = state.project.subzones.some(function (x) { return /^\s*tratto\s*:/im.test(x.route); }) ? C.partColors(state.project) : {};
+    const partSig = Object.keys(state.parts).join(',');
+    if (partSig !== state.partSig) { state.partSig = partSig; renderSplit(); }   // a new piece: its colour in the setting
     const over = a.overflow.length > 0;
     const ownUsed = a.used - a.spillUsed;
     els.used.textContent = ownUsed + ' / ' + a.capacity + ' caselle' +
@@ -574,9 +644,13 @@
     const sel = !view && state.selected && state.selected.p === p ? state.selected.idx : -1;
     const mk = view ? null : markOf(sz());
     let firstMark = true, fingerAt = null, startAt = null;
+    // the pieces of a split zone: a band over them, or (as in Garadron's office) the numbers in the zone's light colour
+    const parts = view ? C.partColors(proj) : (state.parts || {});
+    const tinted = C.splitMode(proj) === 'civici';
     s.cells.forEach(function (c, idx) {
-      const bg = '#' + C.colorOf(proj, c.key);
-      const ink = '#' + C.textColorOf(proj, c.key);
+      const tint = tinted && c.part && parts[c.part];
+      const bg = tint ? '#' + tint : '#' + C.colorOf(proj, c.key);
+      const ink = tint ? '#111111' : '#' + C.textColorOf(proj, c.key);
       const unsure = /\?/.test(c.top + c.second + c.street);
       const tip = (c.foreign ? 'Della ' + c.foreign + ' · ' : '') + (c.street || 'senza via') + (c.top ? ' · ' + c.top : '') +
         (c.second ? ' / ' + c.second : '') + ' · casella ' + (c.start + 1) + (c.span > 1 ? '-' + (c.end + 1) : '') +
@@ -593,7 +667,7 @@
       if (marked && fingerAt === null && mk.tok !== null && mk.tok !== undefined && c.tok === mk.tok) fingerAt = c;
       const width = c.span * slot;
       let inside, size, cls = '', paint = 'background-color:' + bg;
-      const two = C.twoStreets(proj, c);
+      const two = tint ? null : C.twoStreets(proj, c);
       if (two && two.side) {   // two streets, two numbers side by side: each half with its street's colour
         size = Math.min(fitPx(two.left, width / 2, 13), fitPx(two.right, width / 2, 13));
         inside = [h('span', { class: 'h1', style: 'background:#' + two.color + ';color:#' + two.ink + outline(two.ink, two.color) }, two.left),
@@ -643,13 +717,12 @@
         onclick: view ? null : function () { tap(p, idx); },
       }, h('span', { class: 'run-name' }, r.street, two ? h('br') : null, two ? r.street2 : null)));
     });
-    // the pieces of a split zone: a band of the zone's colour over its pigeonholes, with the zone written at its start
-    const parts = view ? C.partColors(proj) : (state.parts || {});
+    // over the pieces: the band (or, with the numbers coloured, only the zone written at the start of the piece)
     C.partRuns(s.cells).forEach(function (r) {
       const col = '#' + (parts[r.part] || '5F6B73');
-      el.append(h('div', { class: 'part-band', title: 'Tratto della zona ' + r.part + ' (' + (C.PART_NAMES[parts[r.part]] || '') + ')',
-        style: 'left:calc(' + r.start + ' * var(--slot));width:calc(' + (r.end - r.start + 1) + ' * var(--slot));background:' + col },
-        h('span', { style: 'background:' + col }, 'Zona ' + r.part)));
+      el.append(h('div', { class: 'part-band' + (tinted ? ' only-label' : ''), title: 'Tratto della zona ' + r.part + ' (' + (C.PART_NAMES[parts[r.part]] || '') + ')',
+        style: 'left:calc(' + r.start + ' * var(--slot));width:calc(' + (r.end - r.start + 1) + ' * var(--slot));' + (tinted ? '' : 'background:' + col) },
+        h('span', { style: 'background:' + col + (tinted ? ';color:#111;text-shadow:none;border:1px solid rgba(0,0,0,.35)' : '') }, 'Zona ' + r.part)));
     });
     // over the strip, in the free space (no number covered): 🔖 where the line starts, 👇 on the pigeonhole written last
     if (startAt) {
@@ -3303,6 +3376,9 @@
   // Only the essentials of each version, newest first. Shown once by itself, on entering or signing in after an
   // update; always there from «🆕 Novità». A version with nothing new to see adds nothing here.
   const NEWS = [
+    { v: '0.63.0', data: '11 dicembre 2026', cose: [
+      'Nella scheda del civico: le foto di citofono e cassette, e se il citofono funziona. Restano solo sul tuo dispositivo.',
+      'La zona baricentrica: in alto apri «⚖️ Zona baricentrica» e scegli se segnare i pezzi con una banda sopra (linee guida) o colorando le caselle dei civici (come in ufficio).'] },
     { v: '0.62.0', data: '8 dicembre 2026', cose: [
       'Il tutorial parte da solo solo la prima volta. Quando ci sono passi nuovi, sul tasto «Tutorial» compare quante sono le novità: toccalo per vedere solo quelle.'] },
     { v: '0.61.0', data: '7 dicembre 2026', cose: [
@@ -3994,11 +4070,12 @@
    * The names (name and surname: the name tells apart relatives with the same surname living close) written by hand
    * for each number, and whether there is an entry-phone and a letter box, with the date of the last check. They are
    * personal data of other people: they stay only on this device and in the file of «Salva file», never in the
-   * account, on the map or in the centre. The photos of entry-phones and letter boxes, read by themselves, are
-   * locked (Garadron: «forse viola tra virgolette la privacy») until the company says yes in writing.
+   * account, on the map or in the centre. The photos of entry-phones and letter boxes were locked until the company
+   * said yes; unlocked for the trial version (Garadron, 11 December 2026: «visto che siamo comunque nella versione di
+   * prova, sblocca le foto per aggiungere cassette, citofoni»): they stay only on this device, one store per account,
+   * and are never read by the program (no names taken from them).
    */
   const RESIDENTS_KEY = 'casellino.nominativi';
-  const RESIDENT_PHOTOS = false;   // locked: see above
   const residentsSlot = function () { return RESIDENTS_KEY + '.' + (account.utente || '-'); };   // one list per account on this device
   function residentsAll() { try { return JSON.parse(localStorage.getItem(residentsSlot()) || '{}') || {}; } catch (e) { return {}; } }
   function residentsStore(all) { try { localStorage.setItem(residentsSlot(), JSON.stringify(all)); } catch (e) { toast('Non riesco a salvare i nominativi su questo dispositivo.'); } }
@@ -4024,10 +4101,80 @@
     if (!c.street || !c.top) return null;
     const box = h('div', { class: 'residents' });
     [c.top, c.second].filter(Boolean).forEach(function (num) { box.append(residentsOf(c, num)); });
-    box.append(h('p', { class: 'small muted' }, '🔒 Restano solo su questo dispositivo e nel file di «Salva file»: non vanno nell\'account, sulla mappa o nel centro.'),
-      h('p', null, h('button', { type: 'button', class: 'resident-photo', disabled: !RESIDENT_PHOTOS, title: 'Si sblocca quando l\'azienda dà il suo sì sulla privacy' },
-        '📷 Foto di citofono e cassette'), RESIDENT_PHOTOS ? null : h('span', { class: 'small muted' }, ' Bloccata: si sblocca con il sì dell\'azienda sulla privacy.')));
+    box.append(h('p', { class: 'small muted' }, '🔒 Nominativi e foto restano solo su questo dispositivo: non vanno nell\'account, sulla mappa o nel centro. I nominativi vanno anche nel file di «Salva file», le foto no.'));
     return box;
+  }
+
+  /*
+   * The photos of a number (entry-phone, letter boxes): kept on this device only, in a store of their own, one per
+   * account; a smaller copy, like the photos of the strips. Taken with the camera or chosen from the gallery.
+   */
+  let civicDbReady = null;
+  function civicDb() {
+    if (!window.indexedDB) return Promise.reject(new Error('questo browser non tiene le foto'));
+    if (!civicDbReady) {
+      civicDbReady = new Promise(function (ok, ko) {
+        const r = indexedDB.open('casellino-civici', 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore('foto', { keyPath: 'id', autoIncrement: true }).createIndex('civico', 'civico'); };
+        r.onsuccess = function () { ok(r.result); };
+        r.onerror = function () { civicDbReady = null; ko(r.error); };
+      });
+    }
+    return civicDbReady;
+  }
+  const civicStore = function (mode) { return civicDb().then(function (db) { return db.transaction('foto', mode).objectStore('foto'); }); };
+  const civicId = function (key) { return (account.utente || '-') + '|' + key; };
+  async function civicPhotos(key) { return ask((await civicStore('readonly')).index('civico').getAll(civicId(key))); }
+  function civicPhotosInto(box, key, num, touched) {
+    const input = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true });
+    const list = h('div', { class: 'resident-thumbs' });
+    const urls = [];
+    const draw = async function () {
+      urls.splice(0).forEach(function (u) { URL.revokeObjectURL(u); });
+      list.textContent = '';
+      let items = [];
+      try { items = await civicPhotos(key); } catch (e) { list.append(h('span', { class: 'small muted' }, 'Questo browser non tiene le foto.')); return; }
+      items.forEach(function (it) {
+        const url = URL.createObjectURL(it.blob);
+        urls.push(url);
+        list.append(h('span', { class: 'resident-thumb' },
+          h('img', { src: url, alt: 'Foto al ' + num, onclick: function () { showCivicPhoto(url, num); } }),
+          h('button', { type: 'button', class: 'link-btn', 'aria-label': 'Togli la foto', onclick: async function () {
+            if (!confirm('Tolgo questa foto dal ' + num + '?')) return;
+            await ask((await civicStore('readwrite')).delete(it.id));
+            draw();
+          } }, '✖')));
+      });
+    };
+    input.addEventListener('change', async function () {
+      const files = Array.prototype.slice.call(input.files || []);
+      input.value = '';
+      if (!files.length) return;
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* only a wish */ }
+      try {
+        for (const f of files) {
+          const blob = await smallCopy(f);
+          await ask((await civicStore('readwrite')).add({ civico: civicId(key), blob: blob, added: Date.now() }));
+        }
+        touched();
+        toast(files.length === 1 ? 'Foto tenuta su questo dispositivo.' : files.length + ' foto tenute su questo dispositivo.');
+      } catch (e) {
+        toast('Non riesco a tenere la foto' + (e && e.name === 'QuotaExceededError' ? ': lo spazio è pieno.' : '.'));
+      }
+      draw();
+    });
+    box.append(h('p', { class: 'actions-inline' }, h('button', { type: 'button', class: 'resident-photo', onclick: function () { input.click(); } }, '📷 Foto di citofono e cassette'), input), list);
+    draw();
+  }
+  function showCivicPhoto(url, num) {
+    let dlg = document.getElementById('dlg-civic-photo');
+    if (!dlg) {
+      dlg = h('dialog', { id: 'dlg-civic-photo', class: 'civic-photo' });
+      document.body.append(dlg);
+    }
+    dlg.textContent = '';
+    dlg.append(h('img', { src: url, alt: 'Foto al ' + num }), h('p', { class: 'actions-inline' }, h('button', { type: 'button', class: 'primary', onclick: function () { dlg.close(); } }, 'Chiudi')));
+    dlg.showModal();
   }
 
   function residentsOf(c, num) {
@@ -4035,6 +4182,8 @@
     const all = residentsAll();
     const r = all[key] || { nomi: [], citofono: '', cassetta: '', il: 0 };
     const wrap = h('div', { class: 'resident' });
+    const photos = h('div', { class: 'resident-photos' });
+    civicPhotosInto(photos, key, num, function () { r.il = Date.now(); const a = residentsAll(); a[key] = r; residentsStore(a); });
     const save = function () { r.il = Date.now(); const a = residentsAll(); a[key] = r; residentsStore(a); wrap.replaceWith(residentsOf(c, num)); };
     const list = h('ul', { class: 'resident-names' });
     r.nomi.forEach(function (n, i) {
@@ -4045,10 +4194,14 @@
     });
     if (!r.nomi.length) list.append(h('li', { class: 'muted' }, 'Nessun nominativo scritto.'));
     const input = h('input', { type: 'text', placeholder: 'Nome e cognome', 'aria-label': 'Nome e cognome al ' + num, maxlength: '80' });
+    // the entry-phone also says whether it works (Garadron, 11 December 2026); «c'è» of before stays as it was
     const pick = function (what, label) {
-      const sel = h('select', { 'aria-label': label, onchange: function () { r[what] = sel.value; save(); } });
-      [['', 'non so'], ['si', 'c\'è'], ['no', 'non c\'è']].forEach(function (o) { sel.append(h('option', { value: o[0], selected: r[what] === o[0] }, o[1])); });
-      return h('label', { class: 'small' }, label + ' ', sel);
+      const sel = h('select', { 'aria-label': label + ' al ' + num, onchange: function () { r[what] = sel.value; save(); } });
+      const options = what === 'citofono'
+        ? [['', 'non so'], ['funziona', 'c\'è e funziona'], ['guasto', 'c\'è ma non funziona'], ['no', 'non c\'è']].concat(r.citofono === 'si' ? [['si', 'c\'è']] : [])
+        : [['', 'non so'], ['si', 'c\'è'], ['no', 'non c\'è']];
+      options.forEach(function (o) { sel.append(h('option', { value: o[0], selected: r[what] === o[0] }, o[1])); });
+      return h('label', { class: 'small' + (what === 'citofono' && r.citofono === 'guasto' ? ' bad' : '') }, label + ' ', sel);
     };
     // why the tab is there: only on this device, like the names (mail to forward and closed firms are about people)
     const why = function () {
@@ -4070,7 +4223,8 @@
         r.nomi.push(v); save();
       } }, input, h('button', { type: 'submit' }, 'Aggiungi')),
       h('p', { class: 'actions-inline' }, pick('citofono', 'Citofono:'), pick('cassetta', 'Cassetta:')),
-      c.tab ? h('p', { class: 'actions-inline' }, why()) : null,
+      c.tab ? h('p', { class: 'actions-inline' }, why()) : '',   // '' and not null: wrap.append would write «null»
+      photos,
       h('p', { class: 'small muted' }, r.il ? 'Ultimo controllo: ' + new Date(r.il).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) +
         (days > 0 ? ' (' + (days === 1 ? 'ieri' : days + ' giorni fa') + ')' : ' (oggi)') : 'Mai controllato.'));
     return wrap;

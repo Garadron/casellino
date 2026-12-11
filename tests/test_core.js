@@ -996,6 +996,30 @@ test('tabs (alette) and the pieces of a split zone', function () {
     [{ part: '2', start: 0, end: 2 }, { part: '4', start: 4, end: 4 }]);
 });
 
+test('the split zone: band or coloured numbers', function () {
+  const p = Core.newProject();
+  p.subzones[0].route = 'TRATTO: 4\nVIA A: 1\nTRATTO: 2\nVIA B: 1, 3\nTRATTO: fine\nVIA C: 5';
+  // no setting: the band, in the strong colours of the rules
+  assert.strictEqual(Core.splitMode(p), 'banda');
+  assert.deepStrictEqual(Core.partColors(p), { 2: 'F2C200', 4: 'D7262E' });
+  // the numbers coloured, as in the office: the same hues, light (black numbers over 10:1)
+  p.baricentrica = Core.sanitizeSplit({ modo: 'civici' });
+  assert.deepStrictEqual(Core.partColors(p), { 2: 'FFEE99', 4: 'F7B9B9' });
+  // the office chooses a colour; one chosen for the band is taken in its light tone; anything else is dropped
+  p.baricentrica = Core.sanitizeSplit({ modo: 'civici', colori: { 'zona 4': 'C6E8B4', 2: '1F5FBF', 9: '123456' } });
+  assert.deepStrictEqual(p.baricentrica.colori, { 4: 'C6E8B4', 2: '1F5FBF' });
+  assert.deepStrictEqual(Core.partColors(p), { 2: 'B5D0F2', 4: 'C6E8B4' });
+  // kept in a saved work
+  const back = Core.sanitizeProject(JSON.parse(JSON.stringify(p)));
+  assert.strictEqual(back.baricentrica.modo, 'civici');
+  // printed: the numbers of a piece take the light colour, the street line keeps its own; no band on top
+  const Xlsx = require('../app/src/xlsx.js');
+  const files = Xlsx.buildWorkbookFiles(back);
+  const styles = files.find(function (f) { return f.name === 'xl/styles.xml'; }).data;
+  assert.ok(/FFC6E8B4/.test(styles) && /FFB5D0F2/.test(styles), 'le caselle dei civici colorate');
+  assert.ok(!/<top style="thick"><color rgb="FFC6E8B4"/.test(styles), 'niente banda sopra');
+});
+
 test('the sign over the frame', function () {
   // the kind comes from the name when it is not chosen; the official colours of the lines
   assert.strictEqual(Core.signKind({ name: '9A' }), 'A');

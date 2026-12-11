@@ -80,6 +80,12 @@ tutti i postini, non solo alla zona di Garadron.
   i capi di solito chiedono le modifiche con un messaggio; correggono solo per aiutare (la correzione arriva come
   avviso e il postino sceglie) o preparano una zona senza postino, che chi arriva prende. Il suo lavoro non si
   sovrascrive mai da solo. La qualità (MQ) per ora resta fuori.
+- **Le foto di citofoni e cassette, sbloccate nella versione di prova** (Garadron, 11 dicembre 2026: «visto che siamo
+  comunque nella versione di prova, sblocca le foto»), v0.63.0: solo sul dispositivo, per account, mai lette dal
+  programma. Nella versione per l'azienda resta da chiedere il suo sì sulla privacy.
+- **La zona baricentrica** (Garadron, 11 dicembre 2026), v0.63.0: due maniere da scegliere, la banda sopra come nelle
+  linee guida aziendali o i civici colorati chiari come nel suo ufficio (la riga delle vie resta del suo colore); il
+  colore di ogni zona lo sceglie l'ufficio.
 - **Le icone** (v0.51.0, skill `unslop`): nell'interfaccia le emoji si scrivono come sempre, ma `app/src/icone.js` le
   disegna come icone a linea (Lucide). Un'emoji nuova senza disegno resta emoji: va aggiunta lì.
 - **La proposta all'azienda** (Garadron, 12 novembre 2026): un'anteprima privata con i colori, il logo, le parole e

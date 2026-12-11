@@ -7,8 +7,8 @@
  * shows the notice with the button when something is going on. Maps and street lists always need the network.
  */
 'use strict';
-const CACHE = 'casellino-0.62.0';
-const FILES = ['./src/core.js?v=0.62.0', './src/voce.js?v=0.62.0', './src/xlsx.js?v=0.62.0', './src/pdf.js?v=0.62.0', './src/importa.js?v=0.62.0', './src/foto.js?v=0.62.0', './src/example.js?v=0.62.0', './src/qrcode.js?v=0.62.0', './src/icone.js?v=0.62.0', './src/ui.js?v=0.62.0', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-64.png'];
+const CACHE = 'casellino-0.63.0';
+const FILES = ['./src/core.js?v=0.63.0', './src/voce.js?v=0.63.0', './src/xlsx.js?v=0.63.0', './src/pdf.js?v=0.63.0', './src/importa.js?v=0.63.0', './src/foto.js?v=0.63.0', './src/example.js?v=0.63.0', './src/qrcode.js?v=0.63.0', './src/icone.js?v=0.63.0', './src/ui.js?v=0.63.0', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-64.png'];
 
 self.addEventListener('install', function (event) {
   event.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

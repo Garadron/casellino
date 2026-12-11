@@ -87,7 +87,17 @@ function caretAt(ta, needle, offset) {
   const residents = JSON.parse(win.localStorage.getItem(Object.keys(win.localStorage).find(function (k) { return /^casellino\.nominativi/.test(k); })));
   assert.ok(Object.keys(residents).some(function (k) { return /VIA DEI TIGLI.*#1$/.test(k) && residents[k].nomi[0] === 'Mario Rossi'; }), 'sul dispositivo: ' + JSON.stringify(residents));
   assert.ok(!/Mario Rossi/.test(win.localStorage.getItem('casellino.progetto')), 'non nel lavoro, che va nell\'account');
-  assert.ok(doc.querySelector('#selection .resident-photo').disabled, 'le foto di citofoni e cassette sono bloccate');
+  // the photos of entry-phone and letter boxes, unlocked for the trial version (11 December 2026)
+  const photoBtn = doc.querySelector('#selection .resident-photo');
+  assert.ok(!/\bnull\b/.test(text('#selection .resident')), 'niente «null» scritto nella scheda (c\'era dalla v0.58.0)');
+  assert.ok(photoBtn && !photoBtn.disabled && doc.querySelector('#selection .resident input[type=file][accept="image/*"]'), 'le foto si aggiungono');
+  // the entry-phone: there and working, there but broken, not there
+  const phone = doc.querySelector('#selection .resident select');
+  assert.deepStrictEqual([...phone.options].map(function (o) { return o.value; }), ['', 'funziona', 'guasto', 'no'], 'il citofono funziona o no');
+  phone.value = 'guasto';
+  phone.dispatchEvent(new win.Event('change'));
+  const residents2 = JSON.parse(win.localStorage.getItem(Object.keys(win.localStorage).find(function (k) { return /^casellino\.nominativi/.test(k); })));
+  assert.ok(Object.keys(residents2).some(function (k) { return residents2[k].citofono === 'guasto'; }), 'citofono che non funziona, sul dispositivo');
 
   const before = text('.route .used');
   ta.value = 'VIA NUOVA: 1, 2, 3\n' + ta.value;

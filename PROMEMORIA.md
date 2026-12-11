@@ -45,9 +45,9 @@ Ogni punto resta qui finché Garadron non l'ha fatto o non ha risposto. I punti 
    si rifà con `fai_corso.py --da-capo` a ogni versione nuova che cambia qualcosa di visibile. Nel corso gli esempi
    sono inventati, come nei libri di scuola. Accanto, nella cartella privata, la sintesi del progetto in una pagina e
    il video di due minuti (`fai_sintesi.py`, `fai_video_breve.py`).
-7. **Le foto di citofoni e cassette** (v0.55.0): bloccate finché l'azienda non dà il suo sì sulla privacy; i
-   nominativi scritti a mano restano solo sul dispositivo. Quando si sbloccano: le foto nello spazio del centro, la
-   lettura dei nominativi, la data dell'ultima foto, il ruolo della qualità.
+7. **Le foto di citofoni e cassette** sono sbloccate nella versione di prova (v0.63.0, solo sul dispositivo). Per la
+   versione dell'azienda resta il suo sì sulla privacy; dopo: le foto nello spazio del centro, la data dell'ultima
+   foto, il ruolo della qualità.
 8. **Gli avvisi delle alette** (idea di una ex direttrice, 4 dicembre 2026): le alette rosse e blu ci sono dalla
    v0.58.0, con le zone che si dividono e il cartello (v0.59.0). Manca l'avviso al postino quando un capo mette
    un'aletta nuova nel centro: va legato al centro e ai codici dei posti (punto 5), quando Garadron dice sì a quelli.

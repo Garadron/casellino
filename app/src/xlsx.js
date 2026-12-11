@@ -366,12 +366,12 @@
    * The link symbol after the number, in its colour (Excel cannot draw it in the corner): the text becomes
    * { rich } with the number in the colour of the writing and the symbol in its own.
    */
-  let LINKS = null, PARTS = {};
+  let LINKS = null, PARTS = {}, TINTED = false;
   // the tab (aletta) on the left side and the band of a split zone's piece on the top side, in their colours
   function sideMarks(c, isFirst) {
     const out = {};
     if (c.tab && isFirst) Object.assign(out, { l: 'thick', lc: c.tab === 'r' ? 'D7262E' : '1F5FBF' });
-    if (c.part && PARTS[c.part]) Object.assign(out, { t: 'thick', tc: PARTS[c.part] });
+    if (c.part && PARTS[c.part] && !TINTED) Object.assign(out, { t: 'thick', tc: PARTS[c.part] });
     return out;
   }
   function withLink(text, c, ink, size) {
@@ -392,15 +392,17 @@
     const usedTop = {}, usedBottom = {};
     piece.cells.forEach(function (c) {
       const a = Math.max(c.start, piece.from), b = Math.min(c.end, piece.to);
-      const color = Core.colorOf(project, c.key);
-      const ink = Core.textColorOf(project, c.key);
+      // the numbers of a split zone's piece in the zone's light colour (Garadron's office), the street line as always
+      const tint = TINTED && c.part && PARTS[c.part];
+      const color = tint || Core.colorOf(project, c.key);
+      const ink = tint ? '111111' : Core.textColorOf(project, c.key);
       const e = edges(a, b);
       // for another line: a thick line under the number, in the colour of the writing
       const under = c.other ? { b: 'thick', bc: ink } : { b: 'thin' };
-      const marks = sideMarks(c, a === c.start), marksTop = c.part && PARTS[c.part] ? { t: 'thick', tc: PARTS[c.part] } : {};
+      const marks = sideMarks(c, a === c.start), marksTop = c.part && PARTS[c.part] && !TINTED ? { t: 'thick', tc: PARTS[c.part] } : {};
       // two streets, two numbers side by side over two or more slots: each number on its own slots, with its
       // street's colour (Excel cannot split one cell in two colours: it blends them)
-      const two = Core.twoStreets(project, c);
+      const two = tint ? null : Core.twoStreets(project, c);
       if (two && two.side && b > a) {
         const mid = a + Math.ceil((b - a + 1) / 2) - 1;
         sb.block(top, col(a), top, col(mid), two.left,
@@ -440,6 +442,7 @@
     Core.assignColors(project);
     LINKS = project.linkPrint === 'adesivi' ? null : Core.linkGroups(project);
     PARTS = Core.partColors(project);
+    TINTED = Core.splitMode(project) === 'civici';
     const byFloor = layout === 'piani';
     const shape = byFloor ? COMPACT : BLOCKS;
     const first = byFloor ? 1 : 2;   // column of the first slot
@@ -505,6 +508,7 @@
     Core.assignColors(project);
     LINKS = project.linkPrint === 'adesivi' ? null : Core.linkGroups(project);
     PARTS = Core.partColors(project);
+    TINTED = Core.splitMode(project) === 'civici';
     const styles = new StyleBook();
     const strings = new StringTable();
     const all = Core.analyseProject(project);

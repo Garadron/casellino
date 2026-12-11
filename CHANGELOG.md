@@ -1,5 +1,37 @@
 # Registro delle versioni
 
+## v0.63.0 · 2026-12-11 · Le foto dei civici, il citofono che funziona, la zona baricentrica
+
+Garadron, 11 dicembre 2026: «visto che siamo comunque nella versione di prova, sblocca le foto per aggiungere cassette,
+citofoni [...] per la parte del citofono anche [...] funzionante o no»; e sulla zona baricentrica: «le vie avevano
+sempre i colori come abbiamo fatto noi [...] la zona baricentrica [...] l'avevamo fatta che i colori all'interno dei
+civici [...] avevano il colore dedicato a quella zona che deve prendersi quelle vie [...] chiari, però che si vedano le
+tonalità dei colori».
+- **Le foto di citofono e cassette, sbloccate** (prima aspettavano il sì dell'azienda): nella scheda del civico,
+  «📷 Foto di citofono e cassette», dalla fotocamera o dalla galleria, una copia più leggera, le miniature, la foto
+  grande toccandola e ✖ per toglierla (chiede prima). Restano **solo su questo dispositivo**, in un archivio per
+  account; non vanno nell'account, nel centro, sulla mappa né nel file di «Salva file», e il programma non le legge.
+- **Il citofono**: non so / c'è e funziona / c'è ma non funziona / non c'è («c'è» di prima resta com'era).
+- **La zona baricentrica**, un'impostazione del lavoro (in alto, «⚖️ Zona baricentrica»): spunta, come si vedono i
+  pezzi e il colore di ogni zona, scelto dall'ufficio. Le due maniere:
+  - **banda colorata sopra le caselle**, come nelle linee guida aziendali (slide 8 e 11: civici bianchi, banda nei
+    colori forti della macrozona), che è quella della v0.58.0;
+  - **caselle dei civici colorate**, come nel suo ufficio: i numeri del pezzo prendono il colore chiaro della zona
+    (giallo, rosso, blu, arancione, verde chiari, poi lilla, nocciola, rosa, celeste, grigio: i numeri neri restano
+    sopra 10:1 di contrasto), la riga delle vie resta del suo colore; sopra resta solo l'etichetta «Zona 2». A schermo,
+    nell'Excel e nel PDF.
+  - I tasti «➕ Inizia qui il pezzo della zona» e «⏹ Finisce qui» scrivono `TRATTO: n` e `TRATTO: fine` alla riga del
+    cursore.
+  - Il PDF che spiega le due maniere a confronto è privato (`dati/spiegazioni/`).
+- **Sistemato**: nella scheda del civico senza aletta compariva la parola «null» sopra le foto (c'era dalla v0.58.0).
+- Il tutorial (passi 2 e 11, segnati 0.63.0), le novità e l'informativa sulla privacy (11 dicembre) lo raccontano.
+- **Skill nuova** dal giro di Archivista: `security-audit`, per le app con account, da usare nel prossimo collaudo
+  (voce 6) e poi sulle modifiche; e la lista «Interface check» in `app-di-garadron`.
+- **Prove**: `tests/test_core.js` (le due maniere, i colori scelti, la stampa), `tests/test_pagina.js` (le foto, il
+  citofono), `tests/test_tutorial_volta.js`.
+- File: `app/src/ui.js`, `app/src/core.js`, `app/src/xlsx.js`, `app/src/pdf.js`, `app/src/style.css`,
+  `app/index.src.html`, `app/privacy.html`, `tools/tutorial.py`, i test.
+
 ## v0.62.0 · 2026-12-08 · Il tutorial parte da solo una volta sola
 
 Regola Mondiale «Parte da solo una volta sola» (Emmanuel, 8 dicembre 2026, nella chat di Archivista: «I tutorial non

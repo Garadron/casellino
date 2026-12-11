@@ -383,7 +383,9 @@ PAGES = [
     (signs(), "2 · Il cartello e l'itinerario",
      "Poi <b>una sottozona alla volta</b>. Per primi il <b>cartello</b> con il nome (qui la 9A) e l'<b>itinerario</b>, il "
      "foglio con l'elenco delle vie. Meglio in due foto: prima il cartello, poi l'itinerario. Il cartello nuovo, se ti "
-     "serve, lo stampa l'app: sotto il nome della sottozona apri <b>«🪧 Il cartello sopra il casellario»</b>."),
+     "serve, lo stampa l'app: sotto il nome della sottozona apri <b>«🪧 Il cartello sopra il casellario»</b>. "
+     "Se la tua è la <b>zona baricentrica</b>, che si divide tra le altre quando manca un collega, in alto apri "
+     "<b>«⚖️ Zona baricentrica»</b>: ogni pezzo prende il colore della zona che lo fa."),
     (readable(), "3 · Si legge bene?",
      "Allarga la foto con due dita: scritte e numeri devono restare <b>chiari</b>. Mossa, storta o con un riflesso? Rifalla subito."),
     (strip_page(1), "4 · Le strisce: la prima foto",
@@ -414,7 +416,8 @@ PAGES = [
      "tutte e due prendono <b>lo stesso simbolino</b> (stella, cerchio, luna…), di un colore che si vede bene. "
      "In «Stampa» scegli se averli <b>dentro le strisce</b> o <b>a parte, su carta adesiva</b>, da attaccare e staccare "
      "quando qualcuno cambia casa. Nella stessa casella scrivi anche <b>chi abita</b> a quel civico (nome e cognome), se "
-     "c'è il citofono e la cassetta: restano <b>solo sul tuo telefono</b>."),
+     "c'è il citofono e <b>se funziona</b>, se c'è la cassetta, e aggiungi le <b>foto</b> di citofono e cassette: restano "
+     "<b>solo sul tuo telefono</b>."),
     (anomalies(), "12 · Controllo anomalie",
      "Hai finito il giro? Premi <b>«🔎 Controllo anomalie»</b>: guarda l'ordine dei civici in ogni via e piazza e ti "
      "mostra <b>in giallo</b> quelli fuori posto, come il 9 in «1, 3, 5, 9, 7», e quelli <b>ripetuti</b>. <b>Non cambia niente</b>: se il "
@@ -459,9 +462,9 @@ TARGETS = {
 # the button «Tutorial» says how many pages are new, and from there only those are shown. The tutorial as it was in
 # v0.52.0 is the start; a page that changes gets the version of the change.
 VERSIONS = {
-    2: '0.59.0',    # the sign over the frame
+    2: '0.63.0',    # the sign over the frame (0.59.0), the split zone
     10: '0.58.0',   # the tabs (alette)
-    11: '0.55.0',   # who lives at the number
+    11: '0.63.0',   # who lives at the number (0.55.0), the photos and whether the entry-phone works
     15: '0.54.0',   # the centre
 }
 BASE_VERSION = '0.52.0'

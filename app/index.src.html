@@ -110,6 +110,7 @@
     <div class="card project">
       <label>Zona <input id="zone" autocomplete="off" placeholder="es. 9"></label>
       <label>Titolare <input id="owner" autocomplete="off" placeholder="il tuo nome"></label>
+      <div class="split-box" id="split-box"></div>
       <details class="depot-fold" id="depot-fold">
       <summary>Centro di partenza <span class="small muted" id="depot-summary"></span></summary>
       <fieldset class="depot-box">
@@ -455,7 +456,7 @@
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
         <p class="tut-bubble"><b class="tut-title">1 · Tutto il mobile</b><span class="solo-anteprima">Se hai fatto il corso di formazione sei già a metà dell'opera; se hai dimenticato qualcosa, qui trovi le risposte che cerchi. </span>Ti faccio vedere come il Casellario Digitale scrive il casellario dalle tue foto. <b>Prima foto: tutto il mobile</b>, da un po' lontano: i casellari e le ali di tutte e due le sottozone. Non dimenticarla.</p></div>
     </section>
-    <section class="tut-page" data-v="0.59.0" hidden>
+    <section class="tut-page" data-v="0.63.0" hidden>
       <svg class="tut-pic" viewBox="0 0 360 160" role="img" aria-label="Il cartello e l'itinerario: in una foto, o meglio in due">
 <rect width="360" height="160" fill="#fdf6e3"/>
 <rect x="4" y="4" width="172" height="150" rx="8" fill="#fbf0d2" stroke="#2b1d12" stroke-width="2"/>
@@ -499,7 +500,7 @@
 <text x="270" y="145" font-size="13" font-weight="700" text-anchor="middle" fill="#2e9d4a" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">in due foto: meglio</text>
 </svg>
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
-        <p class="tut-bubble"><b class="tut-title">2 · Il cartello e l'itinerario</b>Poi <b>una sottozona alla volta</b>. Per primi il <b>cartello</b> con il nome (qui la 9A) e l'<b>itinerario</b>, il foglio con l'elenco delle vie. Meglio in due foto: prima il cartello, poi l'itinerario. Il cartello nuovo, se ti serve, lo stampa l'app: sotto il nome della sottozona apri <b>«🪧 Il cartello sopra il casellario»</b>.</p></div>
+        <p class="tut-bubble"><b class="tut-title">2 · Il cartello e l'itinerario</b>Poi <b>una sottozona alla volta</b>. Per primi il <b>cartello</b> con il nome (qui la 9A) e l'<b>itinerario</b>, il foglio con l'elenco delle vie. Meglio in due foto: prima il cartello, poi l'itinerario. Il cartello nuovo, se ti serve, lo stampa l'app: sotto il nome della sottozona apri <b>«🪧 Il cartello sopra il casellario»</b>. Se la tua è la <b>zona baricentrica</b>, che si divide tra le altre quando manca un collega, in alto apri <b>«⚖️ Zona baricentrica»</b>: ogni pezzo prende il colore della zona che lo fa.</p></div>
     </section>
     <section class="tut-page" data-v="0.52.0" hidden>
       <svg class="tut-pic" viewBox="0 0 360 190" role="img" aria-label="Allarga la foto: deve leggersi bene, non mossa né storta">
@@ -964,7 +965,7 @@
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
         <p class="tut-bubble"><b class="tut-title">10 · Lo consegna un collega</b>Una casella la porta <b>un collega</b> di un'altra linea? Toccala nella striscia e premi <b>«👥 Lo consegna un collega»</b>: sotto il numero compare una <b>riga spessa</b>, anche nella stampa. Così chi smista lo vede subito. Premi di nuovo per toglierla. Nella stessa scheda ci sono le <b>alette</b>, come nel casellario vero: <b>«🟥 Aletta rossa»</b> per un'attività o un pericolo (un cane, una cassetta da vuotare), <b>«🟦 Aletta blu»</b> per qualcosa da guardare (posta da inoltrare, una ditta chiusa).</p></div>
     </section>
-    <section class="tut-page" data-tasto=".cell.top" data-v="0.55.0" hidden>
+    <section class="tut-page" data-tasto=".cell.top" data-v="0.63.0" hidden>
       <svg class="tut-pic" viewBox="0 0 360 182" role="img" aria-label="Il 5 di via dei Tigli e il bar hanno la stessa stella; sotto, gli adesivi da ritagliare">
 <rect width="360" height="182" fill="#fdf6e3"/>
 <rect x="14" y="22" width="160" height="56" fill="#bfe6ff" stroke="#2b1d12" stroke-width="3"/>
@@ -990,7 +991,7 @@
 <text x="200" y="166" font-size="10.5" font-weight="400" text-anchor="start" fill="#2b1d12" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">o da ritagliare, su carta adesiva</text>
 </svg>
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
-        <p class="tut-bubble"><b class="tut-title">11 · I simbolini</b>La posta di una casella la porti <b>in un altro posto</b>, anche in un'altra via? Per esempio i padroni di un bar: a casa loro no, la porti al bar. Tocca la casella, premi <b>«🔗 Lega a un'altra casella»</b> e poi tocca l'altra: tutte e due prendono <b>lo stesso simbolino</b> (stella, cerchio, luna…), di un colore che si vede bene. In «Stampa» scegli se averli <b>dentro le strisce</b> o <b>a parte, su carta adesiva</b>, da attaccare e staccare quando qualcuno cambia casa. Nella stessa casella scrivi anche <b>chi abita</b> a quel civico (nome e cognome), se c'è il citofono e la cassetta: restano <b>solo sul tuo telefono</b>.</p></div>
+        <p class="tut-bubble"><b class="tut-title">11 · I simbolini</b>La posta di una casella la porti <b>in un altro posto</b>, anche in un'altra via? Per esempio i padroni di un bar: a casa loro no, la porti al bar. Tocca la casella, premi <b>«🔗 Lega a un'altra casella»</b> e poi tocca l'altra: tutte e due prendono <b>lo stesso simbolino</b> (stella, cerchio, luna…), di un colore che si vede bene. In «Stampa» scegli se averli <b>dentro le strisce</b> o <b>a parte, su carta adesiva</b>, da attaccare e staccare quando qualcuno cambia casa. Nella stessa casella scrivi anche <b>chi abita</b> a quel civico (nome e cognome), se c'è il citofono e <b>se funziona</b>, se c'è la cassetta, e aggiungi le <b>foto</b> di citofono e cassette: restano <b>solo sul tuo telefono</b>.</p></div>
     </section>
     <section class="tut-page" data-tasto=".anomalies-btn" data-v="0.52.0" hidden>
       <svg class="tut-pic" viewBox="0 0 360 178" role="img" aria-label="Il controllo anomalie mostra in giallo il 9 fuori posto in 1, 3, 5, 9, 7, 11">

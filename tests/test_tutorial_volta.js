@@ -67,12 +67,14 @@ async function opening(kept) {
   // 3. after an update (seen with v0.57.0): nothing opens; the button says how many pages are new
   const three = await opening({ 'casellino.tutorial': '0.57.0' });
   assert.ok(!three.open(), 'dopo un aggiornamento non si apre niente');
-  assert.strictEqual(three.badge(), '· 2 novità', 'il tasto dice quante pagine sono nuove (alette e cartello)');
+  assert.strictEqual(three.badge(), '· 3 novità', 'il tasto dice quante pagine sono nuove (cartello e zona baricentrica, alette, foto dei civici)');
   three.doc.getElementById('btn-tutorial').dispatchEvent(new three.win.Event('click'));
-  assert.ok(three.open() && three.count() === 'Novità 1 di 2', 'dal tasto si vedono solo i passi nuovi');
+  assert.ok(three.open() && three.count() === 'Novità 1 di 3', 'dal tasto si vedono solo i passi nuovi');
   assert.ok(/cartello/i.test(three.doc.querySelector('#dlg-tutorial .tut-page:not([hidden])').textContent), 'la prima novità');
   three.doc.getElementById('tut-next').dispatchEvent(new three.win.Event('click'));
-  assert.strictEqual(three.count(), 'Novità 2 di 2');
+  assert.strictEqual(three.count(), 'Novità 2 di 3');
+  three.doc.getElementById('tut-next').dispatchEvent(new three.win.Event('click'));
+  assert.strictEqual(three.count(), 'Novità 3 di 3');
   three.doc.getElementById('tut-next').dispatchEvent(new three.win.Event('click'));   // «Ho capito»
   assert.ok(!three.open(), 'finite le novità si chiude');
   assert.strictEqual(three.badge(), '', 'guardate le novità, la scritta sparisce');
