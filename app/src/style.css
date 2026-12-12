@@ -259,7 +259,7 @@ a { color: var(--accent); }
 .subzone { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
 .subzone .modules-pick { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; color: var(--text); }
 .subzone .modules-pick label { flex-direction: row; align-items: center; gap: 6px; color: var(--text); font-size: 14px; }
-.subzone .grow { flex: 1; }
+.subzone .grow { flex: 1 1 220px; }   /* never a thin column: it goes to its own row instead */
 .subzone input.name { width: 90px; }
 .subzone input.town { width: 200px; }
 .banner { background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
@@ -282,7 +282,9 @@ textarea.route-text {
 .mark-band { position: absolute; left: 0; right: 0; pointer-events: none; background: rgba(240, 140, 0, .16);
   border-left: 4px solid #f08c00; }
 .mark-band span { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-size: 15px; }
-.mark-btn { margin: 0 0 6px; border-color: #f08c00; }
+.mark-btn { margin: 0; border-color: #f08c00; }
+.route-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+.caps-btn { margin-left: auto; font-size: 14px; }
 /* 👇 on the number written last: in the text a box around it, in the strips above its pigeonhole */
 .mark-spot { position: absolute; pointer-events: none; border: 2px solid #f08c00; border-radius: 4px; margin: -1px 0 0 -5px;
   padding: 0 3px; box-sizing: content-box; }
@@ -747,6 +749,20 @@ body.gated main.layout, body.gated nav.actions, body.gated #saved { display: non
   .brand > button:not(.theme-switch) { padding-left: 8px; padding-right: 8px; }
 }
 @media (max-width: 400px) { .brand .tut-icon { display: none; } }
+/* phones (12 December 2026, screenshot from an iPhone): the bar never gets wider than the screen. The name takes the
+   first row on one line, the four buttons the second, and the page never scrolls sideways */
+@media (max-width: 560px) {
+  html, body { overflow-x: hidden; }
+  .bar { padding: 8px 12px; gap: 8px; }
+  .brand { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+  .brand > div { flex: 1 1 calc(100% - 40px); min-width: 0; }
+  .brand h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand .saved { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand .theme-switch { margin-left: 0; }
+  .brand .tut-open { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .actions { max-width: 100%; gap: 4px; }
+  .actions > button, .actions summary { padding-left: 9px; padding-right: 9px; }
+}
 dialog.news { width: min(560px, calc(100vw - 32px)); }
 .news-version h3 { font-size: 15px; margin: 6px 0 4px; }
 .news-version ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }

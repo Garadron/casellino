@@ -457,6 +457,13 @@ function caretAt(ta, needle, offset) {
   await wait(400);
   assert.ok(new RegExp('riga ' + (lineMark + 1) + '$').test(text('.mark-btn')) && doc.querySelectorAll('#strips .cell.marked').length > 0,
     'segnacasella sulla riga cambiata, nel testo e nelle strisce');
+  // the phone keyboard: capitals at the start, one touch for lower case, and the choice stays
+  const caps = doc.querySelector('.caps-btn');
+  assert.ok(caps && taMark.getAttribute('autocapitalize') === 'characters' && /MAIUSCOLO/.test(caps.textContent), 'la tastiera all\'inizio in maiuscolo');
+  caps.dispatchEvent(new win.Event('click'));
+  assert.ok(taMark.getAttribute('autocapitalize') === 'sentences' && /minuscolo/.test(caps.textContent) &&
+    win.localStorage.getItem('casellino.maiuscole') === '0', 'un tocco e la tastiera scrive in minuscolo, e resta la scelta');
+  caps.dispatchEvent(new win.Event('click'));
   const finger = doc.querySelectorAll('#strips .mark-finger');
   assert.strictEqual(finger.length, 1, 'il 👇 sopra la casella del civico scritto per ultimo');
   const fingerCell = [].find.call(doc.querySelectorAll('#strips .cell.marked'), function (c) { return c.textContent === '99'; });

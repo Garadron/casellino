@@ -403,7 +403,7 @@ PAGES = [
     (in_the_app(), "9 · Nel Casellario Digitale",
      "Tocca <b>«📷 Carica e leggi le foto delle strisce»</b> e scegli le foto <b>nell'ordine in cui le hai scattate</b>. "
      "Conferma il cartello (spunta «tutto il mobile» e l'itinerario), poi <b>«📚 Leggi tutte le foto»</b>. Controlla i «?» "
-     "e premi <b>«Aggiungi al giro»</b>."),
+     "e premi <b>«Aggiungi al giro»</b>. Sopra il giro, <b>«🔠 Tastiera in MAIUSCOLO»</b> passa al minuscolo, se ti serve."),
     (colleague(), "10 · Lo consegna un collega",
      "Una casella la porta <b>un collega</b> di un'altra linea? Toccala nella striscia e premi <b>«👥 Lo consegna un "
      "collega»</b>: sotto il numero compare una <b>riga spessa</b>, anche nella stampa. Così chi smista lo vede subito. "
@@ -463,6 +463,7 @@ TARGETS = {
 # v0.52.0 is the start; a page that changes gets the version of the change.
 VERSIONS = {
     2: '0.63.0',    # the sign over the frame (0.59.0), the split zone
+    9: '0.64.0',    # the keyboard in capitals or not
     10: '0.58.0',   # the tabs (alette)
     11: '0.63.0',   # who lives at the number (0.55.0), the photos and whether the entry-phone works
     15: '0.54.0',   # the centre

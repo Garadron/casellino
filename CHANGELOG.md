@@ -1,5 +1,23 @@
 # Registro delle versioni
 
+## v0.64.0 · 2026-12-12 · Sul telefono tutto entra nello schermo, la tastiera in maiuscolo o no
+
+Garadron, 12 dicembre 2026, con uno screenshot dall'iPhone (riportato dalla chat di Archivista): «bisogna migliorare la
+schermata perchè non entra tutto bene e nel secondo pure al punto che condividi copre la x o penso il pulsante per
+tornare indietro». E una segnalazione di un collega dall'app (11 dicembre, Android): «La scrittura resta in maiuscolo e
+non si può decidere di tenere solo minuscolo o di scegliere».
+- **La barra in alto entra nello schermo del telefono**: con «Tutorial · 4 novità» era più larga dello schermo, l'ultimo
+  tasto era tagliato e tutta la pagina scorreva di lato. Ora sul telefono il nome sta su una riga sola, i quattro tasti
+  sulla seconda, i tasti Accedi, Apri, Salva file, Stampa e Altro un po' più stretti; la pagina non scorre mai di lato
+  (provato a 390 e 360 px, giorno e notte).
+- **«Moduli» non è più una colonna stretta**: quando i moduli si scelgono nel disegno del mobile, la scritta andava a
+  capo una parola per riga e spingeva giù Sottozona e Comune. Ora, se non c'è posto, va su una riga sua.
+- **🔠 Tastiera in MAIUSCOLO / 🔡 in minuscolo**, sopra il giro, accanto al Segnacasella: la tastiera del telefono non
+  resta più per forza in maiuscolo. La scelta resta sul dispositivo (all'inizio maiuscolo, come le vie).
+- Tutorial: la pagina 9 dice del tasto della tastiera (versione 0.64.0). Novità in «🆕 Novità».
+- File: `app/src/style.css`, `app/src/ui.js`, `app/src/icone.js` (l'icona della tastiera), `tools/tutorial.py`,
+  `tests/test_tutorial_volta.js`, `tests/test_pagina.js`.
+
 ## v0.63.0 · 2026-12-11 · Le foto dei civici, il citofono che funziona, la zona baricentrica
 
 Garadron, 11 dicembre 2026: «visto che siamo comunque nella versione di prova, sblocca le foto per aggiungere cassette,

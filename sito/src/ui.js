@@ -343,12 +343,14 @@
 
   // ------------------------------------------------------------ the route editor
 
+  function capsOn() { try { return localStorage.getItem('casellino.maiuscole') !== '0'; } catch (e) { return true; } }
+
   function renderRouteEditor() {
     const s = sz();
     const box = $('route');
     box.textContent = '';
     const ta = h('textarea', {
-      class: 'route-text', spellcheck: 'false', autocapitalize: 'characters', autocomplete: 'off',
+      class: 'route-text', spellcheck: 'false', autocapitalize: capsOn() ? 'characters' : 'sentences', autocomplete: 'off',
       'aria-label': 'Il giro della sottozona',
       placeholder: 'VIA DEI TIGLI: 1..15, 14..2\nVIA DELLE ROSE: 1/3, 5, 7 (2)\nCASCINA ALTA',
     });
@@ -373,6 +375,18 @@
     els.spot = h('div', { class: 'mark-spot', 'aria-hidden': 'true' }, h('span', null, '👇'));
     els.markBtn = h('button', { type: 'button', class: 'mark-btn', onclick: goToMark,
       title: 'Ti riporta alla riga cambiata per ultima, nel giro e nelle strisce' });
+    // the phone keyboard in capitals (the streets are written so) or not: each one chooses, kept on the device
+    // (a colleague's report, 11 December 2026: «la scrittura resta in maiuscolo e non si può decidere»)
+    els.capsBtn = h('button', { type: 'button', class: 'caps-btn', onclick: function () {
+      try { localStorage.setItem('casellino.maiuscole', capsOn() ? '0' : '1'); } catch (e) {}
+      showCaps(); ta.focus();
+    } });
+    function showCaps() {
+      ta.setAttribute('autocapitalize', capsOn() ? 'characters' : 'sentences');
+      els.capsBtn.textContent = capsOn() ? '🔠 Tastiera in MAIUSCOLO' : '🔡 Tastiera in minuscolo';
+      els.capsBtn.title = 'Tocca per scrivere ' + (capsOn() ? 'in minuscolo' : 'in MAIUSCOLO') + ' (sul telefono)';
+    }
+    showCaps();
     ta.addEventListener('input', function () {
       s.route = ta.value;
       const where = caretContext(ta, s.town);   // the segnacasella moves here: the line, and the number written
@@ -418,7 +432,7 @@
         h('button', { type: 'button', class: 'link', onclick: function () { $('dlg-help').showModal(); } }, 'Come si scrive'),
         empty ? ' · ' : null,
         empty ? h('button', { type: 'button', class: 'link', onclick: loadExample }, 'Guarda un esempio') : null),
-      els.markBtn,
+      h('div', { class: 'route-tools' }, els.markBtn, s.locked ? null : els.capsBtn),
       h('div', { class: 'route-frame' }, ta, els.band, els.spot), els.suggest, els.here, els.warnings, els.fill,
       h('div', { class: 'now' }, els.nowTitle, els.nowWrap));
     fitTextarea(ta);
@@ -3376,6 +3390,9 @@
   // Only the essentials of each version, newest first. Shown once by itself, on entering or signing in after an
   // update; always there from «🆕 Novità». A version with nothing new to see adds nothing here.
   const NEWS = [
+    { v: '0.64.0', data: '12 dicembre 2026', cose: [
+      'Sopra il giro, «🔠 Tastiera in MAIUSCOLO»: toccalo per scrivere in minuscolo sul telefono (resta la tua scelta).',
+      'Sul telefono la barra in alto entra tutta nello schermo e la pagina non scorre più di lato.'] },
     { v: '0.63.0', data: '11 dicembre 2026', cose: [
       'Nella scheda del civico: le foto di citofono e cassette, e se il citofono funziona. Restano solo sul tuo dispositivo.',
       'La zona baricentrica: in alto apri «⚖️ Zona baricentrica» e scegli se segnare i pezzi con una banda sopra (linee guida) o colorando le caselle dei civici (come in ufficio).'] },

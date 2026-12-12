@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>window.CASELLINO_VERSION = '0.63.0';
+<script>window.CASELLINO_VERSION = '0.64.0';
 // day or night chosen with the sun / moon button (kept on the device), before the page is drawn; otherwise it follows the device
 (function () { var t = ''; try { t = localStorage.getItem('casellino.tema') || ''; } catch (e) {}
   if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); })();</script>
@@ -285,7 +285,7 @@ a { color: var(--accent); }
 .subzone { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
 .subzone .modules-pick { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; color: var(--text); }
 .subzone .modules-pick label { flex-direction: row; align-items: center; gap: 6px; color: var(--text); font-size: 14px; }
-.subzone .grow { flex: 1; }
+.subzone .grow { flex: 1 1 220px; }   /* never a thin column: it goes to its own row instead */
 .subzone input.name { width: 90px; }
 .subzone input.town { width: 200px; }
 .banner { background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
@@ -308,7 +308,9 @@ textarea.route-text {
 .mark-band { position: absolute; left: 0; right: 0; pointer-events: none; background: rgba(240, 140, 0, .16);
   border-left: 4px solid #f08c00; }
 .mark-band span { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-size: 15px; }
-.mark-btn { margin: 0 0 6px; border-color: #f08c00; }
+.mark-btn { margin: 0; border-color: #f08c00; }
+.route-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+.caps-btn { margin-left: auto; font-size: 14px; }
 /* 👇 on the number written last: in the text a box around it, in the strips above its pigeonhole */
 .mark-spot { position: absolute; pointer-events: none; border: 2px solid #f08c00; border-radius: 4px; margin: -1px 0 0 -5px;
   padding: 0 3px; box-sizing: content-box; }
@@ -773,6 +775,20 @@ body.gated main.layout, body.gated nav.actions, body.gated #saved { display: non
   .brand > button:not(.theme-switch) { padding-left: 8px; padding-right: 8px; }
 }
 @media (max-width: 400px) { .brand .tut-icon { display: none; } }
+/* phones (12 December 2026, screenshot from an iPhone): the bar never gets wider than the screen. The name takes the
+   first row on one line, the four buttons the second, and the page never scrolls sideways */
+@media (max-width: 560px) {
+  html, body { overflow-x: hidden; }
+  .bar { padding: 8px 12px; gap: 8px; }
+  .brand { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+  .brand > div { flex: 1 1 calc(100% - 40px); min-width: 0; }
+  .brand h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand .saved { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand .theme-switch { margin-left: 0; }
+  .brand .tut-open { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .actions { max-width: 100%; gap: 4px; }
+  .actions > button, .actions summary { padding-left: 9px; padding-right: 9px; }
+}
 dialog.news { width: min(560px, calc(100vw - 32px)); }
 .news-version h3 { font-size: 15px; margin: 6px 0 4px; }
 .news-version ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
@@ -1745,7 +1761,7 @@ dialog.civic-photo img { display: block; max-width: 100%; max-height: 78vh; marg
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
         <p class="tut-bubble"><b class="tut-title">8 · L'altra sottozona</b>Finita la 9A? <b>La stessa cosa per la 9B</b>: il suo cartello, il suo itinerario, poi le sue strisce in ordine.</p></div>
     </section>
-    <section class="tut-page" data-tasto=".photo-btn" data-v="0.52.0" hidden>
+    <section class="tut-page" data-tasto=".photo-btn" data-v="0.64.0" hidden>
       <svg class="tut-pic" viewBox="0 0 360 226" role="img" aria-label="Nel Casellario Digitale: scegli le foto, conferma il cartello, controlla e aggiungi al giro">
 <rect width="360" height="226" fill="#fdf6e3"/>
 <rect x="14" y="6" width="156" height="214" rx="18" fill="#2b1d12"/>
@@ -1769,7 +1785,7 @@ dialog.civic-photo img { display: block; max-width: 100%; max-height: 78vh; marg
 <rect x="204" y="164" width="128" height="30" rx="15" fill="#2e9d4a" stroke="#2b1d12" stroke-width="1.5"/><text x="268" y="184" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="'Comic Sans MS','Chalkboard SE','Comic Neue','Segoe Print',sans-serif">Aggiungi al giro</text>
 </svg>
       <div class="tut-say"><svg viewBox="0 0 100 130" aria-hidden="true"><use href="#tut-postino"/></svg>
-        <p class="tut-bubble"><b class="tut-title">9 · Nel Casellario Digitale</b>Tocca <b>«📷 Carica e leggi le foto delle strisce»</b> e scegli le foto <b>nell'ordine in cui le hai scattate</b>. Conferma il cartello (spunta «tutto il mobile» e l'itinerario), poi <b>«📚 Leggi tutte le foto»</b>. Controlla i «?» e premi <b>«Aggiungi al giro»</b>.</p></div>
+        <p class="tut-bubble"><b class="tut-title">9 · Nel Casellario Digitale</b>Tocca <b>«📷 Carica e leggi le foto delle strisce»</b> e scegli le foto <b>nell'ordine in cui le hai scattate</b>. Conferma il cartello (spunta «tutto il mobile» e l'itinerario), poi <b>«📚 Leggi tutte le foto»</b>. Controlla i «?» e premi <b>«Aggiungi al giro»</b>. Sopra il giro, <b>«🔠 Tastiera in MAIUSCOLO»</b> passa al minuscolo, se ti serve.</p></div>
     </section>
     <section class="tut-page" data-tasto=".colleague-btn" data-v="0.58.0" hidden>
       <svg class="tut-pic" viewBox="0 0 360 180" role="img" aria-label="Una striscia con il 7 sottolineato: lo consegna un collega">
@@ -2212,15 +2228,15 @@ dialog.civic-photo img { display: block; max-width: 100%; max-height: 78vh; marg
   </form>
 </dialog>
 
-<script src="src/core.js?v=0.63.0"></script>
-<script src="src/voce.js?v=0.63.0"></script>
-<script src="src/xlsx.js?v=0.63.0"></script>
-<script src="src/pdf.js?v=0.63.0"></script>
-<script src="src/importa.js?v=0.63.0"></script>
-<script src="src/foto.js?v=0.63.0"></script>
-<script src="src/example.js?v=0.63.0"></script>
-<script src="src/qrcode.js?v=0.63.0"></script>
-<script src="src/icone.js?v=0.63.0"></script>
-<script src="src/ui.js?v=0.63.0"></script>
+<script src="src/core.js?v=0.64.0"></script>
+<script src="src/voce.js?v=0.64.0"></script>
+<script src="src/xlsx.js?v=0.64.0"></script>
+<script src="src/pdf.js?v=0.64.0"></script>
+<script src="src/importa.js?v=0.64.0"></script>
+<script src="src/foto.js?v=0.64.0"></script>
+<script src="src/example.js?v=0.64.0"></script>
+<script src="src/qrcode.js?v=0.64.0"></script>
+<script src="src/icone.js?v=0.64.0"></script>
+<script src="src/ui.js?v=0.64.0"></script>
 </body>
 </html>
