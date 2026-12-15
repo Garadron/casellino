@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!-- © 2026 Emmanuel Surace (Garadron). Casellario Digitale: this address only sends to the new one. -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Casellario Digitale · indirizzo nuovo</title>
+<style>
+  body { margin: 0; font: 17px/1.5 system-ui, sans-serif; background: #d9d4cc; color: #1d1b18; display: grid; place-items: center; min-height: 100vh; }
+  @media (prefers-color-scheme: dark) { body { background: #16181c; color: #e8e6e3; } a { color: #9cc3ff; } }
+  main { max-width: 440px; padding: 24px; text-align: center; }
+  button { font: inherit; font-weight: 600; padding: 12px 18px; border-radius: 10px; border: 0; background: #1f4e9e; color: #fff; }
+  .small { font-size: 14px; opacity: .8; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Casellario Digitale</h1>
+  <p>Il Casellario Digitale ha un <b>indirizzo nuovo</b>. Il tuo lavoro viene con te.</p>
+  <p id="box"></p>
+  <p class="small">Il nuovo indirizzo: <a id="link" href="#"></a></p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var NEW = 'https://casellario-digitale.ricettaio-mannisi.workers.dev';
+  var target = NEW + '/' + location.search + location.hash;
+  var link = document.getElementById('link'), box = document.getElementById('box');
+  link.href = target; link.textContent = NEW.replace('https://', '');
+  function go() { location.replace(target); }
+  // what this phone kept at the old address: the work and the access (memory) and the photos
+  function read(name) {
+    return new Promise(function (ok) {
+      if (!window.indexedDB) return ok([]);
+      var r = indexedDB.open(name);
+      r.onupgradeneeded = function () { r.transaction.abort(); ok([]); };   // never there: nothing to bring
+      r.onerror = function () { ok([]); };
+      r.onsuccess = function () {
+        var db = r.result;
+        if (!db.objectStoreNames.contains('foto')) { db.close(); return ok([]); }
+        var q = db.transaction('foto').objectStore('foto').getAll();
+        q.onsuccess = function () { db.close(); ok(q.result || []); };
+        q.onerror = function () { db.close(); ok([]); };
+      };
+    });
+  }
+  var memory = {};
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf('casellino') === 0) memory[k] = localStorage.getItem(k); } } catch (e) {}
+  var moved = memory['casellino.traslocato'] === '1';
+  if (moved || !Object.keys(memory).length) return go();
+  Promise.all([read('casellino-foto'), read('casellino-civici')]).then(function (all) {
+    var data = { tipo: 'trasloco', memoria: memory, foto: all[0], civici: all[1] };
+    var btn = document.createElement('button');
+    btn.textContent = 'Porta il mio lavoro e apri';
+    box.append(btn);
+    btn.addEventListener('click', function () {
+      var w = window.open(NEW + '/trasloco.html', 'casellario-trasloco');
+      if (!w) { box.textContent = 'Il browser ha bloccato la finestra: tocca il nuovo indirizzo qui sotto. Il lavoro salvato nell\'account lo ritrovi entrando.'; return; }
+      btn.disabled = true; btn.textContent = 'Porto il lavoro…';
+      window.addEventListener('message', function (e) {
+        if (e.origin !== NEW || !e.data) return;
+        if (e.data.tipo === 'trasloco-pronto') w.postMessage(data, NEW);
+        if (e.data.tipo === 'trasloco-fatto') {
+          try { localStorage.setItem('casellino.traslocato', '1'); } catch (x) {}
+          box.textContent = 'Fatto: il lavoro è nel nuovo indirizzo, aperto nell\'altra scheda. Da ora usa quello (e rimetti l\'app nella Home, se l\'avevi).';
+        }
+        if (e.data.tipo === 'trasloco-errore') box.textContent = 'Non sono riuscito a portare tutto (' + e.data.errore + '). Il lavoro salvato nell\'account lo ritrovi entrando.';
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
