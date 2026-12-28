@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- © 2026 Emmanuel Surace (Garadron). Casellario Digitale: this address only sends to the new one. -->
+<!-- © 2026 Emmanuel Surace (Garadron). Casellario Digitale: this address only sends to the one of today. -->
 <html lang="it">
 <head>
 <meta charset="utf-8">
@@ -10,7 +10,7 @@
   body { margin: 0; font: 17px/1.5 system-ui, sans-serif; background: #d9d4cc; color: #1d1b18; display: grid; place-items: center; min-height: 100vh; }
   @media (prefers-color-scheme: dark) { body { background: #16181c; color: #e8e6e3; } a { color: #9cc3ff; } }
   main { max-width: 440px; padding: 24px; text-align: center; }
-  button { font: inherit; font-weight: 600; padding: 12px 18px; border-radius: 10px; border: 0; background: #1f4e9e; color: #fff; }
+  button { font: inherit; font-weight: 600; padding: 12px 18px; border-radius: 10px; border: 0; background: #234c7b; color: #fff; }
   .small { font-size: 14px; opacity: .8; }
 </style>
 </head>
@@ -24,11 +24,12 @@
 <script>
 (function () {
   'use strict';
-  var NEW = 'https://casellario-digitale.ricettaio-mannisi.workers.dev';
-  var target = NEW + '/' + location.search + location.hash;
+  // SECOND: where the program was from 15 to 28 December 2026. Who has nothing here may have his work there: that page brings it
+  // to NEW, or goes there at once.
+  var NEW = 'https://casellario.garadron.it', SECOND = 'https://casellario-digitale.ricettaio-mannisi.workers.dev';
   var link = document.getElementById('link'), box = document.getElementById('box');
-  link.href = target; link.textContent = NEW.replace('https://', '');
-  function go() { location.replace(target); }
+  link.href = NEW + '/'; link.textContent = NEW.replace('https://', '');
+  function go() { location.replace(SECOND + '/' + location.search + location.hash); }
   // what this phone kept at the old address: the work and the access (memory) and the photos
   function read(name) {
     return new Promise(function (ok) {
@@ -63,7 +64,7 @@
         if (e.data.tipo === 'trasloco-pronto') w.postMessage(data, NEW);
         if (e.data.tipo === 'trasloco-fatto') {
           try { localStorage.setItem('casellino.traslocato', '1'); } catch (x) {}
-          box.textContent = 'Fatto: il lavoro è nel nuovo indirizzo, aperto nell\'altra scheda. Da ora usa quello (e rimetti l\'app nella Home, se l\'avevi).';
+          box.textContent = 'Fatto: il tuo lavoro è al nuovo indirizzo, aperto nell\'altra scheda. Da ora usa quello. Se avevi l\'icona nella Home, rimettila da lì.';
         }
         if (e.data.tipo === 'trasloco-errore') box.textContent = 'Non sono riuscito a portare tutto (' + e.data.errore + '). Il lavoro salvato nell\'account lo ritrovi entrando.';
       });
